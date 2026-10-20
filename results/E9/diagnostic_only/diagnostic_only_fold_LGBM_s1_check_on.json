@@ -1,0 +1,6 @@
+{
+ "label": "diagnostic_only",
+ "check_additivity": true,
+ "error": null,
+ "model_verified_against_E8_confusion_matrix": true
+}

@@ -1,0 +1,1158 @@
+                                        Dos and Don'ts of Machine Learning in Computer Security
+
+arXiv:2010.09470v2 [cs.CR] 30 Nov 2021  Daniel Arp, Erwin Quiring, Feargus Pendlebury§, Alexander Warnecke, Fabio Pierazzi,
+                                                           Christian Wressnegger¶, Lorenzo Cavallaro , Konrad Rieck
+
+                                                                                        Technische Universität Berlin
+                                                                                   Technische Universität Braunschweig
+
+                                                                    King's College London, University College London
+
+                                                               § Royal Holloway, University of London and The Alan Turing Institute
+                                                             ¶ KASTEL Security Research Labs and Karlsruhe Institute of Technology
+
+                                                                Abstract                                  learning has now become one of the key enablers to studying
+                                                                                                          and addressing security-relevant problems at large in several
+                                        With the growing processing power of computing systems            application domains, including intrusion detection [43, 93],
+                                        and the increasing availability of massive datasets, machine      malware analysis [69, 88], vulnerability discovery [83, 142],
+                                        learning algorithms have led to major breakthroughs in many       and binary code analysis [42, 114, 140].
+                                        different areas. This development has influenced computer
+                                        security, spawning a series of work on learning-based security       Machine learning, however, has no clairvoyant abilities and
+                                        systems, such as for malware detection, vulnerability discov-     requires reasoning about statistical properties of data across
+                                        ery, and binary code analysis. Despite great potential, machine   a fairly delicate workflow: incorrect assumptions and experi-
+                                        learning in security is prone to subtle pitfalls that undermine   mental biases may cast doubts on this process to the extent
+                                        its performance and render learning-based systems potentially     that it becomes unclear whether we can trust scientific dis-
+                                        unsuitable for security tasks and practical deployment.           coveries made using learning algorithms at all [56]. Attempts
+                                                                                                          to identify such challenges and limitations in specific secu-
+                                           In this paper, we look at this problem with critical eyes.     rity domains, such as network intrusion detection, started two
+                                        First, we identify common pitfalls in the design, implementa-     decades ago [11, 119, 126] and were extended more recently
+                                        tion, and evaluation of learning-based security systems. We       to other domains, such as malware analysis and website fin-
+                                        conduct a study of 30 papers from top-tier security confer-       gerprinting [3, 72, 104, 112]. Orthogonal to this line of work,
+                                        ences within the past 10 years, confirming that these pitfalls    however, we argue that there exist generic pitfalls related to
+                                        are widespread in the current security literature. In an empiri-  machine learning that affect all security domains and have
+                                        cal analysis, we further demonstrate how individual pitfalls      received little attention so far.
+                                        can lead to unrealistic performance and interpretations, ob-
+                                        structing the understanding of the security problem at hand.         These pitfalls can lead to over-optimistic results and, even
+                                        As a remedy, we propose actionable recommendations to sup-        worse, affect the entire machine learning workflow, weak-
+                                        port researchers in avoiding or mitigating the pitfalls where     ening assumptions, conclusions, and lessons learned. As a
+                                        possible. Furthermore, we identify open problems when ap-         consequence, a false sense of achievement is felt that hinders
+                                        plying machine learning in security and provide directions        the adoption of research advances in academia and industry.
+                                        for further research.                                             A sound scientific methodology is fundamental to support
+                                                                                                          intuitions and draw conclusions. We argue that this need is
+                                        1 Introduction                                                    especially relevant in security, where processes are often un-
+                                                                                                          dermined by adversaries that actively aim to bypass analysis
+                                        No day goes by without reading machine learning success           and break systems.
+                                        stories. The widespread access to specialized computational
+                                        resources and large datasets, along with novel concepts and ar-      In this paper, we identify ten common--yet subtle--pitfalls
+                                        chitectures for deep learning, have paved the way for machine     that pose a threat to validity and hinder interpretation of
+                                        learning breakthroughs in several areas, such as the transla-     research results. To support this claim, we analyze the
+                                        tion of natural languages [13, 31, 125] and the recognition       prevalence of these pitfalls in 30 top-tier security papers from
+                                        of image content [62, 78, 117]. This development has natu-        the past decade that rely on machine learning for tackling
+                                        rally influenced security research: although mostly confined      different problems. To our surprise, each paper suffers from at
+                                        to specific applications in the past [53, 54, 132], machine       least three pitfalls; even worse, several pitfalls affect most of
+                                                                                                          the papers, which shows how endemic and subtle the problem
+                                            To appear at USENIX Security Symposium 2022                   is. Although the pitfalls are widespread, it is perhaps more
+                                                                                                          important to understand the extent to which they weaken
+                                                          Machine learning workflow
+
+SSeeccuurriittyy pprroobblleemm,,  Data collection        SMysotdeeml ddeessiiggnn          Performance                DeploMymodeenlt and                   SSeeccuurriittyy ssoolluuttiioonn,,
+e.eg.g.,. nnoveell aatttaacckkss    and labeling           and learning               Performevaanlcueateiovnaluation     doepeloraytmioennt              e.eg..g,.lleeaarrningg--bbaasseeddIDIDSS
+
+Common                             PP11 Sampling bias     PP33 Data snooping          PP66 Inappropriate baselines     PP99 Lab-only evaluation
+  pitfalls                         PP22 Label inaccuracy  PP44 Spurious correlations  PP77 Inappropriate measures      PP1100 Inappropriate threat model
+                                                          PP55 Biased parameters      PP88 Base rate fallacy
+
+                                   Figure 1: Common pitfalls of machine learning in computer security.
+
+results and lead to over-optimistic conclusions. To this end,                            We group these pitfalls with respect to the stages of a typi-
+we perform an impact analysis of the pitfalls in four different                       cal machine learning workflow, as depicted in Figure 1. For
+security fields. The findings support our premise echoing the                         each pitfall, we provide a short description, discuss its im-
+broader concerns of the community.                                                    pact on the security domain, and present recommendations.
+In summary, we make the following contributions:                                      Moreover, a colored bar depicts the proportion of papers in
+                                                                                      our analysis that suffer from the pitfall, with warmer colors
+  1. Pitfall Identification. We identify ten pitfalls as don'ts                       indicating the presence of the pitfall (see Figure 3).
+      of machine learning in security and propose dos as
+      actionable recommendations to support researchers in                            2.1 Data Collection and Labeling
+      avoiding the pitfalls where possible. Furthermore, we
+      identify open problems that cannot be mitigated easily                          The design and development of learning-based systems usu-
+      and require further research effort (§2).                                       ally starts with the acquisition of a representative dataset. It
+                                                                                      is clear that conducting experiments using unrealistic data
+  2. Prevalence Analysis. We analyze the prevalence of the                            leads to the misestimation of an approach's capabilities. The
+      identified pitfalls in 30 representative top-tier security                      following two pitfalls frequently induce this problem and
+      papers published in the past decade. Additionally, we                           thus require special attention when developing learning-based
+      perform a broad survey in which we obtain and evaluate                          systems in computer security.
+      the feedback of the authors of these papers regarding the
+      identified pitfalls (§3).                                                        P1 ­ Sampling Bias. The collected data does not suffi-
+                                                                                       ciently represent the true data distribution of the underlying
+  3. Impact Analysis. In four different security domains, we                           security problem [1, 30, 33].
+      experimentally analyze the extent to which such pitfalls
+      introduce experimental bias, and how we can effectively                                                                                           60% present
+      overcome these problems by applying the proposed rec-
+      ommendations (§4).                                                              Description. With a few rare exceptions, researchers develop
+                                                                                      learning-based approaches without exact knowledge of the
+ Remark. This work should not be interpreted as a finger-                             true underlying distribution of the input space. Instead, they
+ pointing exercise. On the contrary, it is a reflective effort                        need to rely on a dataset containing a fixed number of sam-
+ that shows how subtle pitfalls can have a negative im-                               ples that aim to resemble the actual distribution. While it is
+ pact on progress of security research, and how we--as                                inevitable that some bias exists in most cases, understanding
+ a community--can mitigate them adequately.                                           the specific bias inherent to a particular problem is crucial to
+                                                                                      limiting its impact in practice. Drawing meaningful conclu-
+2 Pitfalls in Machine Learning                                                        sions from the training data becomes challenging, if the data
+                                                                                      does not effectively represent the input space or even follows
+Despite its great success, the application of machine learning                        a different distribution.
+in practice is often non-trivial and prone to several pitfalls,                       Security implications. Sampling bias is highly relevant to
+ranging from obvious flaws to minor blemishes. Overlooking                            security, as the acquisition of data is particularly challenging
+these issues may result in experimental bias or incorrect con-                        and often requires using multiple sources of varying quality.
+clusions, especially in computer security. In this section, we                        As an example, for the collection of suitable datasets for
+present ten common pitfalls that occur frequently in security                         Android malware detection only a few public sources exist
+research. Although some of these pitfalls may seem obvious                            from which to obtain such data [6, 134]. As a result, it is
+at first glance, they are rooted in subtle deficiencies that are                      common practice to rely on synthetic data or to combine data
+widespread in security research--even in papers presented at                          from different sources, both of which can introduce bias as we
+top conferences (see §3 and §4).                                                      demonstrate in §4 with examples on state-of-the-art methods
+                                                                                      for intrusion and malware detection.
+Recommendations. In many security applications, sampling                                                                                                         2.2 System Design and Learning
+from the true distribution is extremely difficult and sometimes
+even impossible. Consequently, this bias can often only be                                                                                                       Once enough data has been collected, a learning-based se-
+mitigated but not entirely removed. In §4, we show that, in                                                                                                      curity system can be trained. This process ranges from data
+some cases, a reasonable strategy is to construct different                                                                                                      preprocessing to extracting meaningful features and building
+estimates of the true distribution and analyze them individ-                                                                                                     an effective learning model. Unfortunately, flaws and weak
+ually. Further strategies include the extension of the dataset                                                                                                   spots can be introduced at each of these steps.
+with synthetic data [e.g., 28, 60, 137] or the use of transfer
+learning [see 99, 135, 145, 147]. However, the mixing of                                                                                                          P3 ­ Data Snooping. A learning model is trained with
+data from incompatible sources should be avoided, as it is a                                                                                                      data that is typically not available in practice. Data snoop-
+common cause of additional bias. In any case, limitations of                                                                                                      ing can occur in many ways, some of which are very subtle
+the used dataset should be openly discussed, allowing other                                                                                                       and hard to identify [1].
+researchers to better understand the security implications of
+potential sampling bias.                                                                                                                                                                                                                 57% present
+
+ P2 ­ Label Inaccuracy. The ground-truth labels required                                                                                                         Description. It is common practice to split collected data
+ for classification tasks are inaccurate, unstable, or erro-                                                                                                     into separate training and test sets prior to generating a learn-
+ neous, affecting the overall performance of a learning-                                                                                                         ing model. Although splitting the data seems straightforward,
+ based system [85, 144].                                                                                                                                         there are many subtle ways in which test data or other back-
+                                                                                                                                                                 ground information that is not usually available can affect the
+                                                                                                                                                    10% present  training process, leading to data snooping. While a detailed
+                                                                                                                                                                 list of data snooping examples is provided in the appendix
+Description. Many learning-based security systems are built                                                                                                      (see Table 8), we broadly distinguish between three types of
+for classification tasks. To train these systems, a ground-truth                                                                                                 data snooping: test, temporal, and selective snooping.
+label is required for each observation. Unfortunately, this
+labeling is rarely perfect and researchers must account for                                                                                                         Test snooping occurs when the test set is used for experi-
+uncertainty and noise to prevent their models from suffering                                                                                                     ments before the final evaluation. This includes preparatory
+from inherent bias.                                                                                                                                              work to identify useful features, parameters, and learning al-
+Security implications. For many relevant security problems,                                                                                                      gorithms. Temporal snooping occurs if time dependencies
+such as detecting network attacks or malware, reliable labels                                                                                                    within the data are ignored. This is a common pitfall, as the
+are typically not available, resulting in a chicken-and-egg                                                                                                      underlying distributions in many security-related problems
+problem. As a remedy, researchers often resort to heuristics,                                                                                                    are under continuous change [e.g., 87, 104]. Finally, selective
+such as using external sources that do not provide a reliable                                                                                                    snooping describes the cleansing of data based on information
+ground-truth. For example, services like VirusTotal are com-                                                                                                     not available in practice. An example is the removal of out-
+monly used for acquiring label information for malware but                                                                                                       liers based on statistics of the complete dataset (i.e., training
+these are not always consistent [144]. Additionally, changes                                                                                                     and test) that are usually not available at training time.
+in adversary behavior may alter the ratio between different                                                                                                      Security implications. In security, data distributions are of-
+classes over time [3, 92, 144], introducing a bias known as                                                                                                      ten non-stationary and continuously changing due to new
+label shift [85]. A system that cannot adapt to these changes                                                                                                    attacks or technologies. Because of this, snooping on data
+will experience performance decay once deployed.                                                                                                                 from the future or from external data sources is a prevalent
+Recommendations. Generally, labels should be verified                                                                                                            pitfall that leads to over-optimistic results. For instance, sev-
+whenever possible, for instance, by manually investigating                                                                                                       eral researchers have identified temporal snooping in learning-
+false positives or a random sample [e.g., 122]. If noisy la-                                                                                                     based malware detection systems [e.g., 4, 8, 104]. In all these
+bels cannot be ruled out, their impact on the learning model                                                                                                     cases, the capabilities of the methods are overestimated due
+can be reduced by (i) using robust models or loss functions,                                                                                                     to mixing samples from past and present. Similarly, there are
+(ii) actively modeling label noise in the learning process, or                                                                                                   incidents of test and selective snooping in security research
+(iii) cleansing noisy labels in the training data [see 55, 67, 84].                                                                                              that lead to unintentionally biased results (see §3).
+To demonstrate the applicability of such approaches, we em-                                                                                                      Recommendations. While it seems obvious that training,
+pirically apply a cleansing approach in Appendix A. Note that                                                                                                    validation, and test data should be strictly separated, this data
+instances with uncertain labels must not be removed from the                                                                                                     isolation is often unintentionally violated during the prepro-
+test data. This represents a variation of sampling bias (P1) and                                                                                                 cessing stages. For example, we observe that it is a common
+data snooping (P3), a pitfall we discuss in detail in §2.2. Fur-                                                                                                 mistake to compute tf-idf weights or neural embeddings over
+thermore, as labels may change over time, it is necessary to                                                                                                     the entire dataset (see §3). To avoid this problem, test data
+take precautions against label shift [85], such as by delaying                                                                                                   should be split early during data collection and stored sepa-
+labeling until a stable ground-truth is available [see 144].                                                                                                     rately until the final evaluation. Furthermore, temporal depen-
+                                                                                                                                                                 dencies within the data should be considered when creating
+the dataset splits [4, 87, 104]. Other types of data snoop-                                                                                       P5 ­ Biased Parameter Selection. The final parameters
+ing, however, are challenging to address. For instance, as the                                                                                    of a learning-based method are not entirely fixed at training
+characteristics of publicly available datasets are increasingly                                                                                   time. Instead, they indirectly depend on the test set.
+exposed, methods developed using this data implicitly lever-
+age knowledge from the test data [see 1, 90]. Consequently,                                                                                                                                                                                                                                          10% present
+experiments on well-known datasets should be complemented
+with experiments on more recent data from the considered                                                                                         Description. Throughout the learning procedure, it is com-
+application domain.                                                                                                                              mon practice to generate different models by varying hy-
+                                                                                                                                                 perparameters. The best-performing model is picked and its
+ P4 ­ Spurious Correlations. Artifacts unrelated to the                                                                                          performance on the test set is presented. While this setup is
+ security problem create shortcut patterns for separating                                                                                        generally sound, it can still suffer from a biased parameter
+ classes. Consequently, the learning model adapts to these                                                                                       selection. For example, over-optimistic results can be easily
+ artifacts instead of solving the actual task.                                                                                                   produced by tuning hyperparameters or calibrating thresholds
+                                                                                                                                                 on the test data instead of the training data.
+                                                                                                                                    20% present  Security implications. A security system whose parameters
+                                                                                                                                                 have not been fully calibrated at training time can perform
+Description. Spurious correlations result from artifacts that                                                                                    very differently in a realistic setting. While the detection
+correlate with the task to solve but are not actually related                                                                                    threshold for a network intrusion detection system may be
+to it, leading to false associations. Consider the example of                                                                                    chosen using a ROC curve obtained on the test set, it can
+a network intrusion detection system, where a large fraction                                                                                     be hard to select the same operational point in practice due
+of the attacks in the dataset originate from a certain network                                                                                   the diversity of real-world traffic [119]. This may lead to
+region. The model may learn to detect a specific IP range                                                                                        decreased performance of the system in comparison to the
+instead of generic attack patterns. Note that while sampling                                                                                     original experimental setting. Note that this pitfall is related
+bias is a common reason for spurious correlations, these can                                                                                     to data snooping (P3), but should be considered explicitly as
+also result from other factors, as we discuss in more detail in                                                                                  it can easily lead to inflated results.
+Appendix A.                                                                                                                                      Recommendations. This pitfall constitutes a special case
+Security implications. Machine learning is typically applied                                                                                     of data snooping and thus the same countermeasures apply.
+as a black box in security. As a result, spurious correlations                                                                                   However, in practice fixing a biased parameter selection can
+often remain unidentified. These correlations pose a problem                                                                                     often be easily achieved by using a separate validation set for
+once results are interpreted and used for drawing general con-                                                                                   model selection and parameter tuning. In contrast to general
+clusions. Without knowledge of spurious correlations, there is                                                                                   data snooping, which is often challenging to mitigate, strict
+a high risk of overestimating the capabilities of an approach                                                                                    data isolation is already sufficient to rule out problems when
+and misjudging its practical limitations. As an example, §4.2                                                                                    determining hyperparameters and thresholds.
+reports our analysis on a vulnerability discovery system in-
+dicating the presence of notable spurious correlations in the                                                                                    2.3 Performance Evaluation
+underlying data.
+Recommendations. To gain a better view of the capa-                                                                                              The next stage in a typical machine-learning workflow is the
+bilities of a learning-based systems, we generally recom-                                                                                        evaluation of the system's performance. In the following, we
+mend applying explanation techniques for machine learn-                                                                                          show how different pitfalls can lead to unfair comparisons
+ing [see 59, 79, 133]. Despite some limitations [e.g., 66, 75,                                                                                   and biased results in the evaluation of such systems.
+127], these techniques can reveal spurious correlations and
+allow a practitioner to assess their impact on the system's                                                                                       P6 ­ Inappropriate Baseline. The evaluation is con-
+capabilities. As an example, we show for different security-                                                                                      ducted without, or with limited, baseline methods. As a re-
+related problems how explainable learning can help to identify                                                                                    sult, it is impossible to demonstrate improvements against
+this issue in §4. Note that spurious correlations in one setting                                                                                  the state of the art and other security mechanisms.
+may be considered a valid signal in another, depending on
+the objective of the learning-based system. Consequently, we                                                                                                                                                                                                                        20% present
+recommend clearly defining this objective in advance and
+validating whether correlations learned by the system com-                                                                                       Description. To show to what extent a novel method im-
+ply with this goal. For example, a robust malware detection                                                                                      proves the state of the art, it is vital to compare it with pre-
+system should pick up features related to malicious activity                                                                                     viously proposed methods. When choosing baselines, it is
+rather than other unrelated information present in the data.                                                                                     important to remember that there exists no universal learn-
+                                                                                                                                                 ing algorithm that outperforms all other approaches in gen-
+                                                                                                                                                 eral [136]. Consequently, providing only results for the pro-
+                                                                                                                                                 posed approach or a comparison with mostly identical learn-
+                                                                                                                                                 ing models, does not give enough context to assess its impact.
+           (a) ROC curve                                     (b) Precision-Recall curve                                       Furthermore, various security-related problems deal with
+100                                                      100                                                               more than two classes, requiring multi-class metrics. This set-
+True positives [%]                                                                                                         ting can introduce further subtle pitfalls. Common strategies,
+                                          Precision [%]8080                                                                such as macro-averaging or micro-averaging are known to
+                                                                                                                           overestimate and underestimate small classes [51].
+60                                                       60                                                                Security implications. Inappropriate performance measures
+                                                                                                                           are a long-standing problem in security research, particularly
+40                                                       40                                                                in detection tasks. While true and false positives, for instance,
+                                                                                                                           provide a more detailed picture of a system's performance,
+20                                                       20                                                                they can also disguise the actual precision when the preva-
+                                                                                                                           lence of attacks is low.
+0                                                        0                                                                 Recommendations. The choice of performance measures in
+   0 20 40 60 80 100                                        0 20 40 60 80 100                                              machine learning is highly application-specific. Hence, we
+                                                                                                                           refrain from providing general guidelines. Instead, we rec-
+    False positives [%]                                      Recall [%]                                                    ommend considering the practical deployment of a learning-
+                                                                                                                           based system and identifing measures that help a practitioner
+Figure 2: ROC and precision-recall curve as two performance measures for                                                   assess its performance. Note that these measures typically
+the same scores, created on an artificial dataset with an imbalanced class                                                 differ from standard metrics, such as the accuracy or error, by
+ratio. Only the precision-recall curve conveys the true performance.                                                       being more aligned with day-to-day operation of the system.
+                                                                                                                           To give the reader an intuition, in §4.1, we show how different
+Security implications. An overly complex learning method                                                                   performance measures for an Android malware detector lead
+increases the chances of overfitting, and also the runtime                                                                 to contradicting interpretations of its performance.
+overhead, the attack surface, and the time and costs for de-
+ployment. To show that machine learning techniques provide                                                                  P8 ­ Base Rate Fallacy. A large class imbalance is ig-
+significant improvements compared to traditional methods, it                                                                nored when interpreting the performance measures leading
+is thus essential to compare these systems side by side.                                                                    to an overestimation of performance.
+Recommendations. Instead of focusing solely on complex
+models for comparison, simple models should also be consid-                                                                                                                                                                                                                    10% present
+ered throughout the evaluation. These methods are easier to
+explain, less computationally demanding, and have proven to                                                                Description. Class imbalance can easily lead to a misinter-
+be effective and scalable in practice. In §4, we demonstrate                                                               pretation of performance if the base rate of the negative class
+how using well-understood, simple models as a baseline can                                                                 is not considered. If this class is predominant, even a very
+expose unnecessarily complex learning models. Similarly,                                                                   low false-positive rate can result in surprisingly high num-
+we show that automated machine learning (AutoML) frame-                                                                    bers of false positives. Note the difference to the previous
+works [e.g., 48, 70] can help finding proper baselines. While                                                              pitfall: while P7 refers to the inappropriate description of
+these automated methods can certainly not replace experi-                                                                  performance, the base-rate fallacy is about the misleading in-
+enced data analysts, they can be used to set the lower bar                                                                 terpretation of results. This special case is easily overlooked
+the proposed approach should aim for. Finally, it is critical                                                              in practice (see §3). Consider the example in Figure 2 where
+to check whether non-learning approaches are also suitable                                                                 99 % true positives are possible at 1 % false positives. Yet, if
+for the application scenario. For example, for intrusion and                                                               we consider the class ratio of 1:100, this actually corresponds
+malware detection, there exist a wide range of methods using                                                               to 100 false positives for every 99 true positives.
+other detection strategies [e.g., 45, 102, 111].                                                                           Security implications. The base rate fallacy is relevant in
+                                                                                                                           a variety of security problems, such as intrusion detection
+ P7 ­ Inappropriate Performance Measures. The cho-                                                                         and website fingerprinting [e.g., 11, 72, 100]. As a result, it
+ sen performance measures do not account for the con-                                                                      is challenging to realistically quantify the security and pri-
+ straints of the application scenario, such as imbalanced                                                                  vacy threat posed by attackers. Similarly, the probability of
+ data or the need to keep a low false-positive rate.                                                                       installing malware is usually much lower than is considered
+                                                                                                                           in experiments on malware detection [104].
+                                                                                                              33% present  Recommendations. Several problems in security revolve
+                                                                                                                           around detecting rare events, such as threats and attacks. For
+Description. A wide range of performance measures are                                                                      these problems, we advocate the use of precision and recall as
+available and not all of them are suitable in the context of se-                                                           well as related measures, such as precision-recall curves. In
+curity. For example, when evaluating a detection system, it is                                                             contrast to other measures, these functions account for class
+typically insufficient to report just a single performance value,                                                          imbalance and thus resemble reliable performance indicators
+such as the accuracy, because true-positive and false-positive
+decisions are not observable. However, even more advanced
+measures, such as ROC curves, may obscure experimental
+results in some application settings. Figure 2 shows an ROC
+curve and a precision-recall curve on an imbalanced dataset
+(class ratio 1:100). Given the ROC curve alone, the perfor-
+mance appears excellent, yet the low precision reveals the
+true performance of the classifier, which would be impractical
+for many security applications.
+for detection tasks focusing on a minority class [38, 118].                                           P10 ­ Inappropriate Threat Model. The security of ma-
+However, note that precision and recall can be misleading if                                          chine learning is not considered, exposing the system to a
+the prevalence of the minority class is inflated, for example,                                        variety of attacks, such as poisoning and evasion attacks.
+due to sampling bias [104]. In these cases, other measures like
+Matthews Correlation Coefficient (MCC) are more suitable to                                                                                                                                                                                   17% present
+assess the classifier's performance [29] (see §4). In addition,
+ROC curves and their AUC values are useful measures for                                              Description. Learning-based security systems operate in a
+comparing detection and classification approaches. To put                                            hostile environment, which should be considered when de-
+more focus on practical constraints, we recommend consider-                                          signing these systems. Prior work in adversarial learning has
+ing the curves only up to tractable false-positive rates and to                                      revealed a considerable attack surface introduced by machine
+compute bounded AUC values. Finally, we also recommend                                               learning itself, at all stages of the workflow [see 18, 101].
+discussing false positives in relation to the base rate of the neg-                                  Their broad attack surface makes these algorithms vulnerable
+ative class, which enables the reader to get an understanding                                        to various types of attacks, such as adversarial preprocessing,
+of the workload induced by false-positive decisions.                                                 poisoning, and evasion [e.g., 19, 20, 25, 105, 108].
+                                                                                                     Security implications. Including adversarial influence in
+2.4 Deployment and Operation                                                                         the threat model and evaluation is often vital, as systems
+                                                                                                     prone to attacks are not guaranteed to output trustworthy and
+In the last stage of a typical machine-learning workflow, the                                        meaningful results. Aside from traditional security issues, it is
+developed system is deployed to tackle the underlying security                                       therefore essential to also consider machine learning-related
+problem in practice.                                                                                 attacks. For instance, an attacker may more easily evade a
+                                                                                                     model that relies on only a few features than a properly regu-
+ P9 ­ Lab-Only Evaluation. A learning-based system is                                                larized model that has been designed with security considera-
+ solely evaluated in a laboratory setting, without discussing                                        tions in mind [40], although one should also consider domain-
+ its practical limitations.                                                                          specific implications [105]. Furthermore, semantic gaps in
+                                                                                                     the workflow of machine learning may create blind spots for
+                                                                                        47% present  attacks. For example, imprecise parsing and feature extraction
+                                                                                                     may enable an adversary to hide malicious content [131].
+Description. As in all empirical disciplines, it is common                                           Recommendations. In most fields of security where
+to perform experiments under certain assumptions to demon-                                           learning-based systems are used, we operate in an adversarial
+strate a method's efficacy. While performing controlled exper-                                       environment. Hence, threat models should be defined precisely
+iments is a legitimate way to examine specific aspects of an                                         and systems evaluated with respect to them. In most cases, it
+approach, it should be evaluated in a realistic setting whenever                                     is necessary to assume an adaptive adversary that specifically
+possible to transparently assess its capabilities and showcase                                       targets the proposed systems and will search for and exploit
+the open challenges that will foster further research.                                               weaknesses for evasion or manipulation. Similarly, it is cru-
+Security implications. Many learning-based systems in se-                                            cial to consider all stages of the machine learning workflow
+curity are evaluated solely in laboratory settings, overstat-                                        and investigate possible vulnerabilities [see 18, 26, 39, 101].
+ing their practical impact. A common example are detection                                           For this analysis, we recommend focusing on white-box at-
+methods evaluated only in a closed-world setting with limited                                        tacks where possible, following Kerckhoff's principle [73]
+diversity and no consideration of non-stationarity [15, 71].                                         and security best practices. Ultimately, we like to stress that
+For example, a large number of website fingerprinting attacks                                        an evaluation of adversarial aspects is not an add-on but rather
+are evaluated only in closed-world settings spanning a limited                                       a mandatory component in security research.
+time period [72]. Similarly, several learning-based malware
+detection systems have been insufficiently examined under                                            3 Prevalence Analysis
+realistic settings [see 5, 104].
+Recommendations. It is essential to move away from a lab-                                            Once we understand the pitfalls faced by learning-based secu-
+oratory setting and approximate a real-world setting as ac-                                          rity systems, it becomes necessary to assess their prevalence
+curately as possible. For example, temporal and spatial re-                                          and investigate their impact on scientific advances. To this
+lations of the data should be considered to account for the                                          end, we conduct a study on 30 papers published in the last
+typical dynamics encountered in the wild [see 104]. Similarly,                                       ten years at ACM CCS, IEEE S&P, USENIX Security, and
+runtime and storage constraints should be analyzed under                                             NDSS, the top-4 conferences for security-related research in
+practical conditions [see 15, 112, 130]. Ideally, the proposed                                       our community. The papers have been selected as represen-
+system should be deployed to uncover problems that are not                                           tative examples for our study, as they address a large variety
+observable in a lab-only environment, such as the diversity                                          of security topics and successfully apply machine learning to
+of real-world network traffic [see 119]--although this is not                                        the corresponding research problems.
+always possible due to ethical and privacy constraints.
+                                 Not present          Partly present (but discussed)        Present (but discussed)               Unclear from text
+                                 Does not apply       Partly present                        Present
+
+100%                                90%          80%  70%                     60%      50%  40%         30%              20%         10%             0%
+
+Sampling Bias                 3          3               6                                              18
+                                                 4    17
+Label Inaccuracy                                                                            1        4                   3        2        3
+                                                                  5
+Data Snooping                    4                               21                                     17
+
+Spurious Correlations                                                                                        21                      6
+
+      Biased Parameters                  9                                                  16                                    2        3
+ Inappropriate Baseline                                                   21
+Inappropriate Measures                                                                      6               12                       6
+                                                      14                                    21                6
+       Base Rate Fallacy                                    16                                                                10
+
+                                                                                                                                  2        3
+
+         Lab-Only Evaluation             11                                      2     3                             14
+Inappropriate Threat Model
+                                    7                 3                       3     1            11                                     5
+
+0%                                  10%          20%  30%                     40%      50%  60%         70%              80%         90%             100%
+
+Figure 3: Stacked bar chart showing the pitfalls suffered by each of the 30 papers analyzed. The colors of each bar show the degree to which a pitfall was present,
+and the width shows the proportion of papers in that group. The number at the center of each bar shows the cardinality of each group.
+
+   In particular, our selection of top-tier papers covers the fol-                  Assessment criteria. For each paper, pitfalls are coarsely
+lowing topics: malware detection [9, 34, 88, 104, 121, 138];                        classified as either present, not present, unclear from text, or
+network intrusion detection [43, 93, 113, 115]; vulnerabil-                         does not apply. A pitfall may be wholly present throughout
+ity discovery [42, 49, 50, 83]; website fingerprinting at-                          the experiments without remediation (present), or it may not
+tacks [44, 100, 110, 116]; social network abuse [22, 95, 120];                      (not present). If the authors have corrected any bias or have
+binary code analysis [14, 32, 114]; code attribution [2, 23];                       narrowed down their claims to accommodate the pitfall, this
+steganography [17]; online scams [74]; game bots [80]; and                          is also counted as not present. Additionally, we introduce
+ad blocking [68].                                                                   partly present as a category to account for experiments that
+                                                                                    do suffer from a pitfall, but where the impact has been par-
+Review process. Each paper is assigned two independent                              tially addressed. If a pitfall is present or partly present but
+reviewers who assess the article and identify instances of the                      acknowledged in the text, we moderate the classification as
+described pitfalls. The pool of reviewers consists of six re-                       discussed. If the reviewers are unable to rule out the pres-
+searchers who have all previously published work on the topic                       ence of a pitfall due to missing information, we mark the
+of machine learning and security in at least one of the con-                        publication as unclear from text. Finally, in the special case
+sidered security conferences. Reviewers do not consider any                         of P10, if the pitfall does not apply to a paper's setting, this is
+material presented outside the papers under analysis (aside                         considered as a separate category.
+from appendices and associated artifacts, such as datasets or
+source code). Once both reviewers have completed their as-                          Observations. The aggregated results from the prevalence
+signments, they discuss the paper in the presence of a third                        analysis are shown in Figure 3. A bar's color indicates the
+reviewer that may resolve any disputes. In case of uncertainty,                     degree to which a pitfall is present, and its width shows the
+the authors are given the benefit of the doubt (e.g., in case                       proportion of papers with that classification. The number
+of a dispute between partly present and present, we assign                          of affected papers is noted at the center of the bars. The
+partly present).                                                                    most prevalent pitfalls are sampling bias (P1) and data snoop-
+                                                                                    ing (P3), which are at least partly present in 90 % and 73 %
+   Throughout the process, all reviewers meet regularly in                          of the papers, respectively. In more than 50 % of the papers,
+order to discuss their findings and ensure consistency between                      we identify inappropriate threat models (P10), lab-only eval-
+the pitfalls' criteria. Moreover, these meetings have been                          uations (P9), and inappropriate performance measures (P7)
+used to refine the definitions and scope of pitfalls based on                       as at least partly present. Every paper is affected by at least
+the reviewers' experience. Following any adaptation of the                          three pitfalls, underlining the pervasiveness of such issues in
+criteria, all completed reviews have been re-evaluated by the                       recent computer security research. In particular, we find that
+original reviewers--this occurred twice during our analysis.                        dataset collection is still very challenging: some of the most
+While cumbersome, this adaptive process of incorporating                            realistic and expansive open datasets we have developed as a
+reviewer feedback ensures that the pitfalls are comprehensive                       community are still imperfect (see §4.1).
+in describing the core issues across the state of the art. We
+note that the inter-rater reliability of reviews prior to dispute                      Moreover, the presence of some pitfalls is more likely to
+resolution is  = 0.832 using Krippendorff's alpha, where                            be unclear from the text than others. We observe this for
+ > 0.800 indicates confidently reliable ratings [77].                               biased parameter selection (P5) when no description of the
+hyperparameters or tuning procedure is given; for spurious          Takeaways. We find that all of the pitfalls introduced in §2
+correlations (P4) when there is no attempt to explain a model's     are pervasive in security research, affecting between 17 %
+decisions; and for data snooping (P3) when the dataset split-       and 90 % of the selected papers. Each paper suffers from
+ting or normalization procedure is not explicitly described in      at least three of the pitfalls and only 22 % of instances are
+the text. These issues also indicate that experimental settings     accompanied by a discussion in the text. While authors may
+are more difficult to reproduce due to a lack of information.       have even deliberately omitted a discussion of pitfalls in some
+                                                                    cases, the results of our prevalence analysis overall suggest a
+Feedback from authors. To foster a discussion within our            lack of awareness in our community.
+community, we have contacted the authors of the selected
+papers and collected feedback on our findings. We conducted            Although these findings point to a serious problem in re-
+a survey with 135 authors for whom contact information has          search, we would like to remark that all of the papers analyzed
+been available. To protect the authors' privacy and encourage       provide excellent contributions and valuable insights. Our
+an open discussion, all responses have been anonymized.             objective here is not to blame researchers for stepping into
+                                                                    pitfalls but to raise awareness and increase the experimental
+   The survey consists of a series of general and specific          quality of research on machine learning in security.
+questions on the identified pitfalls. First, we ask the authors
+whether they have read our work and consider it helpful for         4 Impact Analysis
+the community. Second, for each pitfall, we collect feedback
+on whether they agree that (a) their publication might be af-       In the previous sections, we have presented pitfalls that are
+fected, (b) the pitfall frequently occurs in security papers,       widespread in the computer security literature. However, so
+and (c) it is easy to avoid in most cases. To quantitatively        far it remains unclear how much the individual pitfalls could
+assess the responses, we use a five-point Likert scale for each     affect experimental results and their conclusions. In this sec-
+question that ranges from strongly disagree to strongly agree.      tion, we estimate the experimental impact of some of these
+Additionally, we provide an option of prefer not to answer          pitfalls in popular applications of machine learning in security.
+and allow the authors to omit questions.                            At the same time, we demonstrate how the recommendations
+                                                                    discussed in §2 help in identifying and resolving these prob-
+   We have received feedback from 49 authors, yielding a            lems. For our discussion, we consider four popular research
+response rate of 36 %. These authors correspond to 13 of the        topics in computer security:
+30 selected papers and thus represent 43 % of the considered
+research. Regarding the general questions, 46 (95 %) of the            · §4.1: mobile malware detection (P1, P4, and P7)
+authors have read our paper and 48 (98 %) agree that it helps          · §4.2: vulnerability discovery (P2, P4, and P6)
+to raise awareness for the identified pitfalls. For the specific       · §4.3: source code authorship attribution (P1 and P4)
+pitfall questions, the overall agreement between the authors           · §4.4: network intrusion detection (P6 and P9)
+and our findings is 63 % on average, varying depending on
+the security area and pitfall. All authors agree that their paper    Remark. For this analysis, we consider state-of-the-art ap-
+may suffer from at least one of the pitfalls. On average, they       proaches for each security domain. We remark that the
+indicate that 2.77 pitfalls are present in their work with a         results within this section do not mean to criticize these
+standard deviation of 1.53 and covering all ten pitfalls.            approaches specifically; we choose them as they are rep-
+                                                                     resentative of how pitfalls can impact different domains.
+   When assessing the pitfalls in general, the authors espe-         Notably, the fact that we have been able to reproduce the
+cially agree that lab-only evaluations (92 %), the base rate         approaches speaks highly of their academic standard.
+fallacy (77 %), inappropriate performance measures (69 %),
+and sampling bias (69 %) frequently occur in security pa-           4.1 Mobile Malware Detection
+pers. Moreover, they state that inappropriate performance
+measures (62 %), inappropriate parameter selection (62 %),          The automatic detection of Android malware using machine
+and the base rate fallacy (46 %) can be easily avoided in prac-     learning is a particularly lively area of research. The design
+tice, while the other pitfalls require more effort. We provide      and evaluation of such methods are delicate and may exhibit
+further information on the survey in Appendix B.                    some of the previously discussed pitfalls. In the following,
+                                                                    we discuss the effects of sampling bias (P1), spurious correla-
+   In summary, we derive three central observations from this       tions (P4), and inappropriate performance measures (P7) on
+survey. First, most authors agree that there is a lack of aware-    learning-based detection in this context.
+ness for the identified pitfalls in our community. Second, they     Dataset collection. A common source of recent mobile data
+confirm that the pitfalls are widespread in security literature     is the AndroZoo project [6], which collects Android apps from
+and that there is a need for mitigating them. Third, a consis-      a large variety of sources, including the official GooglePlay
+tent understanding of the identified pitfalls is still lacking. As
+an example, several authors (44 %) neither agree nor disagree
+on whether data snooping is easy to avoid, emphasizing the
+importance of clear definitions and recommendations.
+Sampling probability  1                                                        Table 1: Comparison of results for two classifiers when merging benign
+                                                                               apps from GooglePlay with Chinese malware (D1) vs. sampling solely from
+                      0.8   Google  Chinese  Virusshare          Others        GooglePlay (D2). For both classifiers, the detection performance drops signif-
+                                                                               icantly when considering apps only from GooglePlay. The standard deviation
+                      0.6                                                      of the results ranges between 0­3%.
+
+                      0.4
+
+                      0.2                                                                        DREBIN                OPSEQS
+
+                      00.0  5       10       15              20          25    Metric       D1   D2               D1   D2      
+                                                                               Accuracy   0.994                 0.972
+                                    Number of AV detections                    Precision  0.968  0.980 -1.4 %   0.822  0.948 -2.5 %
+                                                                               Recall     0.964  0.930 -3.9 %   0.883  0.713 -13.3 %
+Figure 4: The probability of sampling malware from Chinese markets is          F1-Score   0.970  0.846 -12.2 %  0.851  0.734 -16.9 %
+significantly higher than for GooglePlay. This can lead to sampling biases in  MCC [89]   0.963  0.886 -8.7 %   0.836  0.722 -15.2 %
+experimental setups for Android malware detection.                                               0.876 -9.0 %          0.695 -16.9 %
+
+store and several Chinese markets. At the time of writing                      Results. The recall (true positive rate) for DREBIN and
+it includes more than 11 million Android applications from                     OPSEQS drops by more than 10 % and 15 %, respectively,
+18 different sources. As well as the samples themselves, it                    between the datasets D1 and D2, while the accuracy is only
+includes meta-information, such as the number of antivirus                     slightly affected (see Table 1). Hence, the choice of the per-
+detections. Although AndroZoo is an excellent source for                       formance measure is crucial (P7). Interestingly, the URL
+obtaining mobile apps, we demonstrate that experiments may                     play.google.com turns out to be one of the five most dis-
+suffer from severe sampling bias (P1) if the peculiarities of                  criminative features for the benign class, indicating that the
+the dataset are not taken into account. Please note that the                   classifier has learned to distinguish the origins of Android
+following discussion is not limited to the AndroZoo data, but                  apps, rather than the difference between malware and benign
+is relevant for the composition of Android datasets in general.                apps (P4). Although our experimental setup overestimates
+                                                                               the classifiers' performance by deliberately ignoring time de-
+Dataset analysis. In the first step, we analyze the data distri-               pendencies (P3), we can still clearly observe the impact of
+bution of AndroZoo by considering the origin of an app and                     the pitfalls. Note that the effect of temporal snooping in this
+the number of antivirus detections of an Android app. For our                  setting has been demonstrated in previous work [4, 104].
+analysis, we broadly divide the individual markets into four
+different origins: GooglePlay, Chinese markets, VirusShare,                    4.2 Vulnerability Discovery
+and all other markets.
+                                                                               Vulnerabilities in source code can lead to privilege escalation
+   Figure 4 shows the probability of randomly sampling from                    and remote code execution, making them a major threat. Since
+a particular origin depending on the number of antivirus detec-                the manual search for vulnerabilities is complex and time con-
+tions for an app. For instance, when selecting a sample with                   suming, machine learning-based detection approaches have
+no constraints on the number of detections, the probability of                 been proposed in recent years [57, 83, 141]. In what follows,
+sampling from GooglePlay is roughly 80 %. If we consider a                     we show that a dataset for vulnerability detection contains
+threshold of 10 detections, the probability that we randomly                   artifacts that occur only in one class (P4). We also find that
+select an app from a Chinese market is 70 %. It is very likely                 VulDeePecker [83], a neural network to detect vulnerabili-
+that a large fraction of the benign apps in a dataset are from                 ties, uses artifacts for classification and that a simple linear
+GooglePlay, while most of the malicious ones originate from                    classifier achieves better results on the same dataset (P6). Fi-
+Chinese markets, if we ignore the data distribution.                           nally, we discuss how the preprocessing steps proposed for
+                                                                               VulDeePecker make it impossible to decide whether some
+   Note that this sampling bias is not limited to Andro-                       snippets contain vulnerabilities or not (P2).
+Zoo. We identify a similar sampling bias for the DREBIN                        Dataset collection. For our analysis we use the dataset pub-
+dataset [9], which is commonly used to evaluate the perfor-                    lished by Li et al. [83], which contains source code from
+mance of learning-based methods for Android malware detec-                     the National Vulnerability Database [36] and the SARD
+tion [e.g., 9, 58, 146].                                                       project [37]. We focus on vulnerabilities related to buffers
+                                                                               (CWE-119) and obtain 39,757 source code snippets of which
+Experimental setup. To get a better understanding of this                      10,444 (26 %) are labeled as containing a vulnerability.
+finding, we conduct experiments using two datasets: For the                    Dataset analysis. We begin our analysis by classifying a
+first dataset (D1), we merge 10,000 benign apps from Google-                   random subset of code snippets by hand to spot possible ar-
+Play with 1,000 malicious apps from Chinese markets (Anzhi                     tifacts in the dataset. We find that certain sizes of buffers
+and AppChina). We then create a second dataset (D2) using                      seem to be present only in one class throughout the samples
+the same 10,000 benign applications, but combine them with                     considered. To investigate, we extract the buffer sizes of char
+1,000 malware samples exclusively from GooglePlay. All ma-
+licious apps are detected by at least 10 virus scanners. Next,
+we train a linear support vector machine [47] on these datasets
+using two feature sets taken from state-of-the-art classifiers
+(DREBIN [9] and OPSEQS [91]).
+Table 2: Different buffer sizes in the Vulnerability Dataset used by Li et al.  Table 3: The 10 most frequent tokens across samples in the dataset.
+[83] with their number of occurrences and relative frequency in class 0.
+
+Buffer size         Occurrences                                                 Rank  Token  Occurrence  Rank     Token  Occurrence
+      3                                                                            1            70.8 %      6               38.8 %
+     32      Total  In class 0                                                     2  INT1      61.1 %      7     char      32.1 %
+                                                                                   3  (         47.2 %      8     ]         31.1 %
+   100          70     53 (75.7 %)                                                 4  *         45.7 %      9     +         28.7 %
+   128         116    115 (99.1 %)                                                 5  INT2      38.8 %            VAR0      26.0 %
+ 1,024       6,364  4,315 (67.8 %)                                                    INT0                 10     ,
+
+                26     24 (92.3 %)                                              and `,' are among the most important features throughout
+               100     96 (96.0 %)                                              the training data although they occur frequently in code from
+                                                                                both classes as part of function calls or array initialization.
+arrays that are initialized in the dataset and count the number                 Secondly, there are many generic INT* values which fre-
+of occurrences in each class. We report the result for class 0                  quently correspond to buffer sizes. From this we conclude
+(snippets without vulnerabilities) in Table 2 and observe that                  that VulDeePecker is relying on combinations of artifacts in
+certain buffer sizes occur almost exclusively in this class. If                 the dataset and thus suffers from spurious correlations (P4).
+the model relies on buffer sizes as discriminative features for
+classification, this would be a spurious correlation (P4).                         To further support this finding, we show in Table 4 the
+                                                                                performance of VulDeePecker compared to an SVM and an
+Experimental setup. We train VulDeePecker [83], based on                        ensemble of standard models, such as random forests and Ad-
+a recurrent neural network [65], to classify the code snippets                  aBoost classifiers, trained with the AutoSklearn library [48].
+automatically. To this end, we replace variable names with                      We find that an SVM with 3-grams yields the best perfor-
+generic identifiers (e.g., INT2) and truncate the snippets to                   mance with an 18× smaller model. This is interesting as
+50 tokens, as proposed in the paper [83]. An example of this                    overlapping but independent substrings (n-grams) are used,
+procedure can be seen in Figure 5 where the original code                       rather than the true sequential ordering of all tokens as for
+snippet (top) is transformed to a generic snippet (bottom).                     the RNN. Thus, it is likely that VulDeePecker is not exploit-
+                                                                                ing relations in the sequence, but merely combines special
+   We use a linear Support Vector Machine (SVM) with bag-                       tokens--an insight that could have been obtained by training
+of-words features based on n-grams as a baseline for VulDeeP-                   a linear classifier (P6). Furthermore, it is noteworthy that both
+ecker. To see what VulDeePecker has learned we follow the                       baselines provide significantly higher true positive rates, al-
+work of Warnecke et al. [133] and use the Layerwise Rele-                       though the AUC-ROC of all approaches only slightly differs.
+vance Propagation (LRP) method [12] to explain the predic-
+tions and assign each token a relevance score that indicates                       Finally, we discuss the preprocessing steps proposed by Li
+its importance for the classification. Figure 5 (bottom) shows                  et al. [83] as seen in the example of Figure 5. By truncating the
+an example for these scores where blue tokens favor the clas-                   code snippets to a fixed length of 50, important information
+sification and orange ones oppose it.                                           is lost. For example, the value of the variable SRC_STRING
+                                                                                and thus its length is unknown to the network. Likewise, the
+Results. To see whether VulDeePecker relies on artifacts,                       conversion of numbers to INT0 and INT1 results in the same
+we use the relevance values for the entire training set and                     problem for the data variable: after the conversion it is not
+extract the ten most important tokens for each code snippet.                    possible to tell how big the buffer is and whether the content
+Afterwards we extract the tokens that occur most often in this                  fits into it or not. Depending on the surrounding code it can
+top-10 selection and report the results in Table 3 in descending                become impossible to say whether buffer overflows appear or
+order of occurrence.                                                            not, leading to cases of label inaccuracy (P2).
+
+   While the explanations are still hard to interpret for a hu-
+man we notice two things: Firstly, tokens such as `(', `]',
+
+1 data = new char[1 0+ 1 ];                                                     4.3 Source Code Author Attribution
+2 char source [1 0+ 1] = SRC_STRING ;
+3 memmove( data , source , ( strlen ( source ) + 1) *                           The task of identifying the developer based on source code
+                                                                                is known as authorship attribution [23]. Programming habits
+            sizeof( char ) ) ;                                                  are characterized by a variety of stylistic patterns, so that
+
+1 VAR0 = new char [ INT0 + INT1 ] ;                                             Table 4: Performance of Support Vector Machines and VulDeePecker on
+2 char VAR1 [ INT0 + INT1 ] = VAR2 ;                                            unseen data. The true-positive rate is determined at 2.9 % false positives.
+3 memmove ( VAR0 , VAR1 , ( strlen ( VAR1 ) + INT1 )
+                                                                                      Model         # parameters  AUC    TPR
+            * sizeof ( char ) ) ;                                                                    1.2 × 106
+                                                                                      VulDeePecker   6.6 × 104    0.984  0.818
+Figure 5: Top: Code snippet from the dataset. Bottom: Same code snippet               SVM            8.5 × 105    0.986  0.963
+after preprocessing steps of VulDeePecker. Coloring indicates importance              AutoSklearn                 0.982  0.894
+towards classification according to the LRP [12] method.
+          4                                                                         (a) Abuhamad et al.                                                               (b) Caliskan et al.
+          3                                                                 100                                                                              100
+Density   2
+                                                                                                    Accuracy [%]180                                          80
+                                                                                                                                               Accuracy [%]06060
+
+                  0 10 20 30 40 50 60 70 80 90 100                          40                                                                               40
+                          Average similarity score per author [%]
+                                                                                Tb  T1  T2                                                                       Tb  T1  T2
+Figure 6: Shared source code over all files per author. A majority tend to
+copy code snippets across challenges, leading to learned artifacts.         Figure 7: Accuracy of authorship attribution after considering artifacts. The
+                                                                            accuracy drops by 48 % if unused code is removed from the test set (T1);
+state-of-the-art attribution methods use an expressive set of               After retraining (T2), the average accuracy still drops by 6 % and 7 %.
+such features. These range from simple layout properties to
+more unusual habits in the use of syntax and control flow. In               Finally, we remove unused code from the training set and
+combination with sampling bias (P1), this expressiveness may                re-train the classifier (T2).
+give rise to spurious correlations (P4) in current attribution              Results. Figure 7 presents the accuracy for both attribution
+methods, leading to an overestimation of accuracy.                          methods on the different experiments. Artifacts have a sub-
+Dataset collection. Recent approaches have been tested on                   stantial impact on the attribution accuracy. If we remove un-
+data from the Google Code Jam (GCJ) programming compe-                      used code from the test set (T1), the accuracy drops by 48 %
+tition [2, 7, 23], where participants solve the same challenges             for the two approaches. This shows both systems focus con-
+in various rounds. An advantage of this dataset is that it en-              siderably on the unused template code. After retraining (T2),
+sures a classifier learns to separate stylistic patterns rather             the average accuracy drops by 6 % and 7 % for the methods of
+than merely overfitting to different challenges. We use the                 Abuhamad et al. [2] and Caliskan et al. [23], demonstrating
+2017 GCJ dataset [107], which consists of 1,632 C++ files                   the reliance on artifacts for the attribution performance.
+from 204 authors solving the same eight challenges.
+Dataset analysis. We start with an analysis of the aver-                       Overall, our experiments show that the impact of sampling
+age similarity score between all files of each respective pro-              bias and spurious correlations has been underestimated and
+grammer, where the score is computed by difflib's Sequence-                 reduces the accuracy considerably. At the same time, our
+Matcher [106]. Figure 6 shows that most participants copy                   results are encouraging. After accounting for artifacts, both
+code across the challenges, that is, they reuse personalized                attribution methods select features that allow for a more re-
+coding templates. Understandably, this results from the na-                 liable identification. We make the sanitized dataset publicly
+ture of the competition, where participants are encouraged                  available to foster further research in this direction.
+to solve challenges quickly. These templates are often not
+used to solve the current challenges but are only present in                4.4 Network Intrusion Detection
+case they might be needed. As this deviates from real-world
+settings, we identify a sampling bias in the dataset.                       Detecting network intrusions is one of the oldest problems
+                                                                            in security [41] and it comes at no surprise that detection of
+   Current feature sets for authorship attribution include these            anomalous network traffic relies heavily on learning-based
+templates, such that models are learned that strongly focus on              approaches [27, 81, 82, 93]. However, challenges in collect-
+them as highly discriminative patterns. However, this unused                ing real attack data [46] has often led researchers to generate
+duplicate code leads to features that represent artifacts rather            synthetic data for lab-only evaluations (P9). Here, we demon-
+than coding style which are spurious correlations.                          strate how this data is often insufficient for justifying the
+Experimental setup. Our evaluation on the impact                            use of complex models (e.g., neural networks) and how us-
+of both pitfalls builds on the attribution methods by                       ing a simpler model as a baseline would have brought these
+Abuhamad et al. [2] and Caliskan et al. [23]. Both represent                shortcomings to light (P6).
+the state of the art regarding performance and comprehensive-               Dataset collection. We consider the dataset released
+ness of features.                                                           by Mirsky et al. [93], which contains a capture of Internet of
+                                                                            Things (IoT) network traffic simulating the initial activation
+   We implement a linter tool on top of Clang, an open-source               and propagation of the Mirai botnet malware. The packet cap-
+C/C++ front-end for the LLVM compiler framework, to re-                     ture covers 119 minutes of traffic on a Wi-Fi network with
+move unused code that is mostly present due to the tem-                     three PCs and nine IoT devices.
+plates. Based on this, we design the following three experi-                Dataset analysis. First, we analyze the transmission volume
+ments: First, we train and test a classifier on the unprocessed             of the captured network traffic. Figure 8 shows the frequency
+dataset (Tb) as a baseline. Second, we remove unused code                   of benign and malicious packets across the capture, divided
+from the respective test sets (T1), which allows us to test how             into bins of 10 seconds. This reveals a strong signal in the
+much the learning methods focus on unused template code.                    packet frequency, which is highly indicative of an ongoing
+                                                                            attack. Moreover, all benign activity seems to halt as the attack
+Table 5: Comparing KITSUNE [93], an autoencoder ensemble NIDS, against     Frequency          2K  Benign packets     Boxplot thresholds
+a simple baseline, boxplot method [129], for detecting a Mirai infection.                                            Baseline calibration
+                                                                               (10s windows)      Malicious packets
+
+                                                                                              1K
+
+Detector               AUC        TPR             TPR                                         0
+KITSUNE [93]           0.968  (FPR at 0.001)  (FPR at 0.000)                                   0 10 20 30 40 50 60 70 80 90 100 110
+Simple Baseline [129]  0.998
+                                  0.882           0.873                                                                              Minutes elapsed
+                                  0.996           0.996
+                                                                           Figure 8: Frequency of benign vs malicious packets in the Mirai dataset [93].
+commences, after 74 minutes, despite the number of devices                 The Gray dashed lines show the thresholds that define normal traffic calcu-
+on the network. This suggests that individual observations                 lated using the simple baseline (boxplot method [129]). The span of clean
+may have been merged and could further result in the system                data used for calibration is highlighted by the light blue shaded area.
+benefiting from spurious correlations (P4).
+                                                                           tal setup of an approach can result in misleading or erroneous
+Experimental setup. To illustrate how severe these pit-                    results. Despite the overall valuable contributions of the re-
+falls are, we consider KITSUNE [93], a state-of-the-art deep               search, the frequency and severity of pitfalls identified in top
+learning-based intrusion detector built on an ensemble of au-              papers clearly indicate that significantly more awareness is
+toencoders. For each packet, 115 features are extracted that               needed. Additionally, we show how pitfalls apply across mul-
+are input to 12 autoencoders, which themselves feed to an-                 tiple domains, indicating a general problem that cannot be
+other, final autoencoder operating as the anomaly detector.                attributed to only one of the security areas.
+
+   As a simple baseline to compare against KITSUNE, we                     5 Limitations and Threats to Validity
+choose the boxplot method [129], a common approach for
+identifying outliers. We process the packets using a 10-second             The preceding identification and analysis of common pitfalls
+sliding window and use the packet frequency per window as                  in the security literature has been carried out with utmost
+the sole feature. Next, we derive a lower and upper threshold              care. However, there are some limitations that are naturally
+from the clean calibration distribution: low = Q1 - 1.5 · IQR              inherent to this kind of work. Even though these do not affect
+and high = Q3 + 1.5 · IQR. During testing, packets are marked              the overall conclusion of our analysis, we discuss them in the
+as benign if the sliding window's packet frequency is between              following for the sake of completeness.
+low and high, and malicious otherwise. In Figure 8, these                  Pitfalls. Although some pitfalls may seem obvious at first,
+thresholds are shown by the dashed gray lines.                             our prevalence analysis indicates the opposite. This lack
+                                                                           of awareness obstructs progress, and it will persist until ad-
+Results. The classification performance of the autoencoder                 dressed by the community. Furthermore, we cannot cover
+ensemble compared to the boxplot method is shown in Ta-                    all ten pitfalls in detail, as our focus is on a comprehensive
+ble 5. While the two approaches perform similarly in terms                 overview. Finally, some pitfalls cannot always be prevented,
+of ROC AUC, the simple boxplot method outperforms the                      such as sampling bias, label inaccuracy, or lab-only settings.
+autoencoder ensemble at low false-positive rates (FPR). As                 For example, it is likely not possible to test an attack in a
+well as its superior performance, the boxplot method is ex-                real environment due to ethical considerations. In such cases,
+ceedingly lightweight compared to the feature extraction and               simulation is the only option. As outlined in §2, corrective
+test procedures of the ensemble. This is especially relevant as            measures may even be an open problem, yet awareness of
+the ensemble is designed to operate on resource-constrained                pitfalls is a first step towards amending experimental practices
+devices with low latency (e.g., IoT devices).                              and ultimately devising novel methods for mitigating them.
+                                                                           Prevalence analysis. For the prevalence analysis, we
+   Note this experiment does not intend to show that the box-              skimmed all papers of top security conferences in the last
+plot method can detect an instance of Mirai operating in the               10 years and identified 30 papers that use machine learning
+wild, nor that KITSUNE is incapable of detecting other attacks,            prominently (e.g., mentioned in the abstract or introduction).
+but to demonstrate that an experiment without an appropriate               Even though this selection process is not entirely free from
+baseline (P6) is insufficient to justify the complexity and over-          bias, the identified pitfalls are typical for this research branch
+head of the ensemble. The success of the boxplot method also               and the respective papers are often highly cited.
+shows how simple methods can reveal issues with data gen-
+erated for lab-only evaluations (P9). In the Mirai dataset the                Moreover, a pitfall is only counted if its presence is clear
+infection is overly conspicuous; an attack in the wild would               from the text or the associated artifacts, such as code or data.
+likely be represented by a tiny proportion of network traffic.             Otherwise, we decide in favor of the paper and consider a
+                                                                           pitfall as not present. Despite this conservative assignment,
+4.5 Takeaways                                                              our analysis underlines the prevalence of pitfalls.
+                                                                           Impact analysis. Four exemplary research works are cho-
+The four case studies clearly demonstrate the impact of the                sen from security areas in which the authors of this paper
+considered pitfalls across four distinct security scenarios. Our
+findings show that subtle errors in the design and experimen-
+have also published research. This biased selection, however,       ten suffered from limited robustness [10]. To counteract this
+should be acceptable, as we intend to empirically demonstrate       imbalance, Carlini et al. [26] identify several pitfalls that af-
+how pitfalls can affect experimental results.                       fect the evaluation of defenses and discuss recommendations
+                                                                    on how to avoid them. In a similar vein, Biggio et al. [21]
+6 Related Work                                                      propose a framework for security evaluations of pattern classi-
+                                                                    fiers under attack. Both works are closely related to pitfall P10
+Our study is the first to systematically and comprehensively        and provide valuable hints for evaluating the robustness of
+explore pitfalls when applying machine learning to security. It     defenses. However, while we also argue that smart and adap-
+complements a series of research on improving experimental          tive adversaries must always be considered when proposing
+evaluations in general. In the following, we briefly review this    learning-based solutions in security, our study is more general.
+related work and point out key differences.                         Machine learning studies. Finally, a notable body of work
+Security studies. Over the last two decades, there have been        has explored recommendations for the general use of machine
+several studies on improving experiments in specific security       learning. This research includes studies on different forms of
+domains. For example, Axelsson [11], McHugh [90], and Car-          sampling bias and dataset shift [94, 124, 128] as well as on
+denas et al. [24] investigate issues with the evaluation of in-     the general implications of biased parameter selection [63],
+trusion detection systems, covering special cases of sampling       data snooping [76], and inappropriate evaluation methods [38,
+bias (P1), the base rate fallacy (P8), and inappropriate per-       52, 61]. An intuitive overview of issues in applied statistics is
+formance measures (P7). Sommer and Paxson [119] extend              provided by Reinhart [109].
+this work and specifically focus on the application of machine
+learning for network intrusion detection. They identify further        Our work builds on this analysis; however, we focus exclu-
+issues, such as semantic gaps with anomaly detection (P4)           sively on the impact of pitfalls prevalent in security. Conse-
+and unrealistic evaluation baselines (P6).                          quently, our study and its recommendations are tailored to the
+                                                                    needs of the security community, and aim to push forward the
+   In a similar strain of research, Rossow et al. [112] de-         state of the art in learning-based security systems.
+rive guidelines for conducting experiments with malware.
+Although this study does not investigate machine learning           7 Conclusion
+explicitly, it points to experimental problems related to some
+of the issues discussed in this paper. The study is expanded        We identify and systematically assess ten subtle pitfalls in
+upon by a series of work examining variants of sampling bias        the use of machine learning in security. These issues can
+in malware analysis (P1), such as temporally inconsistent data      affect the validity of research and lead to overestimating the
+splits and labels [e.g., 4, 92, 104, 144] as well as unrealistic    performance of security systems. We find that these pitfalls
+goodware-to-malware ratios [e.g., 5, 104]. Aghakhani et al.         are prevalent in security research, and demonstrate the impact
+[3] study the limits of static features for malware classification  of these pitfalls in different security applications. To support
+in the presence of packed samples.                                  researchers in avoiding them, we provide recommendations
+                                                                    that are applicable to all security domains, from intrusion and
+   Das et al. [35] show that security defenses relying on hard-     malware detection to vulnerability discovery.
+ware performance counters are ineffective in realistic set-
+tings (P9). Similarly, for privacy-preserving machine learn-           Ultimately, we strive to improve the scientific quality of
+ing, Oya et al. [98] find that most location privacy approaches     empirical work on machine learning in security. A decade
+fail when applied to real-world distributions (P9). For authen-     after the seminal study of Sommer and Paxson [119], we
+tication, Sugrim et al. [123] propose appropriate measures          again encourage the community to reach outside the closed
+to evaluate learning-based authentication systems (P7), and         world and explore the challenges and chances of embedding
+finally, for system security, van der Kouwe et al. [130] point      machine learning in real-world security systems.
+to frequent benchmarking flaws (P1, P6, and P7).
+                                                                    Additional material
+   Our study builds on this research but provides an orthogo-
+nal and comprehensive view of the problem. Instead of focus-        For interested readers, we provide supplementary material for
+ing on specific domains, we are the first to generally explore      the paper at http://dodo-mlsec.org.
+pitfalls and recommendations when applying machine learn-
+ing in computer security. Hence, our work is not limited to         Acknowledgements
+certain problems but applicable to all security domains.
+Adversarial learning studies. Another branch of research            The authors wish to thank the anonymous reviewers for their
+has focused on attacking and defending learning algo-               insightful and constructive comments on this paper. Also,
+rithms [18, 39, 101]. While a number of powerful attacks            we thank Melanie Volkamer and Sascha Fahl for their valu-
+have emerged from this research such as evasion, poisoning,         able feedback on the study design. Furthermore, we like
+and inference attacks, the corresponding defenses have of-
+to thank Christopher J. Anders for his helpful suggestions                                         media protocol tunneling using machine learning. In Proc. of USENIX Security
+on a previous version of the paper. The authors gratefully                                         Symposium, 2018.
+acknowledge funding from the German Federal Ministry                                        [18] B. Biggio and F. Roli. Wild patterns: Ten years after the rise of adversarial
+of Education and Research (BMBF) as BIFOLD ­ Berlin                                                machine learning. Pattern Recognition, 2018.
+Institute for the Foundations of Learning and Data (ref.                                    [19] B. Biggio, B. Nelson, and P. Laskov. Support vector machines under adversarial
+01IS18025A and ref 01IS18037A), by the Helmholtz As-                                               label noise. In Proc. of Asian Conference on Machine Learning (ACML), 2011.
+sociation (HGF) within topic "46.23 Engineering Secure Sys-                                 [20] B. Biggio, I. Corona, D. Maiorca, B. Nelson, N. Srndic´, P. Laskov, G. Giacinto,
+tems", and by the Deutsche Forschungsgemeinschaft (DFG,                                            and F. Roli. Evasion attacks against machine learning at test time. In Joint Euro-
+German Research Foundation) under Germany's Excellence                                             pean Conference on Machine Learning and Knowledge Discovery in Databases
+Strategy EXC 2092 CASA-390781972, and the projects                                                 (ECML PKDD). Springer, 2013.
+456292433; 456292463; 393063728. Moreover, we acknowl-                                      [21] B. Biggio, G. Fumera, and F. Roli. Security evaluation of pattern classifiers
+edge that this research has been partially sponsored by the                                        under attack. IEEE Transactions on Knowledge and Data Engineering (TKDE),
+UK EP/P009301/1 EPSRC research grant.                                                              2014.
+                                                                                            [22] Y. Boshmaf, D. Logothetis, G. Siganos, J. Lería, J. Lorenzo, M. Ripeanu, and
+References                                                                                         K. Beznosov. Integro: Leveraging victim prediction for robust fake account de-
+                                                                                                   tection in osns. In Proc. of Network and Distributed System Security Symposium
+   [1] Y. S. Abu-Mostafa, M. Magdon-Ismail, and H.-T. Lin. Learning From Data,                     (NDSS), 2015.
+        chapter 5. AMLBook, 2012.                                                           [23] A. Caliskan, R. Harang, A. Liu, A. Narayanan, C. R. Voss, F. Yamaguchi, and
+                                                                                                   R. Greenstadt. De-anonymizing programmers via code stylometry. In Proc. of
+   [2] M. Abuhamad, T. AbuHmed, A. Mohaisen, and D. Nyang. Large-scale and                         USENIX Security Symposium, 2015.
+        language-oblivious code authorship identification. In Proc. of ACM Conference       [24] A. A. Cardenas, J. S. Baras, and K. Seamon. A framework for the evaluation
+        on Computer and Communications Security (CCS), 2018.                                       of intrusion detection systems. In Proc. of IEEE Symposium on Security and
+                                                                                                   Privacy (S&P), 2006.
+   [3] H. Aghakhani, F. Gritti, F. Mecca, M. Lindorfer, S. Ortolani, D. Balzarotti,         [25] N. Carlini and D. A. Wagner. Towards evaluating the robustness of neural net-
+        G. Vigna, and C. Kruegel. When Malware is Packin' Heat; Limits of Machine                  works. In Proc. of IEEE Symposium on Security and Privacy (S&P), 2017.
+        Learning Classifiers Based on Static Analysis Features. In Proc. of Network         [26] N. Carlini, A. Athalye, N. Papernot, W. Brendel, J. Rauber, D. Tsipras, I. J.
+        and Distributed System Security Symposium (NDSS), 2020.                                    Goodfellow, A. Madry, and A. Kurakin. On evaluating adversarial robustness.
+                                                                                                   CoRR, abs/1902.06705, 2019.
+   [4] K. Allix, T. F. Bissyandé, J. Klein, and Y. L. Traon. Are your training datasets     [27] V. Chandola, A. Banerjee, and V. Kumar. Anomaly detection: A survey. ACM
+        yet relevant? - an investigation into the importance of timeline in machine learn-         Computing Surveys (CSUR), 2009.
+        ing-based malware detection. In Engineering Secure Software and Systems (ES-        [28] N. V. Chawla, K. W. Bowyer, L. O. Hall, and W. P. Kegelmeyer. SMOTE:
+        SoS), 2015.                                                                                synthetic minority over-sampling technique. Journal of Artificial Intelligence
+                                                                                                   Research (JAIR), 16, 2002.
+   [5] K. Allix, T. F. Bissyandé, Q. Jérome, J. Klein, Y. Le Traon, et al. Empirical as-    [29] D. Chicco and G. Jurman. The advantages of the matthews correlation coeffi-
+        sessment of machine learning-based malware detectors for android. Empirical                cient (mcc) over f1 score and accuracy in binary classification evaluation. BMC
+        Software Engineering, 2016.                                                                Genomics, 21, 2020.
+                                                                                            [30] C. Chio and D. Freeman. Machine Learning and Security: Protecting Systems
+   [6] K. Allix, T. F. Bissyandé, J. Klein, and Y. Le Traon. Androzoo: Collecting                  with Data and Algorithms. O'Reilly Media, Inc., 2018.
+        millions of android apps for the research community. In Proc. of the Int. Con-      [31] K. Cho, B. van Merrienboer, Ç. Gülçehre, D. Bahdanau, F. Bougares,
+        ference on Mining Software Repositories (MSR), 2016.                                       H. Schwenk, and Y. Bengio. Learning phrase representations using RNN
+                                                                                                   encoder-decoder for statistical machine translation. In Proc. of the Conference
+   [7] B. Alsulami, E. Dauber, R. E. Harang, S. Mancoridis, and R. Greenstadt. Source              on Empirical Methods in Natural Language Processing (EMNLP), 2014.
+        code authorship attribution using long short-term memory based networks. In         [32] Z. L. Chua, S. Shen, P. Saxena, and Z. Liang. Neural nets can learn function
+        Proc. of European Symposium on Research in Computer Security (ESORICS),                    type signatures from binaries. In Proc. of USENIX Security Symposium, 2017.
+        2017.                                                                               [33] C. Cortes, M. Mohri, M. Riley, and A. Rostamizadeh. Sample selection bias
+                                                                                                   correction theory. In Proc. of the Int. Conference on Algorithmic Learning
+   [8] D. Andriesse, J. Slowinska, and H. Bos. Compiler-agnostic function detection                Theory (ALT), 2008.
+        in binaries. In Proc. of IEEE European Symposium on Security and Privacy            [34] C. Curtsinger, B. Livshits, B. Zorn, and C. Seifert. Zozzle: Fast and precise in-
+        (EuroS&P), 2017.                                                                           browser javascript malware detection. In Proc. of USENIX Security Symposium,
+                                                                                                   2011.
+   [9] D. Arp, M. Spreitzenbarth, M. Hübner, H. Gascon, and K. Rieck. Drebin: Effi-         [35] S. Das, J. Werner, M. Antonakakis, M. Polychronakis, and F. Monrose. Sok:
+        cient and explainable detection of Android malware in your pocket. In Proc. of             The challenges, pitfalls, and perils of using hardware performance counters for
+        Network and Distributed System Security Symposium (NDSS), 2014.                            security. In Proc. of IEEE Symposium on Security and Privacy (S&P), 2019.
+                                                                                            [36] N. V. Database. https://nvd.nist.gov/. (last visited Oct. 15, 2020).
+ [10] A. Athalye, N. Carlini, and D. Wagner. Obfuscated gradients give a false sense        [37] S. A. R. Dataset. https://samate.nist.gov/SRD/index.php. (last visited
+        of security: Circumventing defenses to adversarial examples. Proc. of Int. Con-            Oct. 15, 2020).
+        ference on Machine Learning (ICML), 2018.                                           [38] J. Davis and M. Goadrich. The relationship between precision-recall and roc
+                                                                                                   curves. In Proc. of Int. Conference on Machine Learning (ICML), 2006.
+ [11] S. Axelsson. The base-rate fallacy and the difficulty of intrusion detection. ACM     [39] E. De Cristofaro. An overview of privacy in machine learning.
+        Transactions on Information and System Security (TISSEC), Aug. 2000.                       arXiv:2005.08679, 2020.
+                                                                                            [40] A. Demontis, M. Melis, B. Biggio, D. Maiorca, D. Arp, K. Rieck, I. Corona,
+ [12] S. Bach, A. Binder, G. Montavon, F. Klauschen, K.-R. Müller, and W. Samek.                   G. Giacinto, and F. Roli. Yes, machine learning can be more secure! a case
+        On pixel-wise explanations for non-linear classifier decisions by layer-wise rel-          study on android malware detection. IEEE Transactions on Dependable and
+        evance propagation. PLoS ONE, July 2015.                                                   Secure Computing (TDSC), 2019.
+                                                                                            [41] D. E. Denning. An intrusion-detection model. In Proc. of IEEE Symposium on
+ [13] D. Bahdanau, K. Cho, and Y. Bengio. Neural machine translation by jointly                    Security and Privacy (S&P), 1986.
+        learning to align and translate. In Proc. of International Conference on Learning   [42] S. H. H. Ding, B. C. M. Fung, and P. Charland. Asm2vec: Boosting static
+        Representations (ICLR), 2015.                                                              representation robustness for binary clone search against code obfuscation and
+
+ [14] T. Bao, J. Burket, M. Woo, R. Turner, and D. Brumley. BYTEWEIGHT: Learn-
+        ing to recognize functions in binary code. In Proc. of USENIX Security Sympo-
+        sium, 2014.
+
+ [15] F. Barbero, F. Pendlebury, F. Pierazzi, and L. Cavallaro. Transcend-
+        ing transcend: Revisiting malware classification with conformal evaluation.
+        arXiv:2010.03856v1, 2020.
+
+ [16] E. Bareinboim, J. Tian, and J. Pearl. Recovering from selection bias in causal
+        and statistical inference. In Proc. of the AAAI Conference on Artificial Intelli-
+        gence (AAAI), 2014.
+
+ [17] D. Barradas, N. Santos, and L. E. T. Rodrigues. Effective detection of multi-
+       compiler optimization. In Proc. of IEEE Symposium on Security and Privacy          [67] M. Hurier, G. Suarez-Tangil, S. K. Dash, T. F. Bissyandé, Y. L. Traon, J. Klein,
+       (S&P), 2019.                                                                              and L. Cavallaro. Euphony: harmonious unification of cacophonous anti-virus
+[43] M. Du, F. Li, G. Zheng, and V. Srikumar. Deeplog: Anomaly detection and                     vendor labels for android malware. In Proc. of the ACM International Confer-
+       diagnosis from system logs through deep learning. In Proc. of ACM Conference              ence on Mining Software Repositories (MSR), 2017.
+       on Computer and Communications Security (CCS), 2017.
+[44] K. P. Dyer, S. E. Coull, T. Ristenpart, and T. Shrimpton. Peek-a-boo, I still        [68] U. Iqbal, P. Snyder, S. Zhu, B. Livshits, Z. Qian, and Z. Shafiq. Adgraph: A
+       see you: Why efficient traffic analysis countermeasures fail. In Proc. of IEEE            graph-based approach to ad and tracker blocking. In Proc. of IEEE Symposium
+       Symposium on Security and Privacy (S&P), 2012.                                            on Security and Privacy (S&P), 2020.
+[45] W. Enck, M. Ongtang, and P. D. McDaniel. On lightweight mobile phone ap-
+       plication certification. In Proc. of ACM Conference on Computer and Commu-         [69] J. Jang, D. Brumley, and S. Venkataraman. Bitshred: feature hashing malware
+       nications Security (CCS), 2009.                                                           for scalable triage and semantic analysis. In Proc. of ACM Conference on Com-
+[46] G. Engelen, V. Rimmer, and W. Joosen. Troubleshooting an intrusion detection                puter and Communications Security (CCS), 2011.
+       dataset: the CICIDS2017 case study. In 2021 IEEE European Symposium on
+       Security and Privacy Workshops (EuroS&PW), 2021.                                   [70] H. Jin, Q. Song, and X. Hu. Auto-keras: An efficient neural architecture search
+[47] R.-E. Fan, K.-W. Chang, C.-J. Hsieh, X.-R. Wang, and C.-J. Lin. LIBLINEAR:                  system. In Proc. of the ACM SIGKDD International Conference On Knowledge
+       A library for large linear classification. Journal of Machine Learning Research           Discovery and Data Mining (KDD), 2019.
+       (JMLR), 9, 2008.
+[48] M. Feurer, A. Klein, K. Eggensperger, J. T. Springenberg, M. Blum, and F. Hut-       [71] R. Jordaney, K. Sharad, S. K. Dash, Z. Wang, D. Papini, I. Nouretdinov, and
+       ter. Efficient and robust automated machine learning. In Advances in Neural               L. Cavallaro. Transcend: Detecting concept drift in malware classification mod-
+       Information Processing Systems (NIPS), 2015.                                              els. In Proc. of USENIX Security Symposium, 2017.
+[49] F. Fischer, K. Böttinger, H. Xiao, C. Stransky, Y. Acar, M. Backes, and S. Fahl.
+       Stack overflow considered harmful? the impact of copy&paste on android ap-         [72] M. Juarez, S. Afroz, G. Acar, C. Diaz, and R. Greenstadt. A critical evaluation
+       plication security. In Proc. of IEEE Symposium on Security and Privacy (S&P),             of website fingerprinting attacks. In Proc. of ACM Conference on Computer
+       2017.                                                                                     and Communications Security (CCS), 2014.
+[50] F. Fischer, H. Xiao, C.-Y. Kao, Y. Stachelscheid, B. Johnson, D. Razar,
+       P. Fawkesley, N. Buckley, K. Böttinger, P. Muntean, and J. Grossklags. Stack       [73] A. Kerckhoffs. La cryptographie militaire. 1883.
+       overflow considered helpful! deep learning security nudges towards stronger        [74] A. Kharraz, W. K. Robertson, and E. Kirda. Surveylance: Automatically detect-
+       cryptography. In Proc. of USENIX Security Symposium, 2019.
+[51] G. Forman. A pitfall and solution in multi-class feature selection for text classi-         ing online survey scams. In Proc. of IEEE Symposium on Security and Privacy
+       fication. In Proc. of Int. Conference on Machine Learning (ICML), 2004.                   (S&P), 2018.
+[52] G. Forman and M. Scholz. Apples-to-apples in cross-validation studies: Pitfalls      [75] P.-J. Kindermans, S. Hooker, J. Adebayo, M. Alber, K. T. Schütt, S. Dähne,
+       in classifier performance measurement. SIGKDD Explor. Newsl., 2010.                       D. Erhan, and B. Kim. The (un)reliability of saliency methods. In Explainable
+[53] S. Forrest, S. A. Hofmeyr, A. Somayaji, and T. A. Longstaff. A sense of self for            AI: Interpreting, Explaining and Visualizing Deep Learning. 2019.
+       unix processes. In Proc. of IEEE Symposium on Security and Privacy (S&P),          [76] J. Komiyama and T. Maehara. A simple way to deal with cherry-picking.
+      1996.                                                                                      arXiv:1810.04996, 2018.
+[54] M. Fredrikson, S. Jha, M. Christodorescu, R. Sailer, and X. Yan. Synthesizing        [77] K. Krippendorff. Content analysis: An introduction to its methodology. Sage
+       near-optimal malware specifications from suspicious behaviors. In Proc. of                publications, 2018.
+       IEEE Symposium on Security and Privacy (S&P), 2010.                                [78] A. Krizhevsky, I. Sutskever, and G. E. Hinton. ImageNet: Classification with
+[55] B. Frenay and M. Verleysen. Classification in the presence of label noise: A                deep convolutional neural networks. In Advances in Neural Information Proc-
+       survey. IEEE Transactions on Neural Networks and Learning Systems, 2014.                  cessing Systems (NIPS), 2012.
+[56] P. Ghosh. AAAS: Machine learning 'causing science crisis'. https://www.              [79] S. Lapuschkin, S. Wäldchen, A. Binder, G. Montavon, W. Samek, and K.-R.
+       bbc.co.uk/news/science-environment-47267081, 2019. (last visited Oct.                     Müller. Unmasking Clever Hans predictors and assessing what machines really
+      15, 2020).                                                                                 learn. Nature Communications, 10(1), 2019.
+[57] G. Grieco, G. L. Grinblat, L. Uzal, S. Rawat, J. Feist, and L. Mounier. Toward       [80] E. Lee, J. Woo, H. Kim, A. Mohaisen, and H. K. Kim. You are a game bot!:
+       large-scale vulnerability discovery using machine learning. In Proc. of ACM               Uncovering game bots in MMORPGs via self-similarity in the wild. In Proc. of
+       Conference on Data and Applications Security and Privacy (CODASPY), 2016.                 Network and Distributed System Security Symposium (NDSS), 2016.
+[58] K. Grosse, N. Papernot, P. Manoharan, M. Backes, and P. D. McDaniel. Ad-             [81] W. Lee and S. J. Stolfo. Data mining approaches for intrusion detection. In
+       versarial examples for malware detection. In Proc. of European Symposium on               Proc. of USENIX Security Symposium, 1998.
+       Research in Computer Security (ESORICS), 2017.                                     [82] Y. Li, J. Xia, S. Zhang, J. Yan, X. Ai, and K. Dai. An efficient intrusion detection
+[59] W. Guo, D. Mu, J. Xu, P. Su, G. Wang, and X. Xing. Lemna: Explaining deep                   system based on support vector machines and gradually feature removal method.
+       learning based security applications. In Proc. of ACM Conference on Computer              Expert Systems with Applications, 2012.
+       and Communications Security (CCS), 2018.                                           [83] Z. Li, D. Zou, S. Xu, X. Ou, H. Jin, S. Wang, Z. Deng, and Y. Zhong. Vuldeep-
+[60] H. Han, W.-Y. Wang, and B.-H. Mao. Borderline-smote: A new over-sampling                    ecker: A deep learning-based system for vulnerability detection. In Proc. of
+       method in imbalanced data sets learning. In Advances in Intelligent Computing,            Network and Distributed System Security Symposium (NDSS), 2018.
+       2005.                                                                              [84] J. Liang, W. Guo, T. Luo, V. Honavar, G. Wang, and X. Xing. FARE: Enabling
+[61] D. J. Hand. Measuring Classifier Performance: a Coherent Alternative to the                 Fine-grained Attack Categorization under Low-quality Labeled Data. In Proc.
+       Area Under the ROC Curve. Machine Learning, 2009.                                         of Network and Distributed System Security Symposium (NDSS), 2021.
+[62] K. He, X. Zhang, S. Ren, and J. Sun. Deep residual learning for image recog-         [85] Z. C. Lipton, Y. Wang, and A. J. Smola. Detecting and correcting for label shift
+       nition. In Proc. of IEEE Conference on Computer Vision and Pattern (CVPR),                with black box predictors. In Proc. of Int. Conference on Machine Learning
+       2016.                                                                                     (ICML), 2018.
+[63] M. L. Head, L. Holman, R. Lanfear, A. T. Kahn, and M. D. Jennions. The extent        [86] A. Liu and B. D. Ziebart. Robust classification under sample selection bias. In
+       and consequences of p-hacking in science. PLOS Biology, 2015.                             Advances in Neural Information Processing Systems (NIPS), 2014.
+[64] J. J. Heckman. Sample Selection Bias as a Specification Error. Econometrica,         [87] F. Maggi, W. Robertson, C. Kruegel, and G. Vigna. Protecting a moving target:
+       47(1):153­161, 1979.                                                                      Addressing web application concept drift. In Proc. of International Symposium
+[65] S. Hochreiter and J. Schmidhuber. Long short-term memory. Neural Computa-                   on Recent Advances in Intrusion Detection (RAID), 2009.
+       tion, 1997.                                                                        [88] E. Mariconti, L. Onwuzurike, P. Andriotis, E. D. Cristofaro, G. J. Ross, and
+[66] S. Hooker, D. Erhan, P.-J. Kindermans, and B. Kim. A benchmark for inter-                   G. Stringhini. Mamadroid: Detecting android malware by building markov
+       pretability methods in deep neural networks. In Advances in Neural Information            chains of behavioral models. In Proc. of Network and Distributed System Secu-
+       Processing Systems (NIPS), 2019.                                                          rity Symposium (NDSS), 2017.
+                                                                                          [89] B. Matthews. Comparison of the predicted and observed secondary structure of
+                                                                                                 t4 phage lysozyme. Biochimica et Biophysica Acta (BBA) - Protein Structure,
+                                                                                                 405(2), 1975.
+                                                                                          [90] J. McHugh. Testing intrusion detection systems: A critique of the 1998 and
+                                                                                                1999 darpa intrusion detection system evaluations as performed by lincoln labo-
+                                                                                                 ratory. ACM Transactions on Information and System Security (TISSEC), 2000.
+                                                                                          [91] N. McLaughlin, J. Martinez del Rincon, B. Kang, S. Yerima, P. Miller, S. Sezer,
+        Y. Safaei, E. Trickel, Z. Zhao, A. Doupé, and G. Joon Ahn. Deep android             [115] X. Shu, D. Yao, and N. Ramakrishnan. Unearthing stealthy program attacks
+        malware detection. In Proc. of ACM Conference on Data and Applications                      buried in extremely long execution paths. In Proc. of ACM Conference on
+        Security and Privacy (CODASPY), 2017.                                                       Computer and Communications Security (CCS), 2015.
+ [92] B. Miller, A. Kantchelian, M. C. Tschantz, S. Afroz, R. Bachwani, R. Faizul-
+        labhoy, L. Huang, V. Shankar, T. Wu, G. Yiu, A. D. Joseph, and J. D. Tygar.         [116] A. Shusterman, L. Kang, Y. Haskal, Y. Meltser, P. Mittal, Y. Oren, and Y. Yarom.
+        Reviewer integration and performance measurement for malware detection. In                  Robust website fingerprinting through the cache occupancy channel. In Proc.
+        Proc. of Conference on Detection of Intrusions and Malware & Vulnerability                  of USENIX Security Symposium, 2019.
+        Assessment (DIMVA), 2016.
+ [93] Y. Mirsky, T. Doitshman, Y. Elovici, and A. Shabtai. Kitsune: An ensemble of          [117] K. Simonyan and A. Zisserman. Very deep convolutional networks for large-
+        autoencoders for online network intrusion detection. In Proc. of Network and                scale image recognition. In Proc. of International Conference on Learning
+        Distributed System Security Symposium (NDSS), 2018.                                         Representations (ICLR), 2015.
+ [94] J. G. Moreno-Torres, T. Raeder, R. Alaiz-RodríGuez, N. V. Chawla, and F. Her-
+        rera. A unifying view on dataset shift in classification. Pattern Recognition,      [118] M. Sokolova and G. Lapalme. A systematic analysis of performance measures
+        2012.                                                                                       for classification tasks. Information Processing and Management, 45(4), 2009.
+ [95] S. Nilizadeh, F. Labreche, A. Sedighian, A. Zand, J. M. Fernandez, C. Kruegel,
+        G. Stringhini, and G. Vigna. POISED: spotting twitter spam off the beaten paths.    [119] R. Sommer and V. Paxson. Outside the closed world: On using machine learn-
+        In Proc. of ACM Conference on Computer and Communications Security (CCS),                   ing for network intrusion detection. In Proc. of IEEE Symposium on Security
+        2017.                                                                                       and Privacy (S&P), 2010.
+ [96] C. G. Northcutt, L. Jiang, and I. L. Chuang. Confident learning: Estimating
+        uncertainty in dataset labels. Journal of Artificial Intelligence Research (JAIR),  [120] J. Song, S. Lee, and J. Kim. Crowdtarget: Target-based detection of crowdturf-
+        70, 2021.                                                                                   ing in online social networks. In Proc. of ACM Conference on Computer and
+ [97] Z. Ovaisi, R. Ahsan, Y. Zhang, K. Vasilaky, and E. Zheleva. Correcting for                    Communications Security (CCS), 2015.
+        selection bias in learning-to-rank systems. In Proc. of the International World
+        Wide Web Conference (WWW), page 1863­1873, 2020.                                    [121] N. Srndic and P. Laskov. Detection of malicious PDF files based on hierarchi-
+ [98] S. Oya, C. Troncoso, and F. Pérez-González. Rethinking location privacy for un-               cal document structure. In Proc. of Network and Distributed System Security
+        known mobility behaviors. In Proc. of IEEE European Symposium on Security                   Symposium (NDSS), 2013.
+        and Privacy (EuroS&P), 2019.
+ [99] M. Palatucci, D. Pomerleau, G. Hinton, and T. M. Mitchell. Zero-shot learning         [122] P. Stock and M. Cissé. Convnets and imagenet beyond accuracy: Understand-
+        with semantic output codes. In Advances in Neural Information Processing                    ing mistakes and uncovering biases. In Proc. of the European Conference on
+        Systems (NIPS), 2009.                                                                       Computer Vision (ECCV), 2018.
+[100] A. Panchenko, F. Lanze, A. Zinnen, M. Henze, J. Pennekamp, K. Wehrle, and
+        T. Engel. Website fingerprinting at Internet scale. In Proc. of Network and         [123] S. Sugrim, C. Liu, M. McLean, and J. Lindqvist. Robust performance metrics
+        Distributed System Security Symposium (NDSS), 2016.                                         for authentication systems. In Proc. of Network and Distributed System Security
+[101] N. Papernot, P. McDaniel, A. Sinha, and M. P. Wellman. SoK: Security and                      Symposium (NDSS), 2019.
+        privacy in machine learning. In Proc. of IEEE European Symposium on Security
+        and Privacy (EuroS&P), Apr. 2018.                                                   [124] H. Suresh and J. V. Guttag. A framework for understanding sources of harm
+[102] V. Paxson. Bro: A system for detecting network intruders in real-time. In Proc.               throughout the machine learning life cycle. arXiv:1901.10002, 2021.
+        of USENIX Security Symposium, 1998.
+[103] J. Pearl, G. Madelyn, and N. P. Jewell. Causal inference in statistics : a primer.    [125] I. Sutskever, O. Vinyals, and Q. V. Le. Sequence to sequence learning with neu-
+        Wiley, 2016.                                                                                ral networks. In Advances in Neural Information Processing Systems (NIPS),
+[104] F. Pendlebury, F. Pierazzi, R. Jordaney, J. Kinder, and L. Cavallaro. TESSER-                 2014.
+        ACT: Eliminating Experimental Bias in Malware Classification across Space
+        and Time. In Proc. of USENIX Security Symposium, 2019.                              [126] K. M. C. Tan and R. A. Maxion. "why 6?" defining the operational limits of
+[105] F. Pierazzi, F. Pendlebury, J. Cortellazzi, and L. Cavallaro. Intriguing properties           stide, an anomaly-based intrusion detector. In Proc. of IEEE Symposium on
+        of adversarial ml attacks in the problem space. In Proc. of IEEE Symposium on               Security and Privacy (S&P), 2002.
+        Security and Privacy (S&P), 2020.
+[106] Python Software Foundation. difflib ­ helpers for computing deltas. https:            [127] R. Tomsett, D. Harborne, S. Chakraborty, P. Gurram, and A. Preece. Sanity
+        //docs.python.org/3/library/difflib.html. (last visited Sep. 1, 2021).                      checks for saliency metrics. In Proc. of the AAAI Conference on Artificial Intel-
+[107] E. Quiring, A. Maier, and K. Rieck. Misleading authorship attribution of source               ligence (AAAI), 2020.
+        code using adversarial learning. In Proc. of USENIX Security Symposium, 2019.
+[108] E. Quiring, D. Klein, D. Arp, M. Johns, and K. Rieck. Adversarial preprocess-         [128] A. Torralba and A. A. Efros. Unbiased look at dataset bias. In Proc. of IEEE
+        ing: Understanding and preventing image-scaling attacks in machine learning.                Conference on Computer Vision and Pattern Recognition (CVPR), 2011.
+        In Proc. of USENIX Security Symposium, 2020.
+[109] A. Reinhart. Statistics Done Wrong: The Woefully Complete Guide. No Starch            [129] J. W. Tukey. Exploratory data analysis. Addison-Wesley series in behavioral
+        Press, 2015.                                                                                science : quantitative methods. Addison-Wesley, 1977.
+[110] V. Rimmer, D. Preuveneers, M. Juárez, T. van Goethem, and W. Joosen. Auto-
+        mated website fingerprinting through deep learning. In Proc. of Network and         [130] E. van der Kouwe, G. Heiser, D. Andriesse, H. Bos, and C. Giuffrida. SoK:
+        Distributed System Security Symposium (NDSS), 2018.                                         Benchmarking Flaws in Systems Security. In Proc. of IEEE European Sympo-
+[111] M. Roesch. Snort - lightweight intrusion detection for networks. In Proc. of the              sium on Security and Privacy (EuroS&P), 2019.
+        USENIX Conference on System Administration (LISA), 1999.
+[112] C. Rossow, C. Dietrich, C. Gier, C. Kreibich, V. Paxson, N. Pohlmann, H. Bos,         [131] N. Srndic´ and P. Laskov. Practical evasion of a learning-based classifier: A case
+        and M. van Steen. Prudent practices for designing malware experiments: Status               study. In Proc. of IEEE Symposium on Security and Privacy (S&P), 2014.
+        quo and outlook. In Proc. of IEEE Symposium on Security and Privacy (S&P),
+        2012.                                                                               [132] K. Wang, J. J. Parekh, and S. J. Stolfo. Anagram: A content anomaly detector
+[113] Y. Shen, E. Mariconti, P. Vervier, and G. Stringhini. Tiresias: Predicting security           resistant to mimicry attack. In Proc. of Symposium on Research in Attacks,
+        events through deep learning. In Proc. of ACM Conference on Computer and                    Intrusions, and Defenses (RAID), 2006.
+        Communications Security (CCS), 2018.
+[114] E. C. R. Shin, D. Song, and R. Moazzezi. Recognizing functions in binaries            [133] A. Warnecke, D. Arp, C. Wressnegger, and K. Rieck. Evaluating explanation
+        with neural networks. In Proc. of USENIX Security Symposium, 2015.                          methods for deep learning in security. In Proc. of IEEE European Symposium
+                                                                                                    on Security and Privacy (EuroS&P), 2020.
+
+                                                                                            [134] F. Wei, Y. Li, S. Roy, X. Ou, and W. Zhou. Deep ground truth analysis of current
+                                                                                                    android malware. Proc. of Conference on Detection of Intrusions and Malware
+                                                                                                    & Vulnerability Assessment (DIMVA), 2017.
+
+                                                                                            [135] K. R. Weiss, T. M. Khoshgoftaar, and D. Wang. A survey of transfer learning.
+                                                                                                    Journal of Big Data, 3:9, 2016.
+
+                                                                                            [136] D. H. Wolpert. The lack of a priori distinctions between learning algorithms.
+                                                                                                    Neural Computation, 1996.
+
+                                                                                            [137] S. C. Wong, A. Gatt, V. Stamatescu, and M. D. McDonnell. Understanding data
+                                                                                                    augmentation for classification: When to warp? In Int. Conference on Digital
+                                                                                                    Image Computing: Techniques and Applications (DICTA), 2016.
+
+                                                                                            [138] S. Xi, S. Yang, X. Xiao, Y. Yao, Y. Xiong, F. Xu, H. Wang, P. Gao, Z. Liu, F. Xu,
+                                                                                                    and J. Lu. Deepintent: Deep icon-behavior learning for detecting intention-
+                                                                                                    behavior discrepancy in mobile apps. In Proc. of ACM Conference on Computer
+                                                                                                    and Communications Security (CCS), 2019.
+
+                                                                                            [139] J. Xu, Y. Li, and R. H. Deng. Differential training: A generic framework to
+                                                                                                    reduce label noises for android malware detection. In Proc. of Network and
+                                                                                                    Distributed System Security Symposium (NDSS), 2021.
+[140] X. Xu, C. Liu, Q. Feng, H. Yin, L. Song, and D. Song. Neural network-based        Data snooping. As discussed in §2, there exist several vari-
+        graph embedding for cross-platform binary code similarity detection. In Proc.   ants of data snooping where information that is not available
+        of ACM Conference on Computer and Communications Security (CCS), 2017.          in practice is unintentionally used in the learning process.
+                                                                                        Table 8 provides a list of common types for test, temporal
+[141] F. Yamaguchi, N. Golde, D. Arp, and K. Rieck. Modeling and discovering            and spatial snooping to better illustrate these cases. We rec-
+        vulnerabilities with code property graphs. In Proc. of IEEE Symposium on        ommend using this table as a starting point when vetting a
+        Security and Privacy (S&P), 2014.                                               machine-learning workflow for the presence of data snooping.
+
+[142] F. Yamaguchi, A. Maier, H. Gascon, and K. Rieck. Automatic inference of           Spurious correlations. Various extraneous factors, includ-
+        search patterns for taint-style vulnerabilities. In Proc. of IEEE Symposium on  ing sampling bias and confounding bias [16, 103], can intro-
+        Security and Privacy (S&P), 2015.                                               duce spurious correlations. In the case of confounding bias, a
+                                                                                        so-called confounder is present that coincidentally correlates
+[143] B. Zadrozny. Learning and evaluating classifiers under sample selection bias.     with the task to solve. Depending on the used features, the
+        In Proc. of Int. Conference on Machine Learning (ICML), 2004.                   confounder introduces artifacts that lead to false associations.
+                                                                                        In the case of sampling bias, the correlations result from dif-
+[144] S. Zhu, J. Shi, L. Yang, B. Qin, Z. Zhang, L. Song, and G. Wang. Measuring        ferences between the sampled data and the true underlying
+        and modeling the label dynamics of online anti-malware engines. In Proc. of     data distribution.
+        USENIX Security Symposium, 2020.
+                                                                                           Spurious correlations are challenging to identify, as they
+[145] Y. Zhu, D. Xi, B. Song, F. Zhuang, S. Chen, X. Gu, and Q. He. Modeling users'     depend on the application domain and the concrete objec-
+        behavior sequences with hierarchical explainable network for cross-domain       tive of the learning-based system. In one setting a correlation
+        fraud detection. In Proc. of the International World Wide Web Conference        might be a valid signal, whereas in another it spuriously cre-
+        (WWW), 2020.                                                                    ates an artificial shortcut leading to over-estimated results.
+                                                                                        Consequently, we recommend systematically analyzing pos-
+[146] Z. Zhu and T. Dumitras¸. Featuresmith: Automatically engineering features for     sible factors that can introduce these correlations. In some
+        malware detection by mining the security literature. In Proc. of ACM Confer-    cases, it is then possible to explicitly control for unwanted
+        ence on Computer and Communications Security (CCS), 2016.                       extraneous factors that introduce spurious correlations, thus
+                                                                                        eliminating their impact on the experimental outcome. In
+[147] F. Zhuang, Z. Qi, K. Duan, D. Xi, Y. Zhu, H. Zhu, H. Xiong, and Q. He. A          other disciplines, different techniques have been proposed to
+        comprehensive survey on transfer learning. Proceedings of the IEEE, 109(1),     achieve this goal [e.g., 16, 64, 86, 97, 143], which, however,
+        2021.                                                                           often build on information not available to security practition-
+                                                                                        ers. For instance, several methods [e.g., 64, 143] can correct
+A Appendix: Pitfalls                                                                    sampling bias if the selection probability for each observa-
+                                                                                        tion is known or can be estimated. In security research this is
+As a supplement to this paper, we provide further details on                            rarely the case.
+the identified pitfalls and our recommendations in this section.
+Label inaccuracy. Noisy labels are a common problem in                                     As a remedy, we encourage the community to continuously
+machine learning and a source of bias. In contrast to sam-                              check for extraneous factors that affect the performance of
+pling bias, however, there exist different, practical methods                           learning-based systems in experiments. However, this is a non-
+for mitigating label noise [e.g., 96, 139]. To demonstrate this                         trivial task, as the factors contributing to the correlations are
+mitigation, we employ the readily available method by North-                            highly domain-specific. As recommended in §2, explanation
+cutt et al. [96] that cleans noisy instances in the training data.                      techniques for machine learning can be a powerful tool in
+We follow the setup from Xu et al. [139] and randomly flip                              this setting to enable tracing predictions back to individual
+9.7 % of the labels in the DREBIN training dataset. We then                             features, thereby exposing the learned correlations.
+train an SVM on three datasets: the correctly-labelled dataset,
+its variant with noisy labels, and the cleansed dataset.                                Sampling bias. Often it is extremely difficult to acquire
+                                                                                        representative data and thus some bias is unavoidable. As an
+   Table 6 shows the F1-score, Precision, and Recall for the                            example of how to tackle this problem, we investigate this
+three datasets. Due to label noise, the F1-score drops from                             pitfall for Android malware detection. In particular, we control
+0.95 to 0.73 on the second dataset. Yet, it increases to 0.93
+once data cleansing is applied. This result is comparable to                            Table 7: Detection performance on data from different origins
+the method by Xu et al. [139] who report an F1-score of 0.84
+after repairing labels. In addition, we check the detection
+performance of noisy labels. 84 % of the flipped labels are
+correctly detected, while only 0.2 % of the original labels
+are falsely flagged as incorrect. Our experiment indicates
+that available methods for reducing label noise can provide
+sufficient quality to mitigate label inaccuracy in practice.
+
+Table 6: Performance with label noise in the DREBIN dataset
+
+Scenario                    F1-Score  Precision  Recall                                 Origin      F1-Score  Precision  Recall
+Correctly-labelled dataset    0.955     0.900    0.928                                  GooglePlay    0.879     0.914    0.846
+Noisy dataset                 0.727     0.340    0.942                                  Anzhi         0.838     0.881    0.801
+Cleansed dataset              0.933     0.889    0.855                                  AppChina      0.807     0.858    0.762
+                                                                                        AndroZoo      0.885     0.922    0.852
+                                             Table 8: Overview of data snooping groups and types
+
+Group               Types                    Description
+Test Snooping       Preparatory work
+                                             If the test set is used for any experiments except for the evaluation of the final model, the learning setup
+Temporal Snooping   K-fold cross-validation  benefits from additional knowledge that would not be available in practice. This includes steps to find
+Selective Snooping  Normalization            features or limit the number of features through feature selection on the entire dataset.
+                    Embeddings               Another type of snooping occurs if researchers tune the hyperparameters by using k-fold cross-validation
+                    Time dependency          with the final test set for evaluation, and report these results.
+                    Aging datasets           Normalization factors, such as tf-idf, are computed on the complete dataset, i.e., before splitting the
+                    Cherry-picking           dataset into training and test set.
+                    Survivorship bias        Similarly, embeddings for deep neural networks are derived from the complete dataset, instead of just
+                                             using the training data.
+
+                                             Time dependencies within the data are not considered, so that samples are detected with features that
+                                             would not be available at training time in a realistic setting (e.g., features of new malware variants [104]).
+                                             The usage of well-known datasets from prior work can also introduce a bias. Researchers may implicitly
+                                             incorporate prior knowledge by using previous insights from these publicly available datasets.
+
+                                             Data is cleaned based on information that is usually not available in practice. For instance, applications
+                                             are filtered out that are not detected by a sufficiently large number of AV scanners.
+                                             A group of samples is already filtered out. This bias overlaps with sampling bias (P1). For example,
+                                             using only applications, which a dynamic analysis system can successfully process and removing all
+                                             others from the dataset, also introduces a survivorship bias.
+
+for one source of sampling bias to prevent our classifier from    Agreement (in %)                       Agreement between authors and reviewers.
+picking up on spurious correlations, rather than detecting                          100
+malware. To this end, we construct individual datasets that       Agreement (in %)
+exclusively contain only apps from one specific market each,                         80
+instead of training on the overall, large dataset of Android
+apps. This ensures that the classifier learns to detect malware                      60
+instead of capturing differences between the markets. For this
+experiment, we use the three largest markets in AndroZoo                             40
+(GooglePlay, Anzhi, and AppChina) with 10,000 benign and
+1,000 malicious apps each, and train DREBIN on all datasets.                         20
+
+   The results are depicted in Table 7. The detection perfor-                          0
+mance varies across the datasets, with an F1-score ranging                                     P1 P2 P3 P4 P5 P6 P7 P8 P9 P10
+from 0.807 to 0.879. However, if we ignore the origin of                                                                      Pitfalls
+the apps and randomly sample from the complete Andro-
+Zoo dataset, we obtain the best F1-score of 0.885, indicating                                 Statement: This pitfall appears frequently in security papers.
+a clear sampling bias. This simple experiment demonstrates                          100
+how controlling for a source of bias can help to better estimate
+the performance of a malware detector. While the example is                          80
+simple and specific to Android malware, it is easily transfer-
+able to other sources and scenarios.                                                 60
+
+B Appendix: Prevalence Analysis                                                      40
+
+Here, we provide additional details on the author survey dis-                        20
+cussed in §3. Note that the supplementary material contains
+further information regarding the chosen papers.                                       0
+Details of author survey. In addition to the discussion of                                     P1 P2 P3 P4 P5 P6 P7 P8 P9 P10
+the survey conducted in §3, Figure 9 provides an overview of                                                                  Pitfalls
+the authors' responses grouped by pitfall. Each bar indicates
+the agreement of the authors, with colors ranging from warm                         Strongly agree  Agree              Neither
+(strongly disagree) to cold (strongly agree).                                       Disagree        Strongly disagree  No answer
+
+                                                                                    Figure 9: Survey results regarding the different pitfalls.
+
+                                                                  Data collection and ethics. Our institution does not require
+                                                                  a formal IRB process for the survey conducted in this work.
+                                                                  However, we contacted the ethical review board of our institu-
+                                                                  tion and achieved approval from its chair for conducting the
+                                                                  survey. Moreover, we designed the survey in accordance with
+                                                                  the General Data Protection Regulation of the EU, minimizing
+                                                                  and anonymizing data where possible. All authors approved
+                                                                  to a consent form that informed them about the purpose of
+                                                                  the study, the data we collect, and included an e-mail address
+                                                                  to contact us in case of questions.
+

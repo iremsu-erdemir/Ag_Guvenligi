@@ -1,0 +1,646 @@
+{
+ "csv_header": [
+  "FLOW_ID",
+  "PROTOCOL_MAP",
+  "L4_SRC_PORT",
+  "IPV4_SRC_ADDR",
+  "L4_DST_PORT",
+  "IPV4_DST_ADDR",
+  "FIRST_SWITCHED",
+  "FLOW_DURATION_MILLISECONDS",
+  "LAST_SWITCHED",
+  "PROTOCOL",
+  "TCP_FLAGS",
+  "TCP_WIN_MAX_IN",
+  "TCP_WIN_MAX_OUT",
+  "TCP_WIN_MIN_IN",
+  "TCP_WIN_MIN_OUT",
+  "TCP_WIN_MSS_IN",
+  "TCP_WIN_SCALE_IN",
+  "TCP_WIN_SCALE_OUT",
+  "SRC_TOS",
+  "DST_TOS",
+  "TOTAL_FLOWS_EXP",
+  "MIN_IP_PKT_LEN",
+  "MAX_IP_PKT_LEN",
+  "TOTAL_PKTS_EXP",
+  "TOTAL_BYTES_EXP",
+  "IN_BYTES",
+  "IN_PKTS",
+  "OUT_BYTES",
+  "OUT_PKTS",
+  "ALERT",
+  "ANALYSIS_TIMESTAMP"
+ ],
+ "header_source": "dos-03-15-2022-15-44-32.csv.zip",
+ "scripts": [
+  {
+   "script": "ADA_all_final.py",
+   "req_cols": [
+    "FLOW_DURATION_MILLISECONDS",
+    "FIRST_SWITCHED",
+    "TOTAL_FLOWS_EXP",
+    "TCP_WIN_MSS_IN",
+    "LAST_SWITCHED",
+    "TCP_WIN_MAX_IN",
+    "TCP_WIN_MIN_IN",
+    "TCP_WIN_MIN_OUT",
+    "PROTOCOL",
+    "TCP_WIN_MAX_OUT",
+    "TCP_FLAGS",
+    "TCP_WIN_SCALE_OUT",
+    "TCP_WIN_SCALE_IN",
+    "SRC_TOS",
+    "DST_TOS",
+    "FLOW_ID",
+    "L4_SRC_PORT",
+    "IPV4_SRC_ADDR",
+    "L4_DST_PORT",
+    "IPV4_DST_ADDR",
+    "MIN_IP_PKT_LEN",
+    "MAX_IP_PKT_LEN",
+    "TOTAL_PKTS_EXP",
+    "TOTAL_BYTES_EXP",
+    "IN_BYTES",
+    "IN_PKTS",
+    "OUT_BYTES",
+    "OUT_PKTS",
+    "ALERT"
+   ],
+   "n_features_requested": 28,
+   "columns_missing_from_csv": [],
+   "positional_rename": false,
+   "uses_PROTOCOL_MAP": false,
+   "train_size": null,
+   "would_raise_KeyError_PROTOCOL_MAP": false,
+   "mislabelled": []
+  },
+  {
+   "script": "ADA_final.py",
+   "req_cols": [
+    "FLOW_DURATION_MILLISECONDS",
+    "FIRST_SWITCHED",
+    "TOTAL_FLOWS_EXP",
+    "TCP_WIN_MSS_IN",
+    "LAST_SWITCHED",
+    "TCP_WIN_MAX_IN",
+    "TCP_WIN_MIN_IN",
+    "TCP_WIN_MIN_OUT",
+    "PROTOCOL",
+    "TCP_WIN_MAX_OUT",
+    "TCP_FLAGS",
+    "TCP_WIN_SCALE_OUT",
+    "TCP_WIN_SCALE_IN",
+    "SRC_TOS",
+    "DST_TOS",
+    "ALERT"
+   ],
+   "n_features_requested": 15,
+   "columns_missing_from_csv": [],
+   "positional_rename": false,
+   "uses_PROTOCOL_MAP": false,
+   "train_size": null,
+   "would_raise_KeyError_PROTOCOL_MAP": false,
+   "mislabelled": []
+  },
+  {
+   "script": "DNN_all_final.py",
+   "req_cols": [
+    "FLOW_DURATION_MILLISECONDS",
+    "FIRST_SWITCHED",
+    "TOTAL_FLOWS_EXP",
+    "TCP_WIN_MSS_IN",
+    "LAST_SWITCHED",
+    "TCP_WIN_MAX_IN",
+    "TCP_WIN_MIN_IN",
+    "TCP_WIN_MIN_OUT",
+    "PROTOCOL",
+    "PROTOCOL_MAP",
+    "TCP_WIN_MAX_OUT",
+    "TCP_FLAGS",
+    "TCP_WIN_SCALE_OUT",
+    "TCP_WIN_SCALE_IN",
+    "SRC_TOS",
+    "DST_TOS",
+    "FLOW_ID",
+    "L4_SRC_PORT",
+    "L4_DST_PORT",
+    "MIN_IP_PKT_LEN",
+    "MAX_IP_PKT_LEN",
+    "TOTAL_PKTS_EXP",
+    "TOTAL_BYTES_EXP",
+    "IN_BYTES",
+    "IN_PKTS",
+    "OUT_BYTES",
+    "OUT_PKTS",
+    "ALERT"
+   ],
+   "n_features_requested": 27,
+   "columns_missing_from_csv": [],
+   "positional_rename": true,
+   "uses_PROTOCOL_MAP": true,
+   "train_size": "0.60",
+   "would_raise_KeyError_PROTOCOL_MAP": false,
+   "mislabelled": [
+    {
+     "name_used_in_script": "FLOW_DURATION_MILLISECONDS",
+     "actual_data_column": "FLOW_ID"
+    },
+    {
+     "name_used_in_script": "FIRST_SWITCHED",
+     "actual_data_column": "L4_SRC_PORT"
+    },
+    {
+     "name_used_in_script": "TOTAL_FLOWS_EXP",
+     "actual_data_column": "L4_DST_PORT"
+    },
+    {
+     "name_used_in_script": "TCP_WIN_MSS_IN",
+     "actual_data_column": "FIRST_SWITCHED"
+    },
+    {
+     "name_used_in_script": "LAST_SWITCHED",
+     "actual_data_column": "FLOW_DURATION_MILLISECONDS"
+    },
+    {
+     "name_used_in_script": "TCP_WIN_MAX_IN",
+     "actual_data_column": "LAST_SWITCHED"
+    },
+    {
+     "name_used_in_script": "TCP_WIN_MIN_IN",
+     "actual_data_column": "PROTOCOL"
+    },
+    {
+     "name_used_in_script": "TCP_WIN_MIN_OUT",
+     "actual_data_column": "TCP_FLAGS"
+    },
+    {
+     "name_used_in_script": "PROTOCOL",
+     "actual_data_column": "TCP_WIN_MAX_IN"
+    },
+    {
+     "name_used_in_script": "TCP_FLAGS",
+     "actual_data_column": "TCP_WIN_MIN_IN"
+    },
+    {
+     "name_used_in_script": "TCP_WIN_SCALE_OUT",
+     "actual_data_column": "TCP_WIN_MIN_OUT"
+    },
+    {
+     "name_used_in_script": "TCP_WIN_SCALE_IN",
+     "actual_data_column": "TCP_WIN_MSS_IN"
+    },
+    {
+     "name_used_in_script": "SRC_TOS",
+     "actual_data_column": "TCP_WIN_SCALE_IN"
+    },
+    {
+     "name_used_in_script": "DST_TOS",
+     "actual_data_column": "TCP_WIN_SCALE_OUT"
+    },
+    {
+     "name_used_in_script": "FLOW_ID",
+     "actual_data_column": "SRC_TOS"
+    },
+    {
+     "name_used_in_script": "L4_SRC_PORT",
+     "actual_data_column": "DST_TOS"
+    },
+    {
+     "name_used_in_script": "L4_DST_PORT",
+     "actual_data_column": "TOTAL_FLOWS_EXP"
+    }
+   ]
+  },
+  {
+   "script": "DNN_final.py",
+   "req_cols": [
+    "FLOW_DURATION_MILLISECONDS",
+    "FIRST_SWITCHED",
+    "TOTAL_FLOWS_EXP",
+    "TCP_WIN_MSS_IN",
+    "LAST_SWITCHED",
+    "TCP_WIN_MAX_IN",
+    "TCP_WIN_MIN_IN",
+    "TCP_WIN_MIN_OUT",
+    "PROTOCOL",
+    "TCP_WIN_MAX_OUT",
+    "TCP_FLAGS",
+    "TCP_WIN_SCALE_OUT",
+    "TCP_WIN_SCALE_IN",
+    "SRC_TOS",
+    "DST_TOS",
+    "ALERT"
+   ],
+   "n_features_requested": 15,
+   "columns_missing_from_csv": [],
+   "positional_rename": true,
+   "uses_PROTOCOL_MAP": true,
+   "train_size": "0.60",
+   "would_raise_KeyError_PROTOCOL_MAP": true,
+   "mislabelled": []
+  },
+  {
+   "script": "KNN_all_final.py",
+   "req_cols": [
+    "FLOW_DURATION_MILLISECONDS",
+    "FIRST_SWITCHED",
+    "TOTAL_FLOWS_EXP",
+    "TCP_WIN_MSS_IN",
+    "LAST_SWITCHED",
+    "TCP_WIN_MAX_IN",
+    "TCP_WIN_MIN_IN",
+    "TCP_WIN_MIN_OUT",
+    "PROTOCOL",
+    "TCP_WIN_MAX_OUT",
+    "TCP_FLAGS",
+    "TCP_WIN_SCALE_OUT",
+    "TCP_WIN_SCALE_IN",
+    "SRC_TOS",
+    "DST_TOS",
+    "FLOW_ID",
+    "L4_SRC_PORT",
+    "L4_DST_PORT",
+    "MIN_IP_PKT_LEN",
+    "MAX_IP_PKT_LEN",
+    "TOTAL_PKTS_EXP",
+    "TOTAL_BYTES_EXP",
+    "IN_BYTES",
+    "IN_PKTS",
+    "OUT_BYTES",
+    "OUT_PKTS",
+    "ALERT"
+   ],
+   "n_features_requested": 26,
+   "columns_missing_from_csv": [],
+   "positional_rename": false,
+   "uses_PROTOCOL_MAP": false,
+   "train_size": null,
+   "would_raise_KeyError_PROTOCOL_MAP": false,
+   "mislabelled": []
+  },
+  {
+   "script": "KNN_final.py",
+   "req_cols": [
+    "FLOW_DURATION_MILLISECONDS",
+    "FIRST_SWITCHED",
+    "TOTAL_FLOWS_EXP",
+    "TCP_WIN_MSS_IN",
+    "LAST_SWITCHED",
+    "TCP_WIN_MAX_IN",
+    "TCP_WIN_MIN_IN",
+    "TCP_WIN_MIN_OUT",
+    "PROTOCOL",
+    "TCP_WIN_MAX_OUT",
+    "TCP_FLAGS",
+    "TCP_WIN_SCALE_OUT",
+    "TCP_WIN_SCALE_IN",
+    "SRC_TOS",
+    "DST_TOS",
+    "ALERT"
+   ],
+   "n_features_requested": 15,
+   "columns_missing_from_csv": [],
+   "positional_rename": false,
+   "uses_PROTOCOL_MAP": false,
+   "train_size": null,
+   "would_raise_KeyError_PROTOCOL_MAP": false,
+   "mislabelled": []
+  },
+  {
+   "script": "light_all_final.py",
+   "req_cols": [
+    "FLOW_DURATION_MILLISECONDS",
+    "FIRST_SWITCHED",
+    "TOTAL_FLOWS_EXP",
+    "TCP_WIN_MSS_IN",
+    "LAST_SWITCHED",
+    "TCP_WIN_MAX_IN",
+    "TCP_WIN_MIN_IN",
+    "TCP_WIN_MIN_OUT",
+    "PROTOCOL",
+    "TCP_WIN_MAX_OUT",
+    "TCP_FLAGS",
+    "TCP_WIN_SCALE_OUT",
+    "TCP_WIN_SCALE_IN",
+    "SRC_TOS",
+    "DST_TOS",
+    "FLOW_ID",
+    "L4_SRC_PORT",
+    "L4_DST_PORT",
+    "MIN_IP_PKT_LEN",
+    "MAX_IP_PKT_LEN",
+    "TOTAL_PKTS_EXP",
+    "TOTAL_BYTES_EXP",
+    "IN_BYTES",
+    "IN_PKTS",
+    "OUT_BYTES",
+    "OUT_PKTS",
+    "ALERT"
+   ],
+   "n_features_requested": 26,
+   "columns_missing_from_csv": [],
+   "positional_rename": false,
+   "uses_PROTOCOL_MAP": false,
+   "train_size": "0.70",
+   "would_raise_KeyError_PROTOCOL_MAP": false,
+   "mislabelled": []
+  },
+  {
+   "script": "light_final.py",
+   "req_cols": [
+    "FLOW_DURATION_MILLISECONDS",
+    "FIRST_SWITCHED",
+    "TOTAL_FLOWS_EXP",
+    "TCP_WIN_MSS_IN",
+    "LAST_SWITCHED",
+    "TCP_WIN_MAX_IN",
+    "TCP_WIN_MIN_IN",
+    "TCP_WIN_MIN_OUT",
+    "PROTOCOL",
+    "TCP_WIN_MAX_OUT",
+    "TCP_FLAGS",
+    "TCP_WIN_SCALE_OUT",
+    "TCP_WIN_SCALE_IN",
+    "SRC_TOS",
+    "DST_TOS",
+    "ALERT"
+   ],
+   "n_features_requested": 15,
+   "columns_missing_from_csv": [],
+   "positional_rename": false,
+   "uses_PROTOCOL_MAP": false,
+   "train_size": "0.70",
+   "would_raise_KeyError_PROTOCOL_MAP": false,
+   "mislabelled": []
+  },
+  {
+   "script": "MLP_all_final.py",
+   "req_cols": [
+    "FLOW_DURATION_MILLISECONDS",
+    "FIRST_SWITCHED",
+    "TOTAL_FLOWS_EXP",
+    "TCP_WIN_MSS_IN",
+    "LAST_SWITCHED",
+    "TCP_WIN_MAX_IN",
+    "TCP_WIN_MIN_IN",
+    "TCP_WIN_MIN_OUT",
+    "PROTOCOL",
+    "TCP_WIN_MAX_OUT",
+    "TCP_FLAGS",
+    "TCP_WIN_SCALE_OUT",
+    "TCP_WIN_SCALE_IN",
+    "SRC_TOS",
+    "DST_TOS",
+    "FLOW_ID",
+    "L4_SRC_PORT",
+    "L4_DST_PORT",
+    "MIN_IP_PKT_LEN",
+    "MAX_IP_PKT_LEN",
+    "TOTAL_PKTS_EXP",
+    "TOTAL_BYTES_EXP",
+    "IN_BYTES",
+    "IN_PKTS",
+    "OUT_BYTES",
+    "OUT_PKTS",
+    "ALERT"
+   ],
+   "n_features_requested": 26,
+   "columns_missing_from_csv": [],
+   "positional_rename": false,
+   "uses_PROTOCOL_MAP": false,
+   "train_size": null,
+   "would_raise_KeyError_PROTOCOL_MAP": false,
+   "mislabelled": []
+  },
+  {
+   "script": "MLP_final.py",
+   "req_cols": [
+    "FLOW_DURATION_MILLISECONDS",
+    "FIRST_SWITCHED",
+    "TOTAL_FLOWS_EXP",
+    "TCP_WIN_MSS_IN",
+    "LAST_SWITCHED",
+    "TCP_WIN_MAX_IN",
+    "TCP_WIN_MIN_IN",
+    "TCP_WIN_MIN_OUT",
+    "PROTOCOL",
+    "TCP_WIN_MAX_OUT",
+    "TCP_FLAGS",
+    "TCP_WIN_SCALE_OUT",
+    "TCP_WIN_SCALE_IN",
+    "SRC_TOS",
+    "DST_TOS",
+    "ALERT"
+   ],
+   "n_features_requested": 15,
+   "columns_missing_from_csv": [],
+   "positional_rename": false,
+   "uses_PROTOCOL_MAP": false,
+   "train_size": null,
+   "would_raise_KeyError_PROTOCOL_MAP": false,
+   "mislabelled": []
+  },
+  {
+   "script": "RF_all_final.py",
+   "req_cols": [
+    "FLOW_DURATION_MILLISECONDS",
+    "FIRST_SWITCHED",
+    "TOTAL_FLOWS_EXP",
+    "TCP_WIN_MSS_IN",
+    "LAST_SWITCHED",
+    "TCP_WIN_MAX_IN",
+    "TCP_WIN_MIN_IN",
+    "TCP_WIN_MIN_OUT",
+    "PROTOCOL",
+    "PROTOCOL_MAP",
+    "TCP_WIN_MAX_OUT",
+    "TCP_FLAGS",
+    "TCP_WIN_SCALE_OUT",
+    "TCP_WIN_SCALE_IN",
+    "SRC_TOS",
+    "DST_TOS",
+    "FLOW_ID",
+    "L4_SRC_PORT",
+    "L4_DST_PORT",
+    "MIN_IP_PKT_LEN",
+    "MAX_IP_PKT_LEN",
+    "TOTAL_PKTS_EXP",
+    "TOTAL_BYTES_EXP",
+    "IN_BYTES",
+    "IN_PKTS",
+    "OUT_BYTES",
+    "OUT_PKTS",
+    "ALERT"
+   ],
+   "n_features_requested": 27,
+   "columns_missing_from_csv": [],
+   "positional_rename": true,
+   "uses_PROTOCOL_MAP": true,
+   "train_size": "0.80",
+   "would_raise_KeyError_PROTOCOL_MAP": false,
+   "mislabelled": [
+    {
+     "name_used_in_script": "FLOW_DURATION_MILLISECONDS",
+     "actual_data_column": "FLOW_ID"
+    },
+    {
+     "name_used_in_script": "FIRST_SWITCHED",
+     "actual_data_column": "L4_SRC_PORT"
+    },
+    {
+     "name_used_in_script": "TOTAL_FLOWS_EXP",
+     "actual_data_column": "L4_DST_PORT"
+    },
+    {
+     "name_used_in_script": "TCP_WIN_MSS_IN",
+     "actual_data_column": "FIRST_SWITCHED"
+    },
+    {
+     "name_used_in_script": "LAST_SWITCHED",
+     "actual_data_column": "FLOW_DURATION_MILLISECONDS"
+    },
+    {
+     "name_used_in_script": "TCP_WIN_MAX_IN",
+     "actual_data_column": "LAST_SWITCHED"
+    },
+    {
+     "name_used_in_script": "TCP_WIN_MIN_IN",
+     "actual_data_column": "PROTOCOL"
+    },
+    {
+     "name_used_in_script": "TCP_WIN_MIN_OUT",
+     "actual_data_column": "TCP_FLAGS"
+    },
+    {
+     "name_used_in_script": "PROTOCOL",
+     "actual_data_column": "TCP_WIN_MAX_IN"
+    },
+    {
+     "name_used_in_script": "TCP_FLAGS",
+     "actual_data_column": "TCP_WIN_MIN_IN"
+    },
+    {
+     "name_used_in_script": "TCP_WIN_SCALE_OUT",
+     "actual_data_column": "TCP_WIN_MIN_OUT"
+    },
+    {
+     "name_used_in_script": "TCP_WIN_SCALE_IN",
+     "actual_data_column": "TCP_WIN_MSS_IN"
+    },
+    {
+     "name_used_in_script": "SRC_TOS",
+     "actual_data_column": "TCP_WIN_SCALE_IN"
+    },
+    {
+     "name_used_in_script": "DST_TOS",
+     "actual_data_column": "TCP_WIN_SCALE_OUT"
+    },
+    {
+     "name_used_in_script": "FLOW_ID",
+     "actual_data_column": "SRC_TOS"
+    },
+    {
+     "name_used_in_script": "L4_SRC_PORT",
+     "actual_data_column": "DST_TOS"
+    },
+    {
+     "name_used_in_script": "L4_DST_PORT",
+     "actual_data_column": "TOTAL_FLOWS_EXP"
+    }
+   ]
+  },
+  {
+   "script": "RF_final.py",
+   "req_cols": [
+    "PROTOCOL_MAP",
+    "FLOW_DURATION_MILLISECONDS",
+    "TCP_FLAGS",
+    "TCP_WIN_MAX_IN",
+    "TCP_WIN_MAX_OUT",
+    "TCP_WIN_MIN_IN",
+    "TCP_WIN_MIN_OUT",
+    "TCP_WIN_MSS_IN",
+    "TCP_WIN_SCALE_IN",
+    "TCP_WIN_SCALE_OUT",
+    "SRC_TOS",
+    "DST_TOS",
+    "ALERT"
+   ],
+   "n_features_requested": 12,
+   "columns_missing_from_csv": [],
+   "positional_rename": true,
+   "uses_PROTOCOL_MAP": true,
+   "train_size": "0.80",
+   "would_raise_KeyError_PROTOCOL_MAP": false,
+   "mislabelled": []
+  },
+  {
+   "script": "SVM_all_final.py",
+   "req_cols": [
+    "FLOW_DURATION_MILLISECONDS",
+    "FIRST_SWITCHED",
+    "TOTAL_FLOWS_EXP",
+    "TCP_WIN_MSS_IN",
+    "LAST_SWITCHED",
+    "TCP_WIN_MAX_IN",
+    "TCP_WIN_MIN_IN",
+    "TCP_WIN_MIN_OUT",
+    "PROTOCOL",
+    "TCP_WIN_MAX_OUT",
+    "TCP_FLAGS",
+    "TCP_WIN_SCALE_OUT",
+    "TCP_WIN_SCALE_IN",
+    "SRC_TOS",
+    "DST_TOS",
+    "FLOW_ID",
+    "L4_SRC_PORT",
+    "L4_DST_PORT",
+    "MIN_IP_PKT_LEN",
+    "MAX_IP_PKT_LEN",
+    "TOTAL_PKTS_EXP",
+    "TOTAL_BYTES_EXP",
+    "IN_BYTES",
+    "IN_PKTS",
+    "OUT_BYTES",
+    "OUT_PKTS",
+    "ALERT"
+   ],
+   "n_features_requested": 26,
+   "columns_missing_from_csv": [],
+   "positional_rename": false,
+   "uses_PROTOCOL_MAP": false,
+   "train_size": null,
+   "would_raise_KeyError_PROTOCOL_MAP": false,
+   "mislabelled": []
+  },
+  {
+   "script": "SVM_final.py",
+   "req_cols": [
+    "FLOW_DURATION_MILLISECONDS",
+    "FIRST_SWITCHED",
+    "TOTAL_FLOWS_EXP",
+    "TCP_WIN_MSS_IN",
+    "LAST_SWITCHED",
+    "TCP_WIN_MAX_IN",
+    "TCP_WIN_MIN_IN",
+    "TCP_WIN_MIN_OUT",
+    "PROTOCOL",
+    "TCP_WIN_MAX_OUT",
+    "TCP_FLAGS",
+    "TCP_WIN_SCALE_OUT",
+    "TCP_WIN_SCALE_IN",
+    "SRC_TOS",
+    "DST_TOS",
+    "ALERT"
+   ],
+   "n_features_requested": 15,
+   "columns_missing_from_csv": [],
+   "positional_rename": false,
+   "uses_PROTOCOL_MAP": false,
+   "train_size": null,
+   "would_raise_KeyError_PROTOCOL_MAP": false,
+   "mislabelled": []
+  }
+ ]
+}

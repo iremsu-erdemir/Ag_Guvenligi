@@ -1,0 +1,732 @@
+    Castles Built on Sand: Observations from Classifying Academic
+              Cybersecurity Datasets with Minimalist Methods
+
+Laurens D'hooge a, Miel Verkerken b, Tim Wauters c, Filip De Turck d and Bruno Volckaert e
+
+                              IDLab-Imec, Department of Information Technology, Ghent University,
+                                       Technologiepark-Zwijnaarde 126, 9052 Ghent, Belgium
+
+Keywords: Machine Learning, Cybersecurity, Data Quality Issues, Baselines.
+
+Abstract:  Machine learning (ML) has been a staple of academic research into pattern recognition in many fields, includ-
+           ing cybersecurity. The momentum of ML continues to speed up alongside the advances in hardware capabili-
+           ties and the methods they unlock, primarily (deep) neural networks. However, this article aims to demonstrate
+           that the non-judicious use of ML in two prominent domains of data-based cybersecurity consistently misleads
+           researchers into believing that their proposed methods constitute actual improvements. Armed with 17 state-
+           of-the-art datasets in traffic and malware classification and the simplest possible machine learning model this
+           article will show that the lack of variability in most of these datasets immediately leads to excellent models,
+           even if that model is only one comparison per feature.
+
+1 INTRODUCTION                                             knowledge, the concern of increased model complex-
+                                                           ity without commensurate gains in classification per-
+The term pattern recognition has largely become syn-       formance has been raised by researchers in the field,
+onymous with machine learning, especially in aca-          but has not yet been experimentally validated. Our
+demic research. While in itself this is not a bad di-      motivation for this work stems from both our search
+rection since these methods have proven capable of         for the smallest effective models for high-throughput
+solving hitherto unsolvable tasks, eager adoption of       low-latency intrusion detection systems and from our
+increasingly complex ML models in security-oriented        prior work that established that well-known models
+pattern recognition tasks presents a problem.              still reach outstanding classification scores even un-
+                                                           der severe data restrictions (D'hooge et al., 2021).
+    That problem is evaluating the true merit of these
+newly proposed complex models on datasets where                This article presents true baselines for 17 security
+the margins at the top are very narrow. While model        datasets obtained with a model at the lower bound of
+authors claim the superiority of their novel models,       ML model complexity, one rule (OneR, 1R). In many
+the reality is that it is not possible to rank-order them  cases its performance sits remarkably close to that of
+effectively because extremely simple ML models of-         most recently proposed classification methods.
+ten score equally well.
+                                                               The article is structured as per the template. In
+    This article's chief contribution is the continued     section 2 the literature on two broad domains of pat-
+affirmation of the observation made by (Holte, 1993).      tern recognition in cybersecurity is outlined with a
+Within data-based cybersecurity, even the simplest         particular focus on model innovation. Those two
+ML models perform well or even perfectly on the            domains are network traffic classification (primar-
+available datasets. This observation from experiment       ily intrusion detection) and malware detection. The
+severely undercuts novel ML models' claims that            methodology is described in section 3 and focuses
+they significantly improve detection. To the authors'      on the models OneR and ensemble OneR. The re-
+                                                           sults are conveyed per dataset in chronological order
+    a https://orcid.org/0000-0001-5086-6361                in section 4. The discussion aggregates the results
+    b https://orcid.org/0000-0002-1781-900X                and presents the insights and recommendations to im-
+    c https://orcid.org/0000-0003-2618-3311                prove new detection algorithm proposals and to im-
+    d https://orcid.org/0000-0003-4824-1199                prove the datasets themselves. The conclusion 6 and
+    e https://orcid.org/0000-0003-0575-5894                future work 7 round out the article.
+
+                                                                                                                                     61
+
+D'hooge, L., Verkerken, M., Wauters, T., De Turck, F. and Volckaert, B.
+Castles Built on Sand: Observations from Classifying Academic Cybersecurity Datasets with Minimalist Methods.
+DOI: 10.5220/0011853300003482
+In Proceedings of the 8th International Conference on Internet of Things, Big Data and Security (IoTBDS 2023), pages 61-72
+ISBN: 978-989-758-643-9; ISSN: 2184-4976
+Copyright c 2023 by SCITEPRESS ­ Science and Technology Publications, Lda. Under CC license (CC BY-NC-ND 4.0)
+IoTBDS 2023 - 8th International Conference on Internet of Things, Big Data and Security
+
+2 RELATED WORK                                            gorithms are proposed with performance gains indis-
+                                                          tinguishable from run-to-run variance. Occasionally
+In both security-oriented network traffic classification  model authors compare their new proposal to simpler
+and malware classification, academic research had al-     ML methods (very often to a stock random forest).
+ready embraced machine learning as the method of          The impulse is commendable, but the execution is too
+choice for further investigation by the 2010s. (Buczak    rushed. More adequate comparisons would include
+and Guven, 2015) and (Mishra et al., 2018) made this      XGBoost or Catboost and spend the same amount of
+observation the central theme of their landmark sur-      time and resources to optimize them as well as the
+veys in intrusion detection. Across the entire spec-      newly proposed algorithm. The step down to a sim-
+trum of classical data mining and machine learning        pler model rarely occurs and even so, this article will
+methods, they were able to compile and compare            demonstrate that another model with a tiny fraction of
+dozens of proposed algorithms. A bibliographical re-      the complexity of XGBoost or Catboost still performs
+view of malware research by (Ab Razak et al., 2016)       good or even great on the same academic cybersecu-
+equally noted the rising prevalence of machine learn-     rity datasets.
+ing in malware recognition. (Shalaginov et al., 2018)
+noted that static analysis was quickly getting infused        This literature section constrains itself to high-
+with ML methods to cope with the explosive growth         quality reviews which surveyed hundreds of individ-
+in the volume and variations of malware.                  ual methods. 17 datasets were evaluated in this arti-
+                                                          cle and due to the limited space, it was not possible
+    The aforementioned (older) surveys focus mostly       to provide individual examples for each dataset. For
+on classical ML methods, but a more recent survey by      those readers who are not familiar with the domain,
+(Ahmad et al., 2021) explicitly compares the amount       the reviews capture many of the included datasets and
+of new proposals with classical methods to new deep       do detailed reporting of the achievable performance.
+learning approaches in intrusion detection. In their set  Similarly, the dataset authors / publishers often in-
+of recently proposed methods, they find that 60% are      cluded baselines (relevant citations in table 1).
+now pure deep learning methods, 20% are hybrids be-
+tween deep learning and classical methods and the re-     2.1 Included Datasets
+maining 20% continue to innovate purely on classical
+methods. Two years prior, (Liu and Lang, 2019) se-        Seventeen academic datasets have been evaluated in
+lected 26 proposals in intrusion detection, 14 of which   this analysis. Broadly, they fall in two categories:
+relied on deep learning. In the challenges and future     traffic classification and malware classification. The
+directions, the authors already identified the low ef-    traffic classification datasets primarily include (multi-
+ficiency of the ever more complicated methods as a        class) intrusion detection datasets as well as some
+growing issue to be solved.                               specialty datasets. The set of malware datasets is not
+                                                          as expansive, but stills cover Android, Windows and
+    Within the suite of available deep architectures,     Linux malware as well as one specialized dataset on
+auto-encoders (AE), convolutional neural networks         malware delivery through malicious PDF files. Ta-
+(CNN), recurrent neural networks (RNN), deep belief       ble 1 presents an overview of the included datasets
+networks (DBN) and restricted Boltzmann machines          with their relevant citation(s) and year of publication.
+(RBM) were the most widely studied before 2020            The author maintains clean versions of every dataset
+(Berman et al., 2019), (Aldweesh et al., 2020). The       on Kaggle updated in accordance with the latest re-
+same architectures enjoyed the greatest popularity in     search. All computation, preprocessing and analy-
+malware detection during the same period (Naway           sis are publicly available at https://www.kaggle.com/
+and Li, 2018), (Qiu et al., 2020).                        dhoogla/datasets.
+
+    Due to the speed with which new architectures are     3 METHODOLOGY
+proposed, tested and adopted in more well-known ap-
+plications of ML (e.g. vision and language modelling      The methodology section introduces the two algo-
+tasks), they are adapted equally rapidly by data-based    rithms which have been used throughout the analy-
+security researchers. Large models based on the trans-    sis. Their simplicity is a deliberate design choice in-
+former architecture, originally designed for language     formed by (Holte, 1993) meant to highlight the ease
+modelling and quickly transmuted for vision tasks,        with which many of the state-of-the-art ML security
+are the latest inspiration for methods like MalBERT       datasets can be classified.
+(Rahali and Akhloufi, 2021) and DDoSTC (Wang and
+Li, 2021).
+
+    The overall trend in the surveys and the latest
+methods is clear. Ever more complicated detection al-
+
+62
+Castles Built on Sand: Observations from Classifying Academic Cybersecurity Datasets with Minimalist Methods
+
+Table 1: The Included ML-Focused Security Datasets.
+
+Name                                    Traffic Classification Datasets       Purpose
+NSL-KDD                                Year                                   Multi-class intrusion detection
+CTU-13                                 2009 (Tavallaee et al., 2009)          Botnet detection
+UNSW-NB15                              2014 (Garc´ia et al., 2014)            Multi-class intrusion detection
+CIDDS-001                              2015 (Moustafa and Slay, 2015)         Multi-class intrusion detection
+CIDDS-002                              2017 (Ring et al., 2017a)              Port scanning detection
+                                       2017 (Ring et al., 2017b)
+CIC-IDS                                                                       Multi-class intrusion detection
+CIC-DoS                                      CIC-NIDS Collection              DoS detection
+CSE-CIC-IDS                            2017 (Sharafaldin. et al., 2018)       Multi-class intrusion detection
+CIC-DDoS                               2017 (Jazi et al., 2017)               DDoS detection
+CIC-Darknet                            2018 (Sharafaldin. et al., 2018)       VPN & Tor detection
+CIRA-CIC-DoHBrw                        2019 (Sharafaldin et al., 2019)        DNS covert channel detection
+CIC-Bell-DNS-EXF                       2020 (Habibi Lashkari et al., 2020)    DNS data exfil detection
+USB-IDS-1                              2020 (MontazeriShatoori et al., 2020)  DoS detection
+Distrinet-CIC-IDS                      2021 (Mahdavifar et al., 2021)         Corrected issues in CIC-IDS2017
+                                       2021 (Catillo et al., 2021)
+CCCS-CIC-AndMal (Rahali et al., 2020)  2021 (Engelen et al., 2021)            Android malware
+CIC-Malmem                             Malware Classification Datasets        Obfuscated malware classification
+CIC-Evasive-PDFMal                     2020 (Keyes et al., 2021)              Hidden malware in PDF files
+                                       2022 (Carrier et al., 2022)
+                                       2022 (Issakhani et al., 2022)
+
+3.1 The Simplest ML Model: One Rule                        a feature for all negative and all positive samples with
+                                                           a majority of negative samples at each value.
+If you're allowed only one comparison, which fea-
+ture and which value would you pick? That's the            3.1.1 The Simplest Ensemble
+central question of the One Rule (OneR) model.
+Implementation-wise it is identical to a decision tree     A single OneR model disregards all features but one.
+model with just a root node. This article uses OneR        This is extremely restrictive. We have opted to also
+exclusively, but keeps a OneR model for every feature      include an ensemble method with threshold optimiza-
+in each dataset, rather than keeping only one. Figure      tion. The simplest ensemble takes the outputs of each
+1 visually demonstrates the model.                         OneR model with any predictive power and averages
+                                                           them. These average outputs per sample then serve
+Figure 1: OneR: one optimal split point on a number line.  as the final predictions. In general, an uplift in clas-
+                                                           sification performance is observed for the ensemble
+    The hard point splits that are found for each fea-     because it combines the predictions of independent
+ture will either have some predictive power if a dis-      models (so long as a majority of the independent clas-
+proportionate amount of samples from one class fall        sifiers predicts the right outcome).
+below (or above) the split point. No such predictive
+power will reveal itself for two possible reasons and          However, partly because an unweighted averaging
+two edge cases.                                            was used, it is possible to see a loss in classification
+1. there is an equal proportion of the classes on each     performance. If there is a preponderance of models
+                                                           with weak classification performance then they will
+    side of the split point                                drag the stronger models down. A change in the
+2. enough negative samples sit on either side of the       weight contribution of the individual OneR models
+                                                           tied to their individual performance would alleviate
+    value range for the feature for the positive samples   this.
+    The edge case for reason 1 is that all samples' val-
+ues for the feature fall on the split point (i.e. a fea-       One final trick which was employed is the use of
+ture with zero variability). Such features should be       Youden's J statistic (Youden, 1950). J is calculated as
+removed by the dataset authors prior to publication.       the true positive rate minus the false positive rate and
+Reason 2 does not need to be a problem if you are          allows setting the optimal threshold to assign predic-
+allowed more than 1 decision. Its edge case is that        tions to a class (in a binary context). In the imple-
+there is full overlap between the observed values for      mentation, the maximum J and subsequent optimal
+                                                           threshold are calculated based on the predictions for
+                                                           the training set and the same threshold is re-used for
+                                                           the test set to avoid leaking information.
+
+                                                                              63
+IoTBDS 2023 - 8th International Conference on Internet of Things, Big Data and Security
+
+3.2 Sampling                                              second. Additional preprocessing (if any) is men-
+                                                          tioned, the top-5 features are listed and the perfor-
+Contrary to the prevailing wisdom and the litera-         mance of the unweighted ensemble of the successful
+ture, an 80-20 split is not required at all to train      OneR models is presented. To keep the article maxi-
+performant models. The loss in performance from           mally self-contained, the results are written in a dense
+inverting the standard split to its complement 20%        format. We recommend reading table 2 first which
+train 80% test split hardly affects performance. For      presents a summary of the numerical results and then
+the datasets with millions of samples even more           circling back to the detailed results for the individual
+aggressive sampling methods (i.e. 1-99 or even            datasets.
+0.1-99.9 train-test) remain effective with negligible
+losses in performance (https://www.kaggle.com/code/       4.1 Network Traffic Classification
+dhoogla/cic-ids2017-03-minimal-data-binary). For                Datasets
+the datasets with pre-designated splits (a.o. NSL-
+KDD, UNSW-NB15, USB-IDS-1), those splits were             The results on the fourteen network traffic classifi-
+kept to keep comparability with the state-of-the-art      cation datasets are presented first and in chronolog-
+even though more aggressive sampling methods work         ical order of dataset publication. Even though some
+equally well.                                             datasets are outdated by now and superseded by more
+                                                          recent entries, certain design aspects of the older
+3.3 Common Dataset Preprocessing                          datasets positively influence their usability and legit-
+                                                          imately decrease OneR's performance (a detailed ex-
+All datasets are provided as comma-separated-value        planation is part of section 5).
+files (CSV). CSVs are readable as text, but not effi-
+cient compute or storage wise. Every dataset under-       4.1.1 NSL-KDD
+went at least the following preprocessing steps.
+                                                          NSL-KDD is included because it has been the most
+ · Dropping metadata shortcut features (D'hooge           studied NIDS dataset to date. Although its attacks are
+    et al., 2022a) and other contaminant features         no longer reflective of a modern network landscape,
+    (D'hooge et al., 2022b) (only for NSL-KDD,            the original dataset authors (KDD98/99) made sound
+    UNSW-NB15 and the CIC-NIDS collection)                decisions to produce a varied dataset with separate
+                                                          train and test sets with non-overlapping sets of cyber
+ · Downsizing the features into appropriate types         attacks. For this evaluation, the given train-test split
+ · Removing samples with missing or corrupt values        was respected.
+ · Removing duplicate samples to avoid inflating
+                                                              Even though NSL-KDD is already a rework of
+    classification scores                                 the KDD99 dataset, more issues with contaminat-
+                                                          ing features have recently been found (D'hooge
+3.4 A Note on Classification Resolution                   et al., 2022b). Those features have been removed
+                                                          and the highest quality version of NSL-KDD is
+Throughout this analysis, the choice was made to          publicly available https://www.kaggle.com/dhoogla/
+work with binary classification. For most datasets        datasets/nslkdd.
+this is the most logical level because it coincides with
+the labeling by the dataset authors. For the CIC col-         OneR models are just moderately capable on this
+lection which has massive differences in sample size      dataset with the top-5 features all scoring between
+for its available classes, classification was done on     0.745 and 0.819 AUROC (scr-bytes, dst-bytes, flag,
+each available attack class versus benign traffic. True   service, dst-host-same-srv-rate). OneR models for 22
+multi-class evaluation was eschewed because it would      out of the 36 features had at least some predictive
+obscure the class imbalance and because the model is      power (AUROC > 0.5) and their unweighted ensem-
+too simplistic.                                           ble scored 0.929 AUROC (precision 0.94 and recall
+                                                          0.86).
+4 RESULTS
+                                                          4.1.2 CTU-13
+The results are presented in two big blocks with the
+network traffic datasets first and the malware datasets   After removing contaminating metadata features
+                                                          which act as shortcuts for ML models, the botnet
+                                                          dataset CTU-13 only has 9 features. Worse still, the
+                                                          observed values for benign and malicious samples
+
+64
+Castles Built on Sand: Observations from Classifying Academic Cybersecurity Datasets with Minimalist Methods
+
+overlap nearly perfectly. None of the OneR models          global aggregate dataset of the NIDS collection.
+yield any results better than random guessing.             Working on the collated version should improve the
+                                                           variability due to the large increase in the number of
+4.1.3 UNSW-NB15                                            represented attacks.
+
+UNSW-NB15 has pre-designated train and test sets,              Additionally, the CIC collection as used takes
+so those were respected in the analysis. Nearly all        (D'hooge et al., 2022a) and (D'hooge et al., 2022b)
+published articles that use this dataset are unaware       into account, removing all shortcut metadata features
+that there are contaminating features, but for this anal-  and all content features which have been identified as
+ysis, the improved version of the dataset is used.         contaminants. In total the dataset has more than 9 mil-
+                                                           lion unique samples with 58 statistical features. For
+    With the corrected UNSW-NB15 dataset OneR              academic researchers, it is the most comprehensive,
+models remain capable with the top-5 features be-          labeled NIDS dataset available.
+ing rate, sload, dbytes, dpkts and dmean each scor-
+ing above .766 AUROC (max 0.781). Compared to                  The results will be discussed per represented at-
+the full set of features (contaminating ones included)     tack class. The analysis was done at this level of res-
+a flat loss of 0.1 AUROC has been observed. The            olution because there are millions of DDoS and DoS
+features stll and ct-state-ttl used to be the top-2 per-   samples, whereas Portscan is represented by a mere
+formers with AUROCs above 0.85. For this dataset,          2255 (positive) samples. Collapsing all attack classes
+the first instance of the ensemble underperforming an      into one dataset would skew the results to a DDoS /
+individual feature is observed as the ensemble reaches     DoS model.
+just 0.776 AUROC with precision at 0.96 and recall at      DDoS: top-5 features: total-backward-packets, bwd-
+0.62.                                                      packets/s, avg-fwd-segment-size, fwd-packet-length-
+                                                           mean and fwd-packet-length-max (AUROCs between
+4.1.4 CIDDS-001                                            0.702 and 0.728). 27/57 features contributed to the
+                                                           ensemble OneR model which reaches 0.842 AUROC
+After the removal of contaminating metadata features,      with 0.655 precision and 0.8653 recall. Having the
+CIDDS-001 has 12 features, 6 of which are one-             combination of the DDoS samples of three datasets
+hot-encoded versions of TCP flags. With the ad-            (IDS17, IDS18 and DDoS19) definitely improved the
+ditional imbalance in benign versus malicious traf-        variability in the data (e.g. when compared to 4.1.11
+fic (4,354,282-11875) and full overlap in values and       DDoS).
+value ranges for the malicious traffic, OneR models        DoS: top-5 features: packet-length-variance, bwd-
+are not sophisticated enough to create useful distinc-     packet-length-std, flow-bytes/s, fwd-seg-size-min,
+tions.                                                     bwd-packets/s (AUROCs between 0.701 and 0.817).
+                                                           39/57 OneR models contribute to the ensemble which
+4.1.5 CIDDS-002                                            reaches 0.905 AUROC with 0.820 precision and
+                                                           0.811 recall. Again, having the DoS samples of three
+Even though CIDDS-002 has the same minuscule               NIDS datasets (IDS17, DoS17 and IDS18) increased
+set of features and a worse class balance (benign          the classification difficulty, especially for a model
+2,640,306 - malicious 3829) compared to CIDDS-             such as OneR.
+001, a few OneR models prove capable. During the           Bruteforce: top-5 features: subflow-fwd-bytes,
+construction of CIDDS-002 only port scan attacks           fwd-packets-length-total, fwd-header-length, fwd-
+were gathered.                                             act-data-packets, bwd-header-length (AUROCs be-
+                                                           tween 0.951 and 0.964). 40/57 OneR models con-
+    Three features demonstrate splitting power with        tribute to the ensemble which reaches 0.973 AUROC
+a single comparison each. The observed values for          with 0.979 precision and 0.936 recall.
+proto (0.833 AUROC), tos (0.782) and bytes (0.598)         Portscan: top-5 features: bwd-packet-length-
+have overlap between the benign and malicious sam-         mean, bwd-packets-length-total, subflow-bwd-bytes,
+ples. However, for the useful features, the malicious      packet-length-variance and packet-length-std (AU-
+samples have a majority on the edges of the range,         ROCs between 0.849 and 0.865). 34/57 OneR models
+granting them their predictive power. The ensemble         contribute to the ensemble which reaches 0.926 AU-
+OneR model reaches an AUROC of 0.878 with 78%              ROC with 0.692 precision and 0.925 recall.
+precision and 76% recall.                                  Botnet: top-5 features: flow-bytes/s, flow-iat-mean,
+                                                           avg-bwd-segment-size, bwd-packet-length-mean and
+4.1.6 CIC-NIDS-Collection                                  bwd-packets/s (AUROCs between 0.852 and 0.870).
+                                                           38/57 OneR models contribute to the ensemble which
+Rather than evaluating the individual CIC-NIDS
+datasets, the analysis has been conducted on the
+
+                                                           65
+IoTBDS 2023 - 8th International Conference on Internet of Things, Big Data and Security
+
+reaches 0.9793 AUROC with 0.996 precision and             abuse for exfiltration / communication purposes for
+0.948 recall.                                             malware as opposed to legitimate use.
+Webattack: top-5 features: avg-packet-size, packet-
+length-max, flow-bytes/s, packet-length-variance and          On the L1-task, the top-5 features are packet-
+packet-length-std (AUROCs between 0.801 and               time-mean, packet-time-stdev, packet-time-var, du-
+0.804). 40/57 OneR models contribute to the ensem-        ration and packet-length-mode (AUROCs between
+ble which reaches 0.886 AUROC with 0.728 preci-           0.767 and 0.856). The ensemble model reaches 0.903
+sion and 0.796 recall.                                    AUROC with 60% precision and 82% recall. Nine of
+Infiltration: is represented in both CIC-IDS datasets,    the twenty-nine features contributed to the ensemble.
+but only with 30 samples in CIC-IDS2017. CSE-CIC-
+IDS2018 expanded the infiltration attacks, but con-           On the L2-task, the top-5 features are packet-time-
+siders the traffic from downloading a malicious file      stdev, packet-time-var, flow-sent-rate, flow-bytes-sent
+from Dropbox as part of the malicious traffic, heav-      and flow-bytes-received (AUROCs between 0.604
+ily padding the sample count. The quality of the ex-      and 0.698). The ensemble model reaches an AU-
+periment to gather this attack class has not been suf-    ROC of 0.799 with a precision-recall pair of 0.971 and
+ficient. As a consequence no models perform well          0.972. The ensemble took the predictions of 13/29
+on this attack class. For completeness: the ensemble      models into account.
+OneR model relied on positive contributions from just
+4 features and reached an AUROC of 0.57.                  4.1.9 CIC-Bell-DNSExf2021
+
+    On the individual data sets of the CIC-NIDS col-      CIC-Bell-DNSExf2021 is the second CIC dataset tar-
+lection results are more in-line with the results on the  geting covert communication and data exfiltration
+updated Distrinet-CIC-IDS2017 (subsection 4.1.11).        over DNS. Two versions of the cleaning process for
+The grouping into one larger, more varied dataset and     this dataset have been performed. The first tries to
+the removal of contaminating features has reduced the     stay as close to the data as possible. The second ver-
+effectiveness of the OneR model.                          sion is much more opinionated and focuses on getting
+                                                          the data as close to its own documentation as possi-
+4.1.7 CIC-Darknet2020                                     ble. For this analysis, the minimalistically cleaned
+                                                          files were chosen because they deviate the least from
+The CIC Darknet dataset from 2020 has two compo-          the raw dataset.
+nents. The dataset is designed around VPN and Tor
+recognition and provides this labeling resolution to its      Individual OneR models are relatively capable of
+users (Tor/NonTor & VPN/NonPN).                           discerning the malicious from the benign DNS traf-
+                                                          fic. The top-5 features are FQDN-count, subdomain-
+    On the Tor/NonTor task, the top-5 features were       length, special, sld and longest-word (AUROCs from
+bwd header length, total bwd packets, ack flag count,     0.784-0.796). The ensemble model reaches 0.846
+fwd init win bytes and bwd init win bytes with AU-        AUROC with an F1 score of 0.862. OneR models
+ROCs ranging from 0.753 up to 0.898. The ensem-           for 24/41 features contributed to the ensemble.
+ble model reaches 0.980 AUROC with an F1 score of
+0.732. A middling performance on the positive class       4.1.10 USB-IDS-1
+but high overall AUROC indicates that the model pre-
+dicts very few false positives.                           USB-IDS-1 focuses on DoS attacks and their poten-
+                                                          tial defenses. Having captured millions of samples
+    The VPN/NonVPN task had significantly worse           of four DoS attacks under various defensive circum-
+performance. Its top-5 features do not reach higher       stances, it was expected that there would be a great
+than 0.719 AUROC. (subflow bwd bytes, bwd packet          deal of variety in the samples. The compatibility with
+length max, total length of bwd packet, bwd packet        the feature set of the CIC collection also opens up fur-
+length mean and bwd segment size avg). The en-            ther investigations into generalization.
+semble with contributions by 53/77 features improves
+slightly to 0.779 AUROC with an F1-score of 0.739,            The expectation of a varied dataset, impossible to
+indicating a pretty mixed performance in terms of         be classified by a model as simple as a single com-
+type I and type II errors.                                parison, did not hold up. The top-5 features are bwd
+                                                          bytes/bulk avg, total length of bwd packet, fwd iat
+4.1.8 CIRA-CIC-DoHBRW2020                                 min, bwd psh flags and fwd init win bytes, all with
+                                                          AUROCs above 0.95. A single comparison with the
+CIRA-CIC-DoHBrw provides two layers of tasks. L1          top feature fwd init win bytes produces a model with
+focuses on the split between DoH and NonDoH traffic       0.999 AUROC. 46/77 features have immediate sep-
+while L2 focuses on the recognition of DoH tunnel         arating power. There is no need for the ensemble
+                                                          model, but for completeness' sake, its performance
+
+66
+Castles Built on Sand: Observations from Classifying Academic Cybersecurity Datasets with Minimalist Methods
+
+was 0.997 AUROC with 0.982 F1 score.                    gories of malware including adware, backdoors, spy-
+                                                        ware, trojans, scareware, ... It has features captured
+4.1.11 Distrinet-CIC-IDS2017                            both through static and through dynamic analysis. For
+                                                        the benign software samples, the 150+ dynamic fea-
+The Distrinet update of CIC-IDS2017 offers the same     tures were not captured, leaving only the 9500+ static
+attack classes as the CIC collection. Even though this  features. The static features were not individually
+is a single dataset, the distinction will be kept be-   named in the dataset so they will be represented sim-
+cause the number of available samples for each of the   ply by their index (Fxxxx).
+classes varies greatly.
+DDoS: top-5 features: bwd-packet-length-mean, avg-          The top-5 features were F50, F57, F37, F48, F58
+bwd-segment-size, packet-length-variance, packet-       all with AUROC scores above 0.84 (max 0.875). Of
+length-std and bwd-packet-length-std (AUROCs from       the 9503 features less than 500 had direct separating
+0.993-0.998). 60/77 OneR models contribute to the       power. The ensemble OneR model reaches 0.953 AU-
+ensemble which reaches 0.999 AUROC with 0.995           ROC with 0.953 precision and 0.869 recall.
+precision and 0.979 recall.
+DoS: top-5 features: fwd-iat-max, bwd-iat-mean,         4.2.2 CIC-MalMem2022
+flow-duration, fwd-iat-total and fwd-seg-size-min
+(AUROCs from 0.858-0.899). 64/77 OneR models            The second malware dataset in this article has been
+contribute to the ensemble which reaches 0.965 AU-      designed for the detection of obfuscated malware with
+ROC with 0.906 precision and 0.823 recall.              features derived from memory dumps. It is a tabular
+Bruteforce: top-5 features: bwd-header-length,          dataset, horizontally with 55 unique features are pro-
+bwd-psh-flags, psh-flag-count, fwd-psh-flags and        vided and vertically it has 58,596 records perfectly
+down/up-ratio (AUROCs from 0.951-0.975). 53/77          balanced with 29,298 benign and 29,298 malicious
+contribute to the ensemble which reaches 0.998 AU-      samples.
+ROC with 0.998 precision and 0.987 recall.
+Portscan: top-5 features: fwd-packet-length-max,            Our additional preprocessing was limited to
+fwd-packets-length-total, subflow-fwd-bytes, fwd-       adding intermediate levels of labeling. Only the most
+packet-length-mean and avg-fwd-segment-size (AU-        abstract level, the binary split between malicious and
+ROCs from 0.951-0.955). 45/77 features contribute       benign samples is taken into account.
+to the ensemble which reaches 0.993 AUROC with
+0.878 precision and 0.983 recall.                           The top-5 features were svcscan.nservices,
+Botnet: top-5 features: packet-length-mean, avg-        svcscan.shared-process-services, svcscan.kernel-
+packet-size, subflow-bwd-bytes, avg-bwd-segment-        drivers, handles.nmutant and dlllist.avg-dlls-per-proc,
+size and bwd-packet-length-mean (AUROCs from            all landing with AUROC scores above 0.987. Of the
+0.910-0.950). 53/77 features contribute to the ensem-   55 available features, 51 can yield single comparison
+ble which reaches perfect 1.0 AUROC with 0.998 pre-     models with separating power beyond 0.5 AUROC.
+cision and perfect recall.                              The ensemble model of the useful single feature
+Webattack: top-5 features: bwd-header-length, bwd-      models reached 0.996 AUROC and 0.984 F1 (0.974
+iat-std, init-bwd-win-bytes, init-fwd-win-bytes, fwd-   precision, 0.993 recall).
+seg-size-min (AUROCs from 0.844-0.894). 56/77
+features contribute to the ensemble which reaches       4.2.3 CIC-Evasive-PDFMal2022
+0.969 AUROC with 0.895 precision and 0.855 recall.
+                                                        The third and final malware dataset centers on mal-
+    Even though the Distrinet lab materially improved   ware hidden in PDF files. It is almost balanced with
+CIC-IDS2017, it remains a trivial dataset to classify.  5555 malicious samples and 4468 benign samples.
+
+4.2 Malware Classification Datasets                         Our preprocessing for this dataset was quite exten-
+                                                        sive because two classes of data inconsistencies ex-
+Although far fewer malware classification datasets      ist in CIC-Evasive-PDFMal2022. First, there are fea-
+have been included, the results on them highlight the   tures where a negative value is impossible based on
+same issue.                                             the documentation, but negative values occur. Sec-
+                                                        ond, there are features which should be numeric, but
+4.2.1 CCCS-CIC-AndMal2020                               some samples have string or other non-numeric val-
+                                                        ues.
+This mixture of around 400k samples of android ap-
+plications (half of which are malware) has 14 cate-         The top-5 single-decision, single feature models
+                                                        were built on startxref, metadatasize, javascript, js
+                                                        and stream, all with AUROCs above 0.814. Luckily,
+                                                        unlike CIC-MalMem2022 it is not possible to solve
+                                                        the dataset well with one feature and one comparison.
+
+                                                        67
+IoTBDS 2023 - 8th International Conference on Internet of Things, Big Data and Security
+
+For 20 of the 31 available features, single comparison  2. Datasets with intelligently predefined train-
+models have (at least some) effectiveness.                  validation-test splits are less affected
+
+    The ensemble of the 20 contributing OneR mod-       3. More malware datasets have to be examined since
+els reaches an AUROC of 0.986 with an F1 score of           they were amongst the most affected
+0.9539 (precision 0.969, recall 0.939).
+                                                            The first observation leads to a hopeful conclu-
+5 DISCUSSION                                            sion for future work. Datasets should strive towards
+                                                        interoperability with the others to quickly achieve
+The result section 4 is extremely dense, but the core   higher variability, not just higher volume. The dif-
+thread is clearly visible. Even with a computational    ferences in experimental setup and execution will
+budget of one comparison per feature, good to excel-    lead to new, unique samples. A comparison of fig-
+lent models can be found. Table 2 summarizes the        ures 3 (Distrinet-IDS-2017-DDoS) and 4 (CIC-NIDS-
+results on each dataset. The table only mentions the    Collection-DDoS) immediately reveals how the dif-
+performance of the ensemble of OneR models, since       ference in distributions for the same features leads
+it's more often the better model. Still for every en-   OneR to score so well on the former and a lot poorer
+try with a , an individual OneR model had the best      on the latter.
+performance. Figure 2 visualizes a blatant example
+of lacking variability which leads to OneR being so         NSL-KDD and UNSW-NB15, even though they
+powerful.                                               are quite a bit older than the latest datasets, have a
+                                                        feature that protects them from easily finding models
+            Table 2: Result Summary.                    with inflated performance. Creating designated train,
+                                                        validation and test splits that are no mere consequence
+            Traffic Classification Datasets             of random sampling, but contain unseen attacks from
+                                                        the same classes guarantees new patterns to more rig-
+Dataset             AUROC Precision          Recall     orously test generalization beyond the training.
+                                              0.86
+NSL-KDD             0.93              0.94    0.5           Some datasets are not well-suited to ML evalu-
+                                              0.62      ation despite being created for that purpose. Both
+CTU-13              0.5               0.5     0.5       CTU-13 and CIDDS-001 have so few features and
+                                              0.76      so much overlap in the available values for those
+UNSW-NB15           0.78              0.96              features between benign and malicious samples that
+                                              0.87      no method, however sophisticated, will reach ade-
+CIDDS-001           0.5               0.5     0.81      quate performance. Both datasets are also extremely
+                                              0.94      class-imbalanced (CIDDS: benign 4,354,282, mali-
+CIDDS-002           0.88              0.78    0.92      cious 11,875, CTU-13: benign 8,432,312, malicious
+                                              0.95      190,210). A visual explanation of the issue is visible
+                 CIC-NIDS Collection          0.80      in figure 5. That visualization also reveals a short-
+                                              0.97      coming in the experiment's design. All attacks were
+DDoS                0.84              0.66    0.90      short in duration and therefore did not generate a large
+                                              0.82      amount of traffic (bytes). Worse still is the distribu-
+DoS                 0.91              0.82    0.97      tion of the third feature "flows" which has 0 variance
+                                              0.94      because it has only one potential value (1.0).
+Bruteforce          0.97              0.98    0.96
+                                                            Since OneR is the simplest model that can
+Portscan            0.93              0.69    0.98      be devised, it is not always a genuine contender
+                                              0.82      compared to recently proposed models. The gap in
+Botnet              0.98              1.0     0.99      complexity between OneR and the state-of-the-art
+                                              1.0       proposals is hard to overstate. Even if method
+Webattack           0.89              0.73    1.0       authors do not compare their proposal to OneR, they
+                                              0.86      should compare it to XGBoost (Chen et al., 2015),
+CIC-Darknet-Tor     0.98              0.59              Catboost (Prokhorenkova et al., 2018) or even just to
+                                              0.87      randomized decision trees (Geurts et al., 2006). For
+CIC-Darknet-VPN     0.78              0.63    0.99      the included datasets which cover the state-of-the-art
+                                              0.94      in NIDS and a fair portion of malware classification,
+CIRA-CIC-DoHBrw-L1 0.90               0.60              method authors would discover that their proposals do
+                                                        not outperform simpler, computationally less expen-
+CIRA-CIC-DoHBrw-L2 0.80               0.97              sive models. This rings particularly true for the slew
+
+CIC-Bell-DNS-EXF    0.85              0.80
+
+USB-IDS-1           1.0               1.0
+
+            Distrinet-improved-CIC-IDS2017
+
+DDoS                1.0               1.0
+
+DoS                 0.97              0.91
+
+Bruteforce          1.0               1.0
+
+Portscan            1.0               1.0
+
+Botnet              1.0               1.0
+
+Webattack           0.97              0.90
+
+            Malware Classification Datasets
+
+CCCS-CIC-AndMal     0.95              0.95
+
+CIC-Malmem          1.0               0.97
+
+CIC-Evasive-PDFMal  0.99              0.97
+
+   Three additional observations present themselves:
+
+1. The CIC-NIDS collection does introduce more
+   variability, not just additional volume which leads
+   to weaker performance for the OneR model
+
+68
+                              Castles Built on Sand: Observations from Classifying Academic Cybersecurity Datasets with Minimalist Methods
+            Figure 2: Lackluster variation in the data creates OneR's excellent performance on CIC-Malmem2022.
+
+            Figure 3: The class-grouped distributions of Distrinet-DDoS demonstrate why it is so easily classified.
+Figure 4: The class grouped distributions of CIC-NIDS collection DDoS show significantly more variability in its samples.
+
+                                                                                                                                    69
+IoTBDS 2023 - 8th International Conference on Internet of Things, Big Data and Security
+
+Figure 5: CIDDS-001: Heavy class imbalance and complete overlap in the value ranges for the benign and malicious samples
+or no variation at all.
+
+of deep neural networks that have been proposed in           From a practical standpoint, the authors of this
+recent years.                                            article want to urge authors of new detection pro-
+                                                         posals to compare their work to a well-tuned XG-
+6 CONCLUSION                                             Boost or Catboost model before claiming superiority
+                                                         for their model. Researchers working on any dataset
+Cybersecurity research has ventured far into machine     should also be aware of OneR's performance even
+learning for its pattern recognition tasks. New model    if they don't explicitly mention it in their proposals.
+proposals are numerous and often borrow / recom-         Ultimately, the authors of this article hope that this
+bine model advances discovered for other ML tasks.       practice will lead more researchers to investigate the
+Along the way it has lost its commitment to deliver-     datasets themselves, to uncover their flaws and dedi-
+ing models with excellent performance while keeping      cate their future work to improving dataset quality so
+computational cost low. Survey authors had already       that the more complex models will actually become
+noticed that the optimization for ever higher classifi-  necessary. As it stands today, the complexity of many
+cation metrics resulted in growing model complexity      novel detection methods is not warranted for the avail-
+without keeping in mind that many security-related       able datasets.
+pattern recognition tasks are time-sensitive and bene-
+fit from a dual optimization of model complexity and     7 FUTURE WORK
+computational efficiency. Their objections have not
+dissuaded the research community from continuing to      For the network traffic datasets this article should
+increase model complexity even though the margins        clearly convey the issue, but the sampling of malware
+for improvement on many state-of-the-art datasets are    classification datasets is too sparse to carry the same
+slim to non-existent.                                    weight. Future work (primarily on Kaggle) will con-
+                                                         tinue to include more security datasets (especially in
+    This article is inspired by (Holte, 1993) which      malware classification) to establish baselines. Cyber-
+demonstrated that the simplest supervised machine        security datasets have to improve, particularly when it
+learning model, one rule (OneR, 1R) performed well       comes to variety. Future work will focus on this data
+on the most commonly used datasets of its time. On       generation problem with particular interest in dataset
+17 state-of-the-art cybersecurity datasets for network   compatibility.
+traffic classification and malware recognition, the ef-
+fectiveness of OneR and ensemble OneR is estab-              In network intrusion detection datasets another
+lished. Despite being nothing more than a single com-    fundamental problem exists that may be tied to the
+parison, OneR (or ensemble OneR) often proves itself     lack of variability in the datasets. Proposed methods
+competitive with recent detection proposals. Further     yield excellent results in the standard intra-dataset
+investigation into the datasets themselves has revealed  evaluation (the same dataset for training, validation
+that many suffer from a lack of variability which al-    and testing), but they fail to generalize to inter-dataset
+lows even OneR to be effective.
+
+70
+Castles Built on Sand: Observations from Classifying Academic Cybersecurity Datasets with Minimalist Methods
+
+evaluation, even if the second dataset has been              D'hooge, L., Verkerken, M., Wauters, T., Volckaert, B.,
+collected under very similar circumstances.                        and De Turck, F. (2021). Hierarchical feature block
+                                                                   ranking for data-efficient intrusion detection model-
+ACKNOWLEDGEMENTS                                                   ing. Computer Networks, 201:108613.
+
+This work has partially been supported by the AIDE           D'hooge, L., Verkerken, M., Wauters, T., Volckaert, B., and
+project which is a three-way partnership between gov-              De Turck, F. (2022b). Discovering non-metadata con-
+ernment, academia and industry. It aims to achieve                 taminant features in intrusion detection datasets. In
+robust, resilient and adaptive protection of computer              2022 19th Annual International Conference on Pri-
+systems with a particular role for federated learning.             vacy, Security & Trust (PST), pages 1­11. Ieee.
+The AIDE project is funded by the Belgian Chan-
+cellery of the Prime Minister, a federal public service,     Engelen, G., Rimmer, V., and Joosen, W. (2021). Trou-
+as part of their financing for the development of arti-            bleshooting an intrusion detection dataset: the ci-
+ficial intelligence.                                               cids2017 case study. In 2021 IEEE Security and Pri-
+                                                                   vacy Workshops (SPW), pages 7­12. IEEE.
+REFERENCES
+                                                             Garc´ia, S., Grill, M., Stiborek, J., and Zunino, A. (2014).
+Ab Razak, M. F., Anuar, N. B., Salleh, R., and Firdaus, A.         An empirical comparison of botnet detection methods.
+      (2016). The rise of "malware": Bibliometric analysis         Computers & Security, 45:100­123.
+      of malware study. Journal of Network and Computer
+      Applications, 75:58­76.                                Geurts, P., Ernst, D., and Wehenkel, L. (2006). Extremely
+                                                                   randomized trees. Machine learning, 63(1):3­42.
+Ahmad, Z., Shahid Khan, A., Wai Shiang, C., Abdullah, J.,
+      and Ahmad, F. (2021). Network intrusion detection      Habibi Lashkari, A., Kaur, G., and Rahali, A. (2020). Di-
+      system: A systematic study of machine learning and           darknet: a contemporary approach to detect and char-
+      deep learning approaches. Transactions on Emerging           acterize the darknet traffic using deep image learning.
+      Telecommunications Technologies, 32(1):e4150.                In 2020 the 10th International Conference on Com-
+                                                                   munication and Network Security, pages 1­13.
+Aldweesh, A., Derhab, A., and Emam, A. Z. (2020). Deep
+      learning approaches for anomaly-based intrusion de-    Holte, R. C. (1993). Very simple classification rules per-
+      tection systems: A survey, taxonomy, and open issues.        form well on most commonly used datasets. Machine
+      Knowledge-Based Systems, 189:105124.                         learning, 11(1):63­90.
+
+Berman, D. S., Buczak, A. L., Chavis, J. S., and Corbett,    Issakhani, M., Victor, P., Tekeoglu, A., and Lashkari, A.
+      C. L. (2019). A survey of deep learning methods for          (2022). Pdf malware detection based on stacking
+      cyber security. Information, 10(4):122.                      learning. In Proceedings of the 8th International
+                                                                   Conference on Information Systems Security and Pri-
+Buczak, A. L. and Guven, E. (2015). A survey of data min-          vacy - Volume 1: ICISSP,, pages 562­570. INSTICC,
+      ing and machine learning methods for cyber security          SciTePress.
+      intrusion detection. IEEE Communications surveys &
+      tutorials, 18(2):1153­1176.                            Jazi, H. H., Gonzalez, H., Stakhanova, N., and Ghorbani,
+                                                                   A. A. (2017). Detecting http-based application layer
+Carrier, T., Victor, P., Tekeoglu, A., and Lashkari, A. H.         dos attacks on web servers in the presence of sam-
+      (2022). Detecting obfuscated malware using memory            pling. Computer Networks, 121:25­36.
+      feature engineering. In ICISSP, pages 177­188.
+                                                             Keyes, D. S., Li, B., Kaur, G., Lashkari, A. H., Gagnon, F.,
+Catillo, M., Del Vecchio, A., Ocone, L., Pecchia, A., and          and Massicotte, F. (2021). Entroplyzer: Android mal-
+      Villano, U. (2021). Usb-ids-1: a public multilayer           ware classification and characterization using entropy
+      dataset of labeled network flows for ids evaluation.         analysis of dynamic characteristics. In 2021 Recon-
+      In 2021 51st Annual IEEE/IFIP International Con-             ciling Data Analytics, Automation, Privacy, and Se-
+      ference on Dependable Systems and Networks Work-             curity: A Big Data Challenge (RDAAPS), pages 1­12.
+      shops (DSN-W), pages 1­6. IEEE.                              IEEE.
+
+Chen, T., He, T., Benesty, M., Khotilovich, V., Tang, Y.,    Liu, H. and Lang, B. (2019). Machine learning and deep
+      Cho, H., Chen, K., et al. (2015). Xgboost: extreme           learning methods for intrusion detection systems: A
+      gradient boosting. R package version 0.4-2, 1(4):1­4.        survey. applied sciences, 9(20):4396.
+
+D'hooge, L., Verkerken, M., Volckaert, B., Wauters, T., and  Mahdavifar, S., Hanafy Salem, A., Victor, P., Razavi, A. H.,
+      De Turck, F. (2022a). Establishing the contaminat-           Garzon, M., Hellberg, N., and Lashkari, A. H. (2021).
+      ing effect of metadata feature inclusion in machine-         Lightweight hybrid detection of data exfiltration using
+      learned network intrusion detection models. In Inter-        dns based on machine learning. In 2021 the 11th Inter-
+      national Conference on Detection of Intrusions and           national Conference on Communication and Network
+      Malware, and Vulnerability Assessment, pages 23­41.          Security, pages 80­86.
+      Springer.
+                                                             Mishra, P., Varadharajan, V., Tupakula, U., and Pilli, E. S.
+                                                                   (2018). A detailed investigation and analysis of us-
+                                                                   ing machine learning techniques for intrusion de-
+                                                                   tection. IEEE communications surveys & tutorials,
+                                                                   21(1):686­728.
+
+                                                             MontazeriShatoori, M., Davidson, L., Kaur, G., and
+                                                                   Lashkari, A. H. (2020). Detection of doh tun-
+                                                                   nels using time-series classification of encrypted
+
+                                                             71
+IoTBDS 2023 - 8th International Conference on Internet of Things, Big Data and Security
+
+      traffic. In 2020 IEEE Intl Conf on Depend-                     In 2009 IEEE Symposium on Computational Intelli-
+      able, Autonomic and Secure Computing, Intl Conf                gence for Security and Defense Applications, pages
+      on Pervasive Intelligence and Computing, Intl                  1­6.
+      Conf on Cloud and Big Data Computing, Intl
+      Conf on Cyber Science and Technology Congress            Wang, H. and Li, W. (2021). Ddostc: A transformer-based
+      (DASC/PiCom/CBDCom/CyberSciTech), pages 63­                    network attack detection hybrid mechanism in sdn.
+      70. IEEE.                                                      Sensors, 21(15):5047.
+
+Moustafa, N. and Slay, J. (2015). Unsw-nb15: a compre-         Youden, W. J. (1950). Index for rating diagnostic tests. Can-
+      hensive data set for network intrusion detection sys-          cer, 3(1):32­35.
+      tems (unsw-nb15 network data set). In 2015 Mili-
+      tary Communications and Information Systems Con-
+      ference (MilCIS), pages 1­6.
+
+Naway, A. and Li, Y. (2018). A review on the use of deep
+      learning in android malware detection. arXiv preprint
+      arXiv:1812.10360.
+
+Prokhorenkova, L., Gusev, G., Vorobev, A., Dorogush,
+      A. V., and Gulin, A. (2018). Catboost: unbiased boost-
+      ing with categorical features. Advances in neural in-
+      formation processing systems, 31.
+
+Qiu, J., Zhang, J., Luo, W., Pan, L., Nepal, S., and Xiang,
+      Y. (2020). A survey of android malware detection
+      with deep neural models. ACM Computing Surveys
+      (CSUR), 53(6):1­36.
+
+Rahali, A. and Akhloufi, M. A. (2021). Malbert: Mal-
+      ware detection using bidirectional encoder representa-
+      tions from transformers. In 2021 IEEE International
+      Conference on Systems, Man, and Cybernetics (SMC),
+      pages 3226­3231. IEEE.
+
+Rahali, A., Lashkari, A. H., Kaur, G., Taheri, L., Gagnon,
+      F., and Massicotte, F. (2020). Didroid: Android mal-
+      ware classification and characterization using deep
+      image learning. In 2020 The 10th international
+      conference on communication and network security,
+      pages 70­82.
+
+Ring, M., Wunderlich, S., Gru¨dl, D., Landes, D., and
+      Hotho, A. (2017a). Creation of flow-based data sets
+      for intrusion detection. Journal of Information War-
+      fare, 16:40­53.
+
+Ring, M., Wunderlich, S., Gru¨dl, D., Landes, D., and
+      Hotho, A. (2017b). Flow-based benchmark data sets
+      for intrusion detection. In Proceedings of the 16th
+      European Conference on Cyber Warfare and Security
+      (ECCWS), pages 361­369. ACPI.
+
+Shalaginov, A., Banin, S., Dehghantanha, A., and Franke,
+      K. (2018). Machine learning aided static malware
+      analysis: A survey and tutorial. Cyber threat intel-
+      ligence, pages 7­45.
+
+Sharafaldin., I., Habibi Lashkari., A., and Ghorbani., A. A.
+      (2018). Toward generating a new intrusion detection
+      dataset and intrusion traffic characterization. In Pro-
+      ceedings of the 4th International Conference on Infor-
+      mation Systems Security and Privacy - ICISSP,, pages
+      108­116. INSTICC, SciTePress.
+
+Sharafaldin, I., Lashkari, A. H., Hakak, S., and Ghorbani,
+      A. A. (2019). Developing realistic distributed denial
+      of service (ddos) attack dataset and taxonomy. In 2019
+      International Carnahan Conference on Security Tech-
+      nology (ICCST), pages 1­8.
+
+Tavallaee, M., Bagheri, E., Lu, W., and Ghorbani, A. A.
+      (2009). A detailed analysis of the kdd cup 99 data set.
+
+72
+

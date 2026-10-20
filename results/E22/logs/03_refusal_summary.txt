@@ -1,0 +1,13 @@
+row_index_partial exit=1 msg=give --idx-dir
+row_index_nonempty exit=1 msg=refusing
+diag_partial exit=1 msg=give --dst-dir
+diag_nonempty exit=1 msg=refusing
+ingest_partial exit=1 msg=give --sample-root
+ingest_nonempty exit=1 msg=refusing
+summ_e0_summarize exit=1 msg=refusing
+summ_e1_summarize exit=1 msg=refusing
+summ_e5_summarize exit=1 msg=refusing
+summ_e7_summarize exit=1 msg=refusing
+summ_e8_summarize exit=1 msg=refusing
+summ_shap_e3e6_summarize exit=1 msg=refusing
+summ_e9_summarize exit=1 msg=refusing

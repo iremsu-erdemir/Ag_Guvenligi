@@ -1,0 +1,32 @@
+loaded 301,472 rows; classes {'Denial of Service': 64102, 'None': 195731, 'Port Scanning': 41639}
+R         DNN  F15    seed=0 acc=0.9863 macroF1=0.9862 mcc=0.9795 repoAcc=0.9908 fit=4.91s
+R         DNN  F15    seed=1 acc=0.9857 macroF1=0.9856 mcc=0.9786 repoAcc=0.9904 fit=3.04s
+R         DNN  F15    seed=2 acc=0.9857 macroF1=0.9857 mcc=0.9787 repoAcc=0.9905 fit=5.17s
+R         DNN  F15    seed=3 acc=0.9849 macroF1=0.9849 mcc=0.9775 repoAcc=0.9900 fit=3.15s
+R         DNN  F15    seed=4 acc=0.9851 macroF1=0.9851 mcc=0.9777 repoAcc=0.9901 fit=3.27s
+R         DNN  ALL26  seed=0 acc=0.9880 macroF1=0.9880 mcc=0.9821 repoAcc=0.9920 fit=4.02s
+R         DNN  ALL26  seed=1 acc=0.9882 macroF1=0.9882 mcc=0.9824 repoAcc=0.9921 fit=3.58s
+R         DNN  ALL26  seed=2 acc=0.9885 macroF1=0.9884 mcc=0.9827 repoAcc=0.9923 fit=3.02s
+R         DNN  ALL26  seed=3 acc=0.9869 macroF1=0.9869 mcc=0.9804 repoAcc=0.9913 fit=2.91s
+R         DNN  ALL26  seed=4 acc=0.9867 macroF1=0.9867 mcc=0.9801 repoAcc=0.9911 fit=3.07s
+R_paperHP DNN  F15    seed=0 acc=0.9894 macroF1=0.9894 mcc=0.9841 repoAcc=0.9929 fit=6.21s
+R_paperHP DNN  F15    seed=1 acc=0.9884 macroF1=0.9884 mcc=0.9827 repoAcc=0.9923 fit=6.08s
+R_paperHP DNN  F15    seed=2 acc=0.9893 macroF1=0.9893 mcc=0.9840 repoAcc=0.9929 fit=5.86s
+R_paperHP DNN  F15    seed=3 acc=0.9882 macroF1=0.9882 mcc=0.9823 repoAcc=0.9921 fit=6.26s
+R_paperHP DNN  F15    seed=4 acc=0.9888 macroF1=0.9888 mcc=0.9833 repoAcc=0.9926 fit=6.15s
+R_paperHP DNN  ALL26  seed=0 acc=0.9900 macroF1=0.9900 mcc=0.9850 repoAcc=0.9933 fit=6.84s
+R_paperHP DNN  ALL26  seed=1 acc=0.9904 macroF1=0.9903 mcc=0.9856 repoAcc=0.9936 fit=6.28s
+R_paperHP DNN  ALL26  seed=2 acc=0.9902 macroF1=0.9902 mcc=0.9853 repoAcc=0.9935 fit=7.22s
+R_paperHP DNN  ALL26  seed=3 acc=0.9903 macroF1=0.9902 mcc=0.9854 repoAcc=0.9935 fit=6.8s
+R_paperHP DNN  ALL26  seed=4 acc=0.9903 macroF1=0.9903 mcc=0.9855 repoAcc=0.9935 fit=6.7s
+C         DNN  F15    seed=0 acc=0.9730 macroF1=0.9683 mcc=0.9496 repoAcc=0.9820 fit=2.83s
+C         DNN  F15    seed=1 acc=0.9727 macroF1=0.9685 mcc=0.9491 repoAcc=0.9818 fit=2.86s
+C         DNN  F15    seed=2 acc=0.9735 macroF1=0.9688 mcc=0.9505 repoAcc=0.9824 fit=4.42s
+C         DNN  F15    seed=3 acc=0.9713 macroF1=0.9667 mcc=0.9466 repoAcc=0.9809 fit=4226.9s
+C         DNN  F15    seed=4 acc=0.9737 macroF1=0.9692 mcc=0.9508 repoAcc=0.9825 fit=3.99s
+C         DNN  ALL26  seed=0 acc=0.9794 macroF1=0.9756 mcc=0.9611 repoAcc=0.9863 fit=8.08s
+C         DNN  ALL26  seed=1 acc=0.9799 macroF1=0.9762 mcc=0.9621 repoAcc=0.9866 fit=4.47s
+C         DNN  ALL26  seed=2 acc=0.9803 macroF1=0.9768 mcc=0.9628 repoAcc=0.9869 fit=4.66s
+C         DNN  ALL26  seed=3 acc=0.9795 macroF1=0.9759 mcc=0.9613 repoAcc=0.9863 fit=4.74s
+C         DNN  ALL26  seed=4 acc=0.9799 macroF1=0.9761 mcc=0.9620 repoAcc=0.9866 fit=4.65s
+dnn exit=0

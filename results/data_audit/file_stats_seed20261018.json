@@ -1,0 +1,1568 @@
+{
+ "dataset": "h2020simargl/simargl2022",
+ "seed": 20261018,
+ "store_frac": 0.05,
+ "pandas": "2.2.3",
+ "numpy": "2.2.2",
+ "files": [
+  {
+   "file": "dos-03-15-2022-15-44-32.csv",
+   "file_idx": 0,
+   "local_path": "data\\raw\\simargl2022\\dos-03-15-2022-15-44-32.csv.zip",
+   "local_bytes": 597166,
+   "sha256": "c421130c29de047a5aa6dec9772d0c5c56514c3d333dccfbf1d816615c6beaca",
+   "csv_member": "dos-03-15-2022-15-44-32.csv",
+   "csv_uncompressed_bytes": 9180829,
+   "sample_rows": 2603,
+   "seconds": 0.5,
+   "n_rows": 51054,
+   "columns": [
+    "FLOW_ID",
+    "PROTOCOL_MAP",
+    "L4_SRC_PORT",
+    "IPV4_SRC_ADDR",
+    "L4_DST_PORT",
+    "IPV4_DST_ADDR",
+    "FIRST_SWITCHED",
+    "FLOW_DURATION_MILLISECONDS",
+    "LAST_SWITCHED",
+    "PROTOCOL",
+    "TCP_FLAGS",
+    "TCP_WIN_MAX_IN",
+    "TCP_WIN_MAX_OUT",
+    "TCP_WIN_MIN_IN",
+    "TCP_WIN_MIN_OUT",
+    "TCP_WIN_MSS_IN",
+    "TCP_WIN_SCALE_IN",
+    "TCP_WIN_SCALE_OUT",
+    "SRC_TOS",
+    "DST_TOS",
+    "TOTAL_FLOWS_EXP",
+    "MIN_IP_PKT_LEN",
+    "MAX_IP_PKT_LEN",
+    "TOTAL_PKTS_EXP",
+    "TOTAL_BYTES_EXP",
+    "IN_BYTES",
+    "IN_PKTS",
+    "OUT_BYTES",
+    "OUT_PKTS",
+    "ALERT",
+    "ANALYSIS_TIMESTAMP"
+   ],
+   "label_counts": {
+    "Denial of Service": 51054
+   },
+   "nan_counts": {},
+   "min_max": {
+    "FLOW_ID": [
+     334626451.0,
+     334778396.0
+    ],
+    "TOTAL_FLOWS_EXP": [
+     334626451.0,
+     334778396.0
+    ],
+    "FIRST_SWITCHED": [
+     1647344534.0,
+     1647345599.0
+    ],
+    "LAST_SWITCHED": [
+     1647344604.0,
+     1647345602.0
+    ],
+    "ANALYSIS_TIMESTAMP": [
+     1647344695.0,
+     1647345659.0
+    ],
+    "FLOW_DURATION_MILLISECONDS": [
+     0.0,
+     119985.0
+    ]
+   },
+   "frac_TOTAL_FLOWS_EXP_eq_FLOW_ID": 1.0,
+   "frac_LAST_lt_FIRST": 0.0,
+   "frac_duration_consistent_with_seconds": 1.0,
+   "frac_FLOW_ID_nondecreasing_in_file_order": 0.999980412512487,
+   "kaggle_listed_bytes": 9180829,
+   "uncompressed_matches_kaggle_listing": true
+  },
+  {
+   "file": "dos-03-16-2022-13-45-18.csv",
+   "file_idx": 1,
+   "local_path": "data\\raw\\simargl2022\\dos-03-16-2022-13-45-18.csv.zip",
+   "local_bytes": 280898,
+   "sha256": "3951814cd28413dc0aadbe39e345ea6608b1b1d9f7f01ff4b39ee75f0d6c2f72",
+   "csv_member": "dos-03-16-2022-13-45-18.csv",
+   "csv_uncompressed_bytes": 4143217,
+   "sample_rows": 1210,
+   "seconds": 0.2,
+   "n_rows": 24422,
+   "columns": [
+    "FLOW_ID",
+    "PROTOCOL_MAP",
+    "L4_SRC_PORT",
+    "IPV4_SRC_ADDR",
+    "L4_DST_PORT",
+    "IPV4_DST_ADDR",
+    "FIRST_SWITCHED",
+    "FLOW_DURATION_MILLISECONDS",
+    "LAST_SWITCHED",
+    "PROTOCOL",
+    "TCP_FLAGS",
+    "TCP_WIN_MAX_IN",
+    "TCP_WIN_MAX_OUT",
+    "TCP_WIN_MIN_IN",
+    "TCP_WIN_MIN_OUT",
+    "TCP_WIN_MSS_IN",
+    "TCP_WIN_SCALE_IN",
+    "TCP_WIN_SCALE_OUT",
+    "SRC_TOS",
+    "DST_TOS",
+    "TOTAL_FLOWS_EXP",
+    "MIN_IP_PKT_LEN",
+    "MAX_IP_PKT_LEN",
+    "TOTAL_PKTS_EXP",
+    "TOTAL_BYTES_EXP",
+    "IN_BYTES",
+    "IN_PKTS",
+    "OUT_BYTES",
+    "OUT_PKTS",
+    "ALERT",
+    "ANALYSIS_TIMESTAMP"
+   ],
+   "label_counts": {
+    "Denial of Service": 24422
+   },
+   "nan_counts": {},
+   "min_max": {
+    "FLOW_ID": [
+     340436773.0,
+     341049133.0
+    ],
+    "TOTAL_FLOWS_EXP": [
+     340436773.0,
+     341049133.0
+    ],
+    "FIRST_SWITCHED": [
+     1647421201.0,
+     1647421477.0
+    ],
+    "LAST_SWITCHED": [
+     1647421204.0,
+     1647421480.0
+    ],
+    "ANALYSIS_TIMESTAMP": [
+     1647421289.0,
+     1647421618.0
+    ],
+    "FLOW_DURATION_MILLISECONDS": [
+     0.0,
+     7306.0
+    ]
+   },
+   "frac_TOTAL_FLOWS_EXP_eq_FLOW_ID": 1.0,
+   "frac_LAST_lt_FIRST": 0.0,
+   "frac_duration_consistent_with_seconds": 1.0,
+   "frac_FLOW_ID_nondecreasing_in_file_order": 0.998034478522583,
+   "kaggle_listed_bytes": 4143217,
+   "uncompressed_matches_kaggle_listing": true
+  },
+  {
+   "file": "dos-03-17-2022-16-22-53.csv",
+   "file_idx": 2,
+   "local_path": "data\\raw\\simargl2022\\dos-03-17-2022-16-22-53.csv.zip",
+   "local_bytes": 15257824,
+   "sha256": "e1a1513ce1c99655a0023d9cc8c28fd39850a6907f2b5dfa96ff4901d768221d",
+   "csv_member": "dos-03-17-2022-16-22-53.csv",
+   "csv_uncompressed_bytes": 219553867,
+   "sample_rows": 64292,
+   "seconds": 7.3,
+   "n_rows": 1286188,
+   "columns": [
+    "FLOW_ID",
+    "PROTOCOL_MAP",
+    "L4_SRC_PORT",
+    "IPV4_SRC_ADDR",
+    "L4_DST_PORT",
+    "IPV4_DST_ADDR",
+    "FIRST_SWITCHED",
+    "FLOW_DURATION_MILLISECONDS",
+    "LAST_SWITCHED",
+    "PROTOCOL",
+    "TCP_FLAGS",
+    "TCP_WIN_MAX_IN",
+    "TCP_WIN_MAX_OUT",
+    "TCP_WIN_MIN_IN",
+    "TCP_WIN_MIN_OUT",
+    "TCP_WIN_MSS_IN",
+    "TCP_WIN_SCALE_IN",
+    "TCP_WIN_SCALE_OUT",
+    "SRC_TOS",
+    "DST_TOS",
+    "TOTAL_FLOWS_EXP",
+    "MIN_IP_PKT_LEN",
+    "MAX_IP_PKT_LEN",
+    "TOTAL_PKTS_EXP",
+    "TOTAL_BYTES_EXP",
+    "IN_BYTES",
+    "IN_PKTS",
+    "OUT_BYTES",
+    "OUT_PKTS",
+    "ALERT",
+    "ANALYSIS_TIMESTAMP"
+   ],
+   "label_counts": {
+    "Denial of Service": 1286188
+   },
+   "nan_counts": {},
+   "min_max": {
+    "FLOW_ID": [
+     355009225.0,
+     357327616.0
+    ],
+    "TOTAL_FLOWS_EXP": [
+     355009225.0,
+     357327616.0
+    ],
+    "FIRST_SWITCHED": [
+     1647507601.0,
+     1647518401.0
+    ],
+    "LAST_SWITCHED": [
+     1647507604.0,
+     1647518401.0
+    ],
+    "ANALYSIS_TIMESTAMP": [
+     1647507679.0,
+     1647518439.0
+    ],
+    "FLOW_DURATION_MILLISECONDS": [
+     0.0,
+     7334.0
+    ]
+   },
+   "frac_TOTAL_FLOWS_EXP_eq_FLOW_ID": 1.0,
+   "frac_LAST_lt_FIRST": 0.0,
+   "frac_duration_consistent_with_seconds": 1.0,
+   "frac_FLOW_ID_nondecreasing_in_file_order": 0.9996081440723628,
+   "kaggle_listed_bytes": 219553867,
+   "uncompressed_matches_kaggle_listing": true
+  },
+  {
+   "file": "dos-03-18-2022-19-27-05.csv",
+   "file_idx": 3,
+   "local_path": "data\\raw\\simargl2022\\dos-03-18-2022-19-27-05.csv.zip",
+   "local_bytes": 30502951,
+   "sha256": "cca8394381c5dc371defcdedf55d59456db7e8aad87c6cfebb18f1cd4a8b5ffd",
+   "csv_member": "dos-03-18-2022-19-27-05.csv",
+   "csv_uncompressed_bytes": 439388176,
+   "sample_rows": 128332,
+   "seconds": 14.9,
+   "n_rows": 2573974,
+   "columns": [
+    "FLOW_ID",
+    "PROTOCOL_MAP",
+    "L4_SRC_PORT",
+    "IPV4_SRC_ADDR",
+    "L4_DST_PORT",
+    "IPV4_DST_ADDR",
+    "FIRST_SWITCHED",
+    "FLOW_DURATION_MILLISECONDS",
+    "LAST_SWITCHED",
+    "PROTOCOL",
+    "TCP_FLAGS",
+    "TCP_WIN_MAX_IN",
+    "TCP_WIN_MAX_OUT",
+    "TCP_WIN_MIN_IN",
+    "TCP_WIN_MIN_OUT",
+    "TCP_WIN_MSS_IN",
+    "TCP_WIN_SCALE_IN",
+    "TCP_WIN_SCALE_OUT",
+    "SRC_TOS",
+    "DST_TOS",
+    "TOTAL_FLOWS_EXP",
+    "MIN_IP_PKT_LEN",
+    "MAX_IP_PKT_LEN",
+    "TOTAL_PKTS_EXP",
+    "TOTAL_BYTES_EXP",
+    "IN_BYTES",
+    "IN_PKTS",
+    "OUT_BYTES",
+    "OUT_PKTS",
+    "ALERT",
+    "ANALYSIS_TIMESTAMP"
+   ],
+   "label_counts": {
+    "Denial of Service": 2573974
+   },
+   "nan_counts": {},
+   "min_max": {
+    "FLOW_ID": [
+     355009225.0,
+     363925561.0
+    ],
+    "TOTAL_FLOWS_EXP": [
+     355009225.0,
+     363925561.0
+    ],
+    "FIRST_SWITCHED": [
+     1647507601.0,
+     1647604801.0
+    ],
+    "LAST_SWITCHED": [
+     1647507604.0,
+     1647604801.0
+    ],
+    "ANALYSIS_TIMESTAMP": [
+     1647507679.0,
+     1647604877.0
+    ],
+    "FLOW_DURATION_MILLISECONDS": [
+     0.0,
+     7337.0
+    ]
+   },
+   "frac_TOTAL_FLOWS_EXP_eq_FLOW_ID": 1.0,
+   "frac_LAST_lt_FIRST": 0.0,
+   "frac_duration_consistent_with_seconds": 1.0,
+   "frac_FLOW_ID_nondecreasing_in_file_order": 0.9998030282368929,
+   "kaggle_listed_bytes": 439388176,
+   "uncompressed_matches_kaggle_listing": true
+  },
+  {
+   "file": "dos-03-19-2022-20-01-53.csv",
+   "file_idx": 4,
+   "local_path": "data\\raw\\simargl2022\\dos-03-19-2022-20-01-53.csv.zip",
+   "local_bytes": 15637439,
+   "sha256": "19c785d62e4ed330cabff8a8c98d9731cca5bcaa4d456a126190603ff208655d",
+   "csv_member": "dos-03-19-2022-20-01-53.csv",
+   "csv_uncompressed_bytes": 226597302,
+   "sample_rows": 65139,
+   "seconds": 9.7,
+   "n_rows": 1297004,
+   "columns": [
+    "FLOW_ID",
+    "PROTOCOL_MAP",
+    "L4_SRC_PORT",
+    "IPV4_SRC_ADDR",
+    "L4_DST_PORT",
+    "IPV4_DST_ADDR",
+    "FIRST_SWITCHED",
+    "FLOW_DURATION_MILLISECONDS",
+    "LAST_SWITCHED",
+    "PROTOCOL",
+    "TCP_FLAGS",
+    "TCP_WIN_MAX_IN",
+    "TCP_WIN_MAX_OUT",
+    "TCP_WIN_MIN_IN",
+    "TCP_WIN_MIN_OUT",
+    "TCP_WIN_MSS_IN",
+    "TCP_WIN_SCALE_IN",
+    "TCP_WIN_SCALE_OUT",
+    "SRC_TOS",
+    "DST_TOS",
+    "TOTAL_FLOWS_EXP",
+    "MIN_IP_PKT_LEN",
+    "MAX_IP_PKT_LEN",
+    "TOTAL_PKTS_EXP",
+    "TOTAL_BYTES_EXP",
+    "IN_BYTES",
+    "IN_PKTS",
+    "OUT_BYTES",
+    "OUT_PKTS",
+    "ALERT",
+    "ANOMALY",
+    "ANALYSIS_TIMESTAMP"
+   ],
+   "label_counts": {
+    "Denial of Service": 1297004
+   },
+   "nan_counts": {},
+   "min_max": {
+    "FLOW_ID": [
+     367609732.0,
+     369520267.0
+    ],
+    "TOTAL_FLOWS_EXP": [
+     367609732.0,
+     369520267.0
+    ],
+    "FIRST_SWITCHED": [
+     1647680401.0,
+     1647691201.0
+    ],
+    "LAST_SWITCHED": [
+     1647680404.0,
+     1647691201.0
+    ],
+    "ANALYSIS_TIMESTAMP": [
+     1647680466.0,
+     1647691237.0
+    ],
+    "FLOW_DURATION_MILLISECONDS": [
+     0.0,
+     7317.0
+    ]
+   },
+   "frac_TOTAL_FLOWS_EXP_eq_FLOW_ID": 1.0,
+   "frac_LAST_lt_FIRST": 0.0,
+   "frac_duration_consistent_with_seconds": 1.0,
+   "frac_FLOW_ID_nondecreasing_in_file_order": 0.9999575945468129,
+   "kaggle_listed_bytes": 226597302,
+   "uncompressed_matches_kaggle_listing": true
+  },
+  {
+   "file": "dos-03-20-2022-14-27-54.csv",
+   "file_idx": 5,
+   "local_path": "data\\raw\\simargl2022\\dos-03-20-2022-14-27-54.csv.zip",
+   "local_bytes": 14998302,
+   "sha256": "0acb4991905cc08faa149cffe7c56d67d5e1004ebbf65eb8479c6521bb81b239",
+   "csv_member": "dos-03-20-2022-14-27-54.csv",
+   "csv_uncompressed_bytes": 205958368,
+   "sample_rows": 59577,
+   "seconds": 6.9,
+   "n_rows": 1192519,
+   "columns": [
+    "FLOW_ID",
+    "PROTOCOL_MAP",
+    "L4_SRC_PORT",
+    "IPV4_SRC_ADDR",
+    "L4_DST_PORT",
+    "IPV4_DST_ADDR",
+    "FIRST_SWITCHED",
+    "FLOW_DURATION_MILLISECONDS",
+    "LAST_SWITCHED",
+    "PROTOCOL",
+    "TCP_FLAGS",
+    "TCP_WIN_MAX_IN",
+    "TCP_WIN_MAX_OUT",
+    "TCP_WIN_MIN_IN",
+    "TCP_WIN_MIN_OUT",
+    "TCP_WIN_MSS_IN",
+    "TCP_WIN_SCALE_IN",
+    "TCP_WIN_SCALE_OUT",
+    "SRC_TOS",
+    "DST_TOS",
+    "TOTAL_FLOWS_EXP",
+    "MIN_IP_PKT_LEN",
+    "MAX_IP_PKT_LEN",
+    "TOTAL_PKTS_EXP",
+    "TOTAL_BYTES_EXP",
+    "IN_BYTES",
+    "IN_PKTS",
+    "OUT_BYTES",
+    "OUT_PKTS",
+    "ALERT",
+    "ANOMALY",
+    "ANALYSIS_TIMESTAMP"
+   ],
+   "label_counts": {
+    "Denial of Service": 1192519
+   },
+   "nan_counts": {},
+   "min_max": {
+    "FLOW_ID": [
+     372336511.0,
+     374190059.0
+    ],
+    "TOTAL_FLOWS_EXP": [
+     372336511.0,
+     374190059.0
+    ],
+    "FIRST_SWITCHED": [
+     1647766802.0,
+     1647777601.0
+    ],
+    "LAST_SWITCHED": [
+     1647766805.0,
+     1647777601.0
+    ],
+    "ANALYSIS_TIMESTAMP": [
+     1647766853.0,
+     1647777651.0
+    ],
+    "FLOW_DURATION_MILLISECONDS": [
+     0.0,
+     7315.0
+    ]
+   },
+   "frac_TOTAL_FLOWS_EXP_eq_FLOW_ID": 1.0,
+   "frac_LAST_lt_FIRST": 0.0,
+   "frac_duration_consistent_with_seconds": 1.0,
+   "frac_FLOW_ID_nondecreasing_in_file_order": 0.7245458768756531,
+   "kaggle_listed_bytes": 205958368,
+   "uncompressed_matches_kaggle_listing": true
+  },
+  {
+   "file": "normal-03-15-2022-15-43-44.csv",
+   "file_idx": 6,
+   "local_path": "data\\raw\\simargl2022\\normal-03-15-2022-15-43-44.csv.zip",
+   "local_bytes": 35427918,
+   "sha256": "57dcf7bc45670ce0d53566359b1f79140a3889353c5ad9abf1ada120c9903e4c",
+   "csv_member": "normal-03-15-2022-15-43-44.csv",
+   "csv_uncompressed_bytes": 202288530,
+   "sample_rows": 65720,
+   "seconds": 11.9,
+   "n_rows": 1316832,
+   "columns": [
+    "FLOW_ID",
+    "PROTOCOL_MAP",
+    "L4_SRC_PORT",
+    "IPV4_SRC_ADDR",
+    "L4_DST_PORT",
+    "IPV4_DST_ADDR",
+    "FIRST_SWITCHED",
+    "FLOW_DURATION_MILLISECONDS",
+    "LAST_SWITCHED",
+    "PROTOCOL",
+    "TCP_FLAGS",
+    "TCP_WIN_MAX_IN",
+    "TCP_WIN_MAX_OUT",
+    "TCP_WIN_MIN_IN",
+    "TCP_WIN_MIN_OUT",
+    "TCP_WIN_MSS_IN",
+    "TCP_WIN_SCALE_IN",
+    "TCP_WIN_SCALE_OUT",
+    "SRC_TOS",
+    "DST_TOS",
+    "TOTAL_FLOWS_EXP",
+    "MIN_IP_PKT_LEN",
+    "MAX_IP_PKT_LEN",
+    "TOTAL_PKTS_EXP",
+    "TOTAL_BYTES_EXP",
+    "IN_BYTES",
+    "IN_PKTS",
+    "OUT_BYTES",
+    "OUT_PKTS",
+    "ALERT",
+    "ANALYSIS_TIMESTAMP"
+   ],
+   "label_counts": {
+    "<NA>": 1316832
+   },
+   "nan_counts": {
+    "ALERT": 1316832
+   },
+   "min_max": {
+    "FLOW_ID": [
+     318480844.0,
+     335799982.0
+    ],
+    "TOTAL_FLOWS_EXP": [
+     318480844.0,
+     335799982.0
+    ],
+    "FIRST_SWITCHED": [
+     1647329727.0,
+     1647355185.0
+    ],
+    "LAST_SWITCHED": [
+     1647329817.0,
+     1647355214.0
+    ],
+    "ANALYSIS_TIMESTAMP": [
+     1647329910.0,
+     1647355218.0
+    ],
+    "FLOW_DURATION_MILLISECONDS": [
+     0.0,
+     119999.0
+    ]
+   },
+   "frac_TOTAL_FLOWS_EXP_eq_FLOW_ID": 1.0,
+   "frac_LAST_lt_FIRST": 0.0,
+   "frac_duration_consistent_with_seconds": 1.0,
+   "frac_FLOW_ID_nondecreasing_in_file_order": 0.9880736404291819,
+   "kaggle_listed_bytes": 202288530,
+   "uncompressed_matches_kaggle_listing": true
+  },
+  {
+   "file": "normal-03-16-2022-13-44-27.csv",
+   "file_idx": 7,
+   "local_path": "data\\raw\\simargl2022\\normal-03-16-2022-13-44-27.csv.zip",
+   "local_bytes": 37708457,
+   "sha256": "6bd8acb763fd7cdad65119e5a58930a7b855c26d2b1eeb1f08954eeaf610326e",
+   "csv_member": "normal-03-16-2022-13-44-27.csv",
+   "csv_uncompressed_bytes": 220941857,
+   "sample_rows": 72156,
+   "seconds": 9.7,
+   "n_rows": 1448637,
+   "columns": [
+    "FLOW_ID",
+    "PROTOCOL_MAP",
+    "L4_SRC_PORT",
+    "IPV4_SRC_ADDR",
+    "L4_DST_PORT",
+    "IPV4_DST_ADDR",
+    "FIRST_SWITCHED",
+    "FLOW_DURATION_MILLISECONDS",
+    "LAST_SWITCHED",
+    "PROTOCOL",
+    "TCP_FLAGS",
+    "TCP_WIN_MAX_IN",
+    "TCP_WIN_MAX_OUT",
+    "TCP_WIN_MIN_IN",
+    "TCP_WIN_MIN_OUT",
+    "TCP_WIN_MSS_IN",
+    "TCP_WIN_SCALE_IN",
+    "TCP_WIN_SCALE_OUT",
+    "SRC_TOS",
+    "DST_TOS",
+    "TOTAL_FLOWS_EXP",
+    "MIN_IP_PKT_LEN",
+    "MAX_IP_PKT_LEN",
+    "TOTAL_PKTS_EXP",
+    "TOTAL_BYTES_EXP",
+    "IN_BYTES",
+    "IN_PKTS",
+    "OUT_BYTES",
+    "OUT_PKTS",
+    "ALERT",
+    "ANALYSIS_TIMESTAMP"
+   ],
+   "label_counts": {
+    "<NA>": 1448637
+   },
+   "nan_counts": {
+    "ALERT": 1448637
+   },
+   "min_max": {
+    "FLOW_ID": [
+     336920024.0,
+     341048962.0
+    ],
+    "TOTAL_FLOWS_EXP": [
+     336920024.0,
+     341048962.0
+    ],
+    "FIRST_SWITCHED": [
+     1647372973.0,
+     1647421480.0
+    ],
+    "LAST_SWITCHED": [
+     1647373063.0,
+     1647421508.0
+    ],
+    "ANALYSIS_TIMESTAMP": [
+     1647373197.0,
+     1647433881.0
+    ],
+    "FLOW_DURATION_MILLISECONDS": [
+     0.0,
+     119998.0
+    ]
+   },
+   "frac_TOTAL_FLOWS_EXP_eq_FLOW_ID": 1.0,
+   "frac_LAST_lt_FIRST": 0.0,
+   "frac_duration_consistent_with_seconds": 1.0,
+   "frac_FLOW_ID_nondecreasing_in_file_order": 0.9394513183436005,
+   "kaggle_listed_bytes": 220941857,
+   "uncompressed_matches_kaggle_listing": true
+  },
+  {
+   "file": "normal-03-17-2022-16-21-30.csv",
+   "file_idx": 8,
+   "local_path": "data\\raw\\simargl2022\\normal-03-17-2022-16-21-30.csv.zip",
+   "local_bytes": 120509579,
+   "sha256": "f022f45b535cac107045a1358b10fa1edc482e84abb848660e99c64fb11f7c1b",
+   "csv_member": "normal-03-17-2022-16-21-30.csv",
+   "csv_uncompressed_bytes": 688702748,
+   "sample_rows": 224682,
+   "seconds": 28.1,
+   "n_rows": 4502798,
+   "columns": [
+    "FLOW_ID",
+    "PROTOCOL_MAP",
+    "L4_SRC_PORT",
+    "IPV4_SRC_ADDR",
+    "L4_DST_PORT",
+    "IPV4_DST_ADDR",
+    "FIRST_SWITCHED",
+    "FLOW_DURATION_MILLISECONDS",
+    "LAST_SWITCHED",
+    "PROTOCOL",
+    "TCP_FLAGS",
+    "TCP_WIN_MAX_IN",
+    "TCP_WIN_MAX_OUT",
+    "TCP_WIN_MIN_IN",
+    "TCP_WIN_MIN_OUT",
+    "TCP_WIN_MSS_IN",
+    "TCP_WIN_SCALE_IN",
+    "TCP_WIN_SCALE_OUT",
+    "SRC_TOS",
+    "DST_TOS",
+    "TOTAL_FLOWS_EXP",
+    "MIN_IP_PKT_LEN",
+    "MAX_IP_PKT_LEN",
+    "TOTAL_PKTS_EXP",
+    "TOTAL_BYTES_EXP",
+    "IN_BYTES",
+    "IN_PKTS",
+    "OUT_BYTES",
+    "OUT_PKTS",
+    "ALERT",
+    "ANALYSIS_TIMESTAMP"
+   ],
+   "label_counts": {
+    "<NA>": 4502798
+   },
+   "nan_counts": {
+    "ALERT": 4502798
+   },
+   "min_max": {
+    "FLOW_ID": [
+     350791879.0,
+     358467771.0
+    ],
+    "TOTAL_FLOWS_EXP": [
+     350791879.0,
+     358467771.0
+    ],
+    "FIRST_SWITCHED": [
+     1647434727.0,
+     1647530078.0
+    ],
+    "LAST_SWITCHED": [
+     1647434817.0,
+     1647530108.0
+    ],
+    "ANALYSIS_TIMESTAMP": [
+     1647434909.0,
+     1647530108.0
+    ],
+    "FLOW_DURATION_MILLISECONDS": [
+     0.0,
+     119999.0
+    ]
+   },
+   "frac_TOTAL_FLOWS_EXP_eq_FLOW_ID": 1.0,
+   "frac_LAST_lt_FIRST": 0.0,
+   "frac_duration_consistent_with_seconds": 1.0,
+   "frac_FLOW_ID_nondecreasing_in_file_order": 0.9992557958975277,
+   "kaggle_listed_bytes": 688702748,
+   "uncompressed_matches_kaggle_listing": true
+  },
+  {
+   "file": "normal-03-18-2022-19-17-31.csv",
+   "file_idx": 9,
+   "local_path": "data\\raw\\simargl2022\\normal-03-18-2022-19-17-31.csv.zip",
+   "local_bytes": 130962490,
+   "sha256": "1808099345bdf65cf96bd4f6e69ed227dc3c45061664e3028e41a9aa75fd35e3",
+   "csv_member": "normal-03-18-2022-19-17-31.csv",
+   "csv_uncompressed_bytes": 763396311,
+   "sample_rows": 250090,
+   "seconds": 33.4,
+   "n_rows": 5000001,
+   "columns": [
+    "FLOW_ID",
+    "PROTOCOL_MAP",
+    "L4_SRC_PORT",
+    "IPV4_SRC_ADDR",
+    "L4_DST_PORT",
+    "IPV4_DST_ADDR",
+    "FIRST_SWITCHED",
+    "FLOW_DURATION_MILLISECONDS",
+    "LAST_SWITCHED",
+    "PROTOCOL",
+    "TCP_FLAGS",
+    "TCP_WIN_MAX_IN",
+    "TCP_WIN_MAX_OUT",
+    "TCP_WIN_MIN_IN",
+    "TCP_WIN_MIN_OUT",
+    "TCP_WIN_MSS_IN",
+    "TCP_WIN_SCALE_IN",
+    "TCP_WIN_SCALE_OUT",
+    "SRC_TOS",
+    "DST_TOS",
+    "TOTAL_FLOWS_EXP",
+    "MIN_IP_PKT_LEN",
+    "MAX_IP_PKT_LEN",
+    "TOTAL_PKTS_EXP",
+    "TOTAL_BYTES_EXP",
+    "IN_BYTES",
+    "IN_PKTS",
+    "OUT_BYTES",
+    "OUT_PKTS",
+    "ALERT",
+    "ANALYSIS_TIMESTAMP"
+   ],
+   "label_counts": {
+    "<NA>": 5000001
+   },
+   "nan_counts": {
+    "ALERT": 5000001
+   },
+   "min_max": {
+    "FLOW_ID": [
+     350791879.0,
+     365293666.0
+    ],
+    "TOTAL_FLOWS_EXP": [
+     350791879.0,
+     365293666.0
+    ],
+    "FIRST_SWITCHED": [
+     1647434727.0,
+     1647622072.0
+    ],
+    "LAST_SWITCHED": [
+     1647434817.0,
+     1647622101.0
+    ],
+    "ANALYSIS_TIMESTAMP": [
+     1647434909.0,
+     1647622116.0
+    ],
+    "FLOW_DURATION_MILLISECONDS": [
+     0.0,
+     119999.0
+    ]
+   },
+   "frac_TOTAL_FLOWS_EXP_eq_FLOW_ID": 1.0,
+   "frac_LAST_lt_FIRST": 0.0,
+   "frac_duration_consistent_with_seconds": 1.0,
+   "frac_FLOW_ID_nondecreasing_in_file_order": 0.9992424,
+   "kaggle_listed_bytes": 763396311,
+   "uncompressed_matches_kaggle_listing": true
+  },
+  {
+   "file": "normal-03-18-2022-19-25-48.csv",
+   "file_idx": 10,
+   "local_path": "data\\raw\\simargl2022\\normal-03-18-2022-19-25-48.csv.zip",
+   "local_bytes": 120962043,
+   "sha256": "f0404735012e8eb1efd6f989b7d01af70c22c7561d1c3f08a70c4a4065a58a14",
+   "csv_member": "normal-03-18-2022-19-25-48.csv",
+   "csv_uncompressed_bytes": 700251569,
+   "sample_rows": 229062,
+   "seconds": 27.5,
+   "n_rows": 4588221,
+   "columns": [
+    "FLOW_ID",
+    "PROTOCOL_MAP",
+    "L4_SRC_PORT",
+    "IPV4_SRC_ADDR",
+    "L4_DST_PORT",
+    "IPV4_DST_ADDR",
+    "FIRST_SWITCHED",
+    "FLOW_DURATION_MILLISECONDS",
+    "LAST_SWITCHED",
+    "PROTOCOL",
+    "TCP_FLAGS",
+    "TCP_WIN_MAX_IN",
+    "TCP_WIN_MAX_OUT",
+    "TCP_WIN_MIN_IN",
+    "TCP_WIN_MIN_OUT",
+    "TCP_WIN_MSS_IN",
+    "TCP_WIN_SCALE_IN",
+    "TCP_WIN_SCALE_OUT",
+    "SRC_TOS",
+    "DST_TOS",
+    "TOTAL_FLOWS_EXP",
+    "MIN_IP_PKT_LEN",
+    "MAX_IP_PKT_LEN",
+    "TOTAL_PKTS_EXP",
+    "TOTAL_BYTES_EXP",
+    "IN_BYTES",
+    "IN_PKTS",
+    "OUT_BYTES",
+    "OUT_PKTS",
+    "ALERT",
+    "ANALYSIS_TIMESTAMP"
+   ],
+   "label_counts": {
+    "<NA>": 4588221
+   },
+   "nan_counts": {
+    "ALERT": 4588221
+   },
+   "min_max": {
+    "FLOW_ID": [
+     351547854.0,
+     365490825.0
+    ],
+    "TOTAL_FLOWS_EXP": [
+     351547854.0,
+     365490825.0
+    ],
+    "FIRST_SWITCHED": [
+     1647441336.0,
+     1647626587.0
+    ],
+    "LAST_SWITCHED": [
+     1647441425.0,
+     1647626613.0
+    ],
+    "ANALYSIS_TIMESTAMP": [
+     1647441501.0,
+     1647626658.0
+    ],
+    "FLOW_DURATION_MILLISECONDS": [
+     0.0,
+     119999.0
+    ]
+   },
+   "frac_TOTAL_FLOWS_EXP_eq_FLOW_ID": 1.0,
+   "frac_LAST_lt_FIRST": 0.0,
+   "frac_duration_consistent_with_seconds": 1.0,
+   "frac_FLOW_ID_nondecreasing_in_file_order": 0.9991404073911015,
+   "kaggle_listed_bytes": 700251569,
+   "uncompressed_matches_kaggle_listing": true
+  },
+  {
+   "file": "normal-03-19-2022-20-01-16.csv",
+   "file_idx": 11,
+   "local_path": "data\\raw\\simargl2022\\normal-03-19-2022-20-01-16.csv.zip",
+   "local_bytes": 42405315,
+   "sha256": "bf1748f408915b5fb3a8a4aa1ce1daf2dd8f12b549a7bcbe7f78b8b9d7d54219",
+   "csv_member": "normal-03-19-2022-20-01-16.csv",
+   "csv_uncompressed_bytes": 258265597,
+   "sample_rows": 83099,
+   "seconds": 10.5,
+   "n_rows": 1661764,
+   "columns": [
+    "FLOW_ID",
+    "PROTOCOL_MAP",
+    "L4_SRC_PORT",
+    "IPV4_SRC_ADDR",
+    "L4_DST_PORT",
+    "IPV4_DST_ADDR",
+    "FIRST_SWITCHED",
+    "FLOW_DURATION_MILLISECONDS",
+    "LAST_SWITCHED",
+    "PROTOCOL",
+    "TCP_FLAGS",
+    "TCP_WIN_MAX_IN",
+    "TCP_WIN_MAX_OUT",
+    "TCP_WIN_MIN_IN",
+    "TCP_WIN_MIN_OUT",
+    "TCP_WIN_MSS_IN",
+    "TCP_WIN_SCALE_IN",
+    "TCP_WIN_SCALE_OUT",
+    "SRC_TOS",
+    "DST_TOS",
+    "TOTAL_FLOWS_EXP",
+    "MIN_IP_PKT_LEN",
+    "MAX_IP_PKT_LEN",
+    "TOTAL_PKTS_EXP",
+    "TOTAL_BYTES_EXP",
+    "IN_BYTES",
+    "IN_PKTS",
+    "OUT_BYTES",
+    "OUT_PKTS",
+    "ALERT",
+    "ANOMALY",
+    "ANALYSIS_TIMESTAMP"
+   ],
+   "label_counts": {
+    "<NA>": 1661764
+   },
+   "nan_counts": {
+    "ALERT": 1661764
+   },
+   "min_max": {
+    "FLOW_ID": [
+     367097450.0,
+     370553579.0
+    ],
+    "TOTAL_FLOWS_EXP": [
+     367097450.0,
+     370553579.0
+    ],
+    "FIRST_SWITCHED": [
+     1647674643.0,
+     1647716221.0
+    ],
+    "LAST_SWITCHED": [
+     1647674732.0,
+     1647716248.0
+    ],
+    "ANALYSIS_TIMESTAMP": [
+     1647674821.0,
+     1647716250.0
+    ],
+    "FLOW_DURATION_MILLISECONDS": [
+     0.0,
+     119999.0
+    ]
+   },
+   "frac_TOTAL_FLOWS_EXP_eq_FLOW_ID": 1.0,
+   "frac_LAST_lt_FIRST": 0.0,
+   "frac_duration_consistent_with_seconds": 1.0,
+   "frac_FLOW_ID_nondecreasing_in_file_order": 0.9999019114037321,
+   "kaggle_listed_bytes": 258265597,
+   "uncompressed_matches_kaggle_listing": true
+  },
+  {
+   "file": "normal-03-20-2022-14-27-30.csv",
+   "file_idx": 12,
+   "local_path": "data\\raw\\simargl2022\\normal-03-20-2022-14-27-30.csv.zip",
+   "local_bytes": 26303630,
+   "sha256": "a6961b59047d1b1b28b22b3890e9f0ba9fb82589f121f7e8f7eb99dedb25a626",
+   "csv_member": "normal-03-20-2022-14-27-30.csv",
+   "csv_uncompressed_bytes": 157712983,
+   "sample_rows": 51527,
+   "seconds": 6.4,
+   "n_rows": 1033881,
+   "columns": [
+    "FLOW_ID",
+    "PROTOCOL_MAP",
+    "L4_SRC_PORT",
+    "IPV4_SRC_ADDR",
+    "L4_DST_PORT",
+    "IPV4_DST_ADDR",
+    "FIRST_SWITCHED",
+    "FLOW_DURATION_MILLISECONDS",
+    "LAST_SWITCHED",
+    "PROTOCOL",
+    "TCP_FLAGS",
+    "TCP_WIN_MAX_IN",
+    "TCP_WIN_MAX_OUT",
+    "TCP_WIN_MIN_IN",
+    "TCP_WIN_MIN_OUT",
+    "TCP_WIN_MSS_IN",
+    "TCP_WIN_SCALE_IN",
+    "TCP_WIN_SCALE_OUT",
+    "SRC_TOS",
+    "DST_TOS",
+    "TOTAL_FLOWS_EXP",
+    "MIN_IP_PKT_LEN",
+    "MAX_IP_PKT_LEN",
+    "TOTAL_PKTS_EXP",
+    "TOTAL_BYTES_EXP",
+    "IN_BYTES",
+    "IN_PKTS",
+    "OUT_BYTES",
+    "OUT_PKTS",
+    "ALERT",
+    "ANOMALY",
+    "ANALYSIS_TIMESTAMP"
+   ],
+   "label_counts": {
+    "<NA>": 1033881
+   },
+   "nan_counts": {
+    "ALERT": 1033881
+   },
+   "min_max": {
+    "FLOW_ID": [
+     371739245.0,
+     374376308.0
+    ],
+    "TOTAL_FLOWS_EXP": [
+     371739245.0,
+     374376308.0
+    ],
+    "FIRST_SWITCHED": [
+     1647751983.0,
+     1647782652.0
+    ],
+    "LAST_SWITCHED": [
+     1647752069.0,
+     1647782681.0
+    ],
+    "ANALYSIS_TIMESTAMP": [
+     1647752163.0,
+     1647782681.0
+    ],
+    "FLOW_DURATION_MILLISECONDS": [
+     0.0,
+     119999.0
+    ]
+   },
+   "frac_TOTAL_FLOWS_EXP_eq_FLOW_ID": 1.0,
+   "frac_LAST_lt_FIRST": 0.0,
+   "frac_duration_consistent_with_seconds": 1.0,
+   "frac_FLOW_ID_nondecreasing_in_file_order": 0.7196309049406121,
+   "kaggle_listed_bytes": 157712983,
+   "uncompressed_matches_kaggle_listing": true
+  },
+  {
+   "file": "portscanning-03-15-2022-15-44-06.csv",
+   "file_idx": 13,
+   "local_path": "data\\raw\\simargl2022\\portscanning-03-15-2022-15-44-06.csv.zip",
+   "local_bytes": 20211798,
+   "sha256": "16b1ba1d6cd7b03971b30c8f36690b4ab9c8f40fde49d1e6f3385f7dfb8174dc",
+   "csv_member": "portscanning-03-15-2022-15-44-06.csv",
+   "csv_uncompressed_bytes": 273186570,
+   "sample_rows": 82922,
+   "seconds": 10.2,
+   "n_rows": 1658370,
+   "columns": [
+    "FLOW_ID",
+    "PROTOCOL_MAP",
+    "L4_SRC_PORT",
+    "IPV4_SRC_ADDR",
+    "L4_DST_PORT",
+    "IPV4_DST_ADDR",
+    "FIRST_SWITCHED",
+    "FLOW_DURATION_MILLISECONDS",
+    "LAST_SWITCHED",
+    "PROTOCOL",
+    "TCP_FLAGS",
+    "TCP_WIN_MAX_IN",
+    "TCP_WIN_MAX_OUT",
+    "TCP_WIN_MIN_IN",
+    "TCP_WIN_MIN_OUT",
+    "TCP_WIN_MSS_IN",
+    "TCP_WIN_SCALE_IN",
+    "TCP_WIN_SCALE_OUT",
+    "SRC_TOS",
+    "DST_TOS",
+    "TOTAL_FLOWS_EXP",
+    "MIN_IP_PKT_LEN",
+    "MAX_IP_PKT_LEN",
+    "TOTAL_PKTS_EXP",
+    "TOTAL_BYTES_EXP",
+    "IN_BYTES",
+    "IN_PKTS",
+    "OUT_BYTES",
+    "OUT_PKTS",
+    "ALERT",
+    "ANALYSIS_TIMESTAMP"
+   ],
+   "label_counts": {
+    "Port Scanning": 1658370
+   },
+   "nan_counts": {},
+   "min_max": {
+    "FLOW_ID": [
+     318600573.0,
+     320356251.0
+    ],
+    "TOTAL_FLOWS_EXP": [
+     318600573.0,
+     320356251.0
+    ],
+    "FIRST_SWITCHED": [
+     1647331201.0,
+     1647332373.0
+    ],
+    "LAST_SWITCHED": [
+     1647331201.0,
+     1647332373.0
+    ],
+    "ANALYSIS_TIMESTAMP": [
+     1647331299.0,
+     1647332454.0
+    ],
+    "FLOW_DURATION_MILLISECONDS": [
+     0.0,
+     2197.0
+    ]
+   },
+   "frac_TOTAL_FLOWS_EXP_eq_FLOW_ID": 1.0,
+   "frac_LAST_lt_FIRST": 0.0,
+   "frac_duration_consistent_with_seconds": 1.0,
+   "frac_FLOW_ID_nondecreasing_in_file_order": 0.9999216097261828,
+   "kaggle_listed_bytes": 273186570,
+   "uncompressed_matches_kaggle_listing": true
+  },
+  {
+   "file": "portscanning-03-16-2022-13-44-50.csv",
+   "file_idx": 14,
+   "local_path": "data\\raw\\simargl2022\\portscanning-03-16-2022-13-44-50.csv.zip",
+   "local_bytes": 21133326,
+   "sha256": "8457f23dc282ad2813f3818dda6fda2623311bca0cd6af6e51f823cb4b0cbeff",
+   "csv_member": "portscanning-03-16-2022-13-44-50.csv",
+   "csv_uncompressed_bytes": 289527993,
+   "sample_rows": 87639,
+   "seconds": 14.5,
+   "n_rows": 1754219,
+   "columns": [
+    "FLOW_ID",
+    "PROTOCOL_MAP",
+    "L4_SRC_PORT",
+    "IPV4_SRC_ADDR",
+    "L4_DST_PORT",
+    "IPV4_DST_ADDR",
+    "FIRST_SWITCHED",
+    "FLOW_DURATION_MILLISECONDS",
+    "LAST_SWITCHED",
+    "PROTOCOL",
+    "TCP_FLAGS",
+    "TCP_WIN_MAX_IN",
+    "TCP_WIN_MAX_OUT",
+    "TCP_WIN_MIN_IN",
+    "TCP_WIN_MIN_OUT",
+    "TCP_WIN_MSS_IN",
+    "TCP_WIN_SCALE_IN",
+    "TCP_WIN_SCALE_OUT",
+    "SRC_TOS",
+    "DST_TOS",
+    "TOTAL_FLOWS_EXP",
+    "MIN_IP_PKT_LEN",
+    "MAX_IP_PKT_LEN",
+    "TOTAL_PKTS_EXP",
+    "TOTAL_BYTES_EXP",
+    "IN_BYTES",
+    "IN_PKTS",
+    "OUT_BYTES",
+    "OUT_PKTS",
+    "ALERT",
+    "ANALYSIS_TIMESTAMP"
+   ],
+   "label_counts": {
+    "Port Scanning": 1754219
+   },
+   "nan_counts": {},
+   "min_max": {
+    "FLOW_ID": [
+     339014093.0,
+     341049116.0
+    ],
+    "TOTAL_FLOWS_EXP": [
+     339014093.0,
+     341049116.0
+    ],
+    "FIRST_SWITCHED": [
+     1647418816.0,
+     1647421480.0
+    ],
+    "LAST_SWITCHED": [
+     1647418846.0,
+     1647421480.0
+    ],
+    "ANALYSIS_TIMESTAMP": [
+     1647418901.0,
+     1647421618.0
+    ],
+    "FLOW_DURATION_MILLISECONDS": [
+     0.0,
+     118584.0
+    ]
+   },
+   "frac_TOTAL_FLOWS_EXP_eq_FLOW_ID": 1.0,
+   "frac_LAST_lt_FIRST": 0.0,
+   "frac_duration_consistent_with_seconds": 1.0,
+   "frac_FLOW_ID_nondecreasing_in_file_order": 0.9999019506127517,
+   "kaggle_listed_bytes": 289527993,
+   "uncompressed_matches_kaggle_listing": true
+  },
+  {
+   "file": "portscanning-03-17-2022-16-22-53.csv",
+   "file_idx": 15,
+   "local_path": "data\\raw\\simargl2022\\portscanning-03-17-2022-16-22-53.csv",
+   "local_bytes": 31389,
+   "sha256": "44d8c6963d39147b37a363a202d0cca0eb2dd3c1dcd17e4b833786c5ce2205ac",
+   "csv_member": "portscanning-03-17-2022-16-22-53.csv",
+   "csv_uncompressed_bytes": 31389,
+   "sample_rows": 11,
+   "seconds": 0.0,
+   "n_rows": 198,
+   "columns": [
+    "FLOW_ID",
+    "PROTOCOL_MAP",
+    "L4_SRC_PORT",
+    "IPV4_SRC_ADDR",
+    "L4_DST_PORT",
+    "IPV4_DST_ADDR",
+    "FIRST_SWITCHED",
+    "FLOW_DURATION_MILLISECONDS",
+    "LAST_SWITCHED",
+    "PROTOCOL",
+    "TCP_FLAGS",
+    "TCP_WIN_MAX_IN",
+    "TCP_WIN_MAX_OUT",
+    "TCP_WIN_MIN_IN",
+    "TCP_WIN_MIN_OUT",
+    "TCP_WIN_MSS_IN",
+    "TCP_WIN_SCALE_IN",
+    "TCP_WIN_SCALE_OUT",
+    "SRC_TOS",
+    "DST_TOS",
+    "TOTAL_FLOWS_EXP",
+    "MIN_IP_PKT_LEN",
+    "MAX_IP_PKT_LEN",
+    "TOTAL_PKTS_EXP",
+    "TOTAL_BYTES_EXP",
+    "IN_BYTES",
+    "IN_PKTS",
+    "OUT_BYTES",
+    "OUT_PKTS",
+    "ALERT",
+    "ANALYSIS_TIMESTAMP"
+   ],
+   "label_counts": {
+    "Port Scanning": 198
+   },
+   "nan_counts": {},
+   "min_max": {
+    "FLOW_ID": [
+     354810764.0,
+     356217670.0
+    ],
+    "TOTAL_FLOWS_EXP": [
+     354810764.0,
+     356217670.0
+    ],
+    "FIRST_SWITCHED": [
+     1647505216.0,
+     1647513592.0
+    ],
+    "LAST_SWITCHED": [
+     1647505246.0,
+     1647513596.0
+    ],
+    "ANALYSIS_TIMESTAMP": [
+     1647505322.0,
+     1647513661.0
+    ],
+    "FLOW_DURATION_MILLISECONDS": [
+     0.0,
+     116590.0
+    ]
+   },
+   "frac_TOTAL_FLOWS_EXP_eq_FLOW_ID": 1.0,
+   "frac_LAST_lt_FIRST": 0.0,
+   "frac_duration_consistent_with_seconds": 1.0,
+   "frac_FLOW_ID_nondecreasing_in_file_order": 0.9949238578680203,
+   "kaggle_listed_bytes": 31389,
+   "uncompressed_matches_kaggle_listing": true
+  },
+  {
+   "file": "portscanning-03-18-2022-19-27-05.csv",
+   "file_idx": 16,
+   "local_path": "data\\raw\\simargl2022\\portscanning-03-18-2022-19-27-05.csv",
+   "local_bytes": 62363,
+   "sha256": "e35375f8b8134ad203ad18c0e02ea4c0054ddfc521aec6715407c440d875028b",
+   "csv_member": "portscanning-03-18-2022-19-27-05.csv",
+   "csv_uncompressed_bytes": 62363,
+   "sample_rows": 12,
+   "seconds": 0.1,
+   "n_rows": 396,
+   "columns": [
+    "FLOW_ID",
+    "PROTOCOL_MAP",
+    "L4_SRC_PORT",
+    "IPV4_SRC_ADDR",
+    "L4_DST_PORT",
+    "IPV4_DST_ADDR",
+    "FIRST_SWITCHED",
+    "FLOW_DURATION_MILLISECONDS",
+    "LAST_SWITCHED",
+    "PROTOCOL",
+    "TCP_FLAGS",
+    "TCP_WIN_MAX_IN",
+    "TCP_WIN_MAX_OUT",
+    "TCP_WIN_MIN_IN",
+    "TCP_WIN_MIN_OUT",
+    "TCP_WIN_MSS_IN",
+    "TCP_WIN_SCALE_IN",
+    "TCP_WIN_SCALE_OUT",
+    "SRC_TOS",
+    "DST_TOS",
+    "TOTAL_FLOWS_EXP",
+    "MIN_IP_PKT_LEN",
+    "MAX_IP_PKT_LEN",
+    "TOTAL_PKTS_EXP",
+    "TOTAL_BYTES_EXP",
+    "IN_BYTES",
+    "IN_PKTS",
+    "OUT_BYTES",
+    "OUT_PKTS",
+    "ALERT",
+    "ANALYSIS_TIMESTAMP"
+   ],
+   "label_counts": {
+    "Port Scanning": 396
+   },
+   "nan_counts": {},
+   "min_max": {
+    "FLOW_ID": [
+     354810764.0,
+     362775933.0
+    ],
+    "TOTAL_FLOWS_EXP": [
+     354810764.0,
+     362775933.0
+    ],
+    "FIRST_SWITCHED": [
+     1647505216.0,
+     1647599992.0
+    ],
+    "LAST_SWITCHED": [
+     1647505246.0,
+     1647599996.0
+    ],
+    "ANALYSIS_TIMESTAMP": [
+     1647505322.0,
+     1647600044.0
+    ],
+    "FLOW_DURATION_MILLISECONDS": [
+     0.0,
+     116590.0
+    ]
+   },
+   "frac_TOTAL_FLOWS_EXP_eq_FLOW_ID": 1.0,
+   "frac_LAST_lt_FIRST": 0.0,
+   "frac_duration_consistent_with_seconds": 1.0,
+   "frac_FLOW_ID_nondecreasing_in_file_order": 0.9949367088607595,
+   "kaggle_listed_bytes": 62363,
+   "uncompressed_matches_kaggle_listing": true
+  },
+  {
+   "file": "portscanning-03-19-2022-20-01-45.csv",
+   "file_idx": 17,
+   "local_path": "data\\raw\\simargl2022\\portscanning-03-19-2022-20-01-45.csv.zip",
+   "local_bytes": 5780725,
+   "sha256": "17a80254b984300d189c5d1b6bd6c6d838a7090a802f1e98fb20368e37a4d49c",
+   "csv_member": "portscanning-03-19-2022-20-01-45.csv",
+   "csv_uncompressed_bytes": 78770932,
+   "sample_rows": 23387,
+   "seconds": 4.0,
+   "n_rows": 465907,
+   "columns": [
+    "FLOW_ID",
+    "PROTOCOL_MAP",
+    "L4_SRC_PORT",
+    "IPV4_SRC_ADDR",
+    "L4_DST_PORT",
+    "IPV4_DST_ADDR",
+    "FIRST_SWITCHED",
+    "FLOW_DURATION_MILLISECONDS",
+    "LAST_SWITCHED",
+    "PROTOCOL",
+    "TCP_FLAGS",
+    "TCP_WIN_MAX_IN",
+    "TCP_WIN_MAX_OUT",
+    "TCP_WIN_MIN_IN",
+    "TCP_WIN_MIN_OUT",
+    "TCP_WIN_MSS_IN",
+    "TCP_WIN_SCALE_IN",
+    "TCP_WIN_SCALE_OUT",
+    "SRC_TOS",
+    "DST_TOS",
+    "TOTAL_FLOWS_EXP",
+    "MIN_IP_PKT_LEN",
+    "MAX_IP_PKT_LEN",
+    "TOTAL_PKTS_EXP",
+    "TOTAL_BYTES_EXP",
+    "IN_BYTES",
+    "IN_PKTS",
+    "OUT_BYTES",
+    "OUT_PKTS",
+    "ALERT",
+    "ANOMALY",
+    "ANALYSIS_TIMESTAMP"
+   ],
+   "label_counts": {
+    "Port Scanning": 465907
+   },
+   "nan_counts": {},
+   "min_max": {
+    "FLOW_ID": [
+     367221895.0,
+     368704448.0
+    ],
+    "TOTAL_FLOWS_EXP": [
+     367221895.0,
+     368704448.0
+    ],
+    "FIRST_SWITCHED": [
+     1647678016.0,
+     1647687300.0
+    ],
+    "LAST_SWITCHED": [
+     1647678046.0,
+     1647687300.0
+    ],
+    "ANALYSIS_TIMESTAMP": [
+     1647678085.0,
+     1647687386.0
+    ],
+    "FLOW_DURATION_MILLISECONDS": [
+     0.0,
+     116591.0
+    ]
+   },
+   "frac_TOTAL_FLOWS_EXP_eq_FLOW_ID": 1.0,
+   "frac_LAST_lt_FIRST": 0.0,
+   "frac_duration_consistent_with_seconds": 1.0,
+   "frac_FLOW_ID_nondecreasing_in_file_order": 0.9999978536442974,
+   "kaggle_listed_bytes": 78770932,
+   "uncompressed_matches_kaggle_listing": true
+  },
+  {
+   "file": "portscanning-03-20-2022-14-27-49.csv",
+   "file_idx": 18,
+   "local_path": "data\\raw\\simargl2022\\portscanning-03-20-2022-14-27-49.csv.zip",
+   "local_bytes": 3591278,
+   "sha256": "0ca003f90aab32cf6f93096d900ae64a68ce49020847ef14020415c284b6a016",
+   "csv_member": "portscanning-03-20-2022-14-27-49.csv",
+   "csv_uncompressed_bytes": 48668125,
+   "sample_rows": 14554,
+   "seconds": 2.6,
+   "n_rows": 291302,
+   "columns": [
+    "FLOW_ID",
+    "PROTOCOL_MAP",
+    "L4_SRC_PORT",
+    "IPV4_SRC_ADDR",
+    "L4_DST_PORT",
+    "IPV4_DST_ADDR",
+    "FIRST_SWITCHED",
+    "FLOW_DURATION_MILLISECONDS",
+    "LAST_SWITCHED",
+    "PROTOCOL",
+    "TCP_FLAGS",
+    "TCP_WIN_MAX_IN",
+    "TCP_WIN_MAX_OUT",
+    "TCP_WIN_MIN_IN",
+    "TCP_WIN_MIN_OUT",
+    "TCP_WIN_MSS_IN",
+    "TCP_WIN_SCALE_IN",
+    "TCP_WIN_SCALE_OUT",
+    "SRC_TOS",
+    "DST_TOS",
+    "TOTAL_FLOWS_EXP",
+    "MIN_IP_PKT_LEN",
+    "MAX_IP_PKT_LEN",
+    "TOTAL_PKTS_EXP",
+    "TOTAL_BYTES_EXP",
+    "IN_BYTES",
+    "IN_PKTS",
+    "OUT_BYTES",
+    "OUT_PKTS",
+    "ALERT",
+    "ANOMALY",
+    "ANALYSIS_TIMESTAMP"
+   ],
+   "label_counts": {
+    "Port Scanning": 291302
+   },
+   "nan_counts": {},
+   "min_max": {
+    "FLOW_ID": [
+     372150691.0,
+     373409648.0
+    ],
+    "TOTAL_FLOWS_EXP": [
+     372150691.0,
+     373409648.0
+    ],
+    "FIRST_SWITCHED": [
+     1647764416.0,
+     1647773700.0
+    ],
+    "LAST_SWITCHED": [
+     1647764446.0,
+     1647773700.0
+    ],
+    "ANALYSIS_TIMESTAMP": [
+     1647764502.0,
+     1647773781.0
+    ],
+    "FLOW_DURATION_MILLISECONDS": [
+     0.0,
+     116595.0
+    ]
+   },
+   "frac_TOTAL_FLOWS_EXP_eq_FLOW_ID": 1.0,
+   "frac_LAST_lt_FIRST": 0.0,
+   "frac_duration_consistent_with_seconds": 1.0,
+   "frac_FLOW_ID_nondecreasing_in_file_order": 0.6806430461962025,
+   "kaggle_listed_bytes": 48668125,
+   "uncompressed_matches_kaggle_listing": true
+  }
+ ]
+}

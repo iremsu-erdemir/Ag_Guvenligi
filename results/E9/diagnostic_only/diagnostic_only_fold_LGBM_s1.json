@@ -1,0 +1,274 @@
+{
+ "label": "diagnostic_only - not part of the main E9 SHAP results",
+ "condition": {
+  "protocol": "fold",
+  "fold": "03-19",
+  "model": "LGBM",
+  "seed": 1,
+  "feature_set": "ALL26_M5_SRC",
+  "n_features": 21
+ },
+ "versions": {
+  "shap": "0.51.0",
+  "lightgbm": "4.6.0"
+ },
+ "explainer": {
+  "type": "TreeExplainer",
+  "feature_perturbation": "interventional",
+  "background_rows": 200,
+  "check_additivity": false,
+  "model_output_used_by_shap": "raw"
+ },
+ "model_verified_against_E8_confusion_matrix": true,
+ "scale_check": {
+  "compared_output": "LGBMClassifier.predict(raw_score=True), log-odds, class order ['Denial of Service', 'None', 'Port Scanning']",
+  "expected_value": [
+   -5.474616084894288,
+   2.2560589001240476,
+   -6.2666844045152095
+  ],
+  "mean_raw_margin_over_background": [
+   -5.309210487111117,
+   2.045859958825951,
+   -6.156788556824978
+  ],
+  "raw_margin_quantiles_abs": {
+   "mean": 6.159847576087854,
+   "median": 6.389687969627898,
+   "p90": 8.009254638407436,
+   "p95": 8.009254638407436,
+   "p99": 8.0122743088474,
+   "max": 8.053014616343697
+  },
+  "proba_rows_sum_to_1": true
+ },
+ "n_explained": 900,
+ "tolerance": "|sum - output| <= 0.01 + 0.01*|output| (same as shap check_sum / np.allclose)",
+ "cells_exceeding": 0,
+ "cells_total": 2700,
+ "rows_exceeding_any_class": 0,
+ "rows_exceeding_fraction": 0.0,
+ "abs_diff_all_cells": {
+  "mean": 4.802224315664033e-08,
+  "median": 2.9597243766943393e-08,
+  "p90": 1.1506815522643874e-07,
+  "p95": 1.5658206198310154e-07,
+  "p99": 2.0204992701167157e-07,
+  "max": 2.0204992701167157e-07
+ },
+ "abs_diff_exceeding_cells": null,
+ "exceeding_cells_per_output_class": {
+  "Denial of Service": 0,
+  "None": 0,
+  "Port Scanning": 0
+ },
+ "by_true_class": {
+  "Denial of Service": {
+   "n": 300,
+   "rows_exceeding": 0,
+   "abs_diff_max": 2.0204992701167157e-07
+  },
+  "None": {
+   "n": 300,
+   "rows_exceeding": 0,
+   "abs_diff_max": 1.5047027446257744e-07
+  },
+  "Port Scanning": {
+   "n": 300,
+   "rows_exceeding": 0,
+   "abs_diff_max": 1.1537788546789329e-07
+  }
+ },
+ "by_predicted_class": {
+  "Denial of Service": {
+   "n": 300,
+   "rows_exceeding": 0
+  },
+  "None": {
+   "n": 299,
+   "rows_exceeding": 0
+  },
+  "Port Scanning": {
+   "n": 301,
+   "rows_exceeding": 0
+  }
+ },
+ "by_max_abs_raw_margin": {
+  "(-0.001, 5.0]": {
+   "n": 0,
+   "rows_exceeding": 0
+  },
+  "(5.0, 10.0]": {
+   "n": 900,
+   "rows_exceeding": 0
+  },
+  "(10.0, 20.0]": {
+   "n": 0,
+   "rows_exceeding": 0
+  },
+  "(20.0, 50.0]": {
+   "n": 0,
+   "rows_exceeding": 0
+  },
+  "(50.0, 1000000000.0]": {
+   "n": 0,
+   "rows_exceeding": 0
+  }
+ },
+ "native_lightgbm_treeshap_cross_check": {
+  "abs_diff_max": 2.353672812205332e-14,
+  "abs_diff_mean": 5.916214020742329e-15
+ },
+ "worst_rows": [
+  {
+   "row": 37592,
+   "true": "Denial of Service",
+   "pred": "Denial of Service",
+   "raw": [
+    6.2502,
+    -6.3897,
+    -7.9685
+   ],
+   "shap_sum_plus_expected": [
+    6.2502,
+    -6.3897,
+    -7.9685
+   ]
+  },
+  {
+   "row": 36783,
+   "true": "Denial of Service",
+   "pred": "Denial of Service",
+   "raw": [
+    6.2502,
+    -6.3897,
+    -7.9685
+   ],
+   "shap_sum_plus_expected": [
+    6.2502,
+    -6.3897,
+    -7.9685
+   ]
+  },
+  {
+   "row": 36006,
+   "true": "Denial of Service",
+   "pred": "Denial of Service",
+   "raw": [
+    6.2502,
+    -6.3897,
+    -7.9685
+   ],
+   "shap_sum_plus_expected": [
+    6.2502,
+    -6.3897,
+    -7.9685
+   ]
+  },
+  {
+   "row": 28750,
+   "true": "Denial of Service",
+   "pred": "Denial of Service",
+   "raw": [
+    6.2502,
+    -6.3897,
+    -7.9685
+   ],
+   "shap_sum_plus_expected": [
+    6.2502,
+    -6.3897,
+    -7.9685
+   ]
+  },
+  {
+   "row": 37150,
+   "true": "Denial of Service",
+   "pred": "Denial of Service",
+   "raw": [
+    6.2502,
+    -6.3897,
+    -7.9685
+   ],
+   "shap_sum_plus_expected": [
+    6.2502,
+    -6.3897,
+    -7.9685
+   ]
+  },
+  {
+   "row": 32817,
+   "true": "Denial of Service",
+   "pred": "Denial of Service",
+   "raw": [
+    6.2502,
+    -6.3897,
+    -7.9685
+   ],
+   "shap_sum_plus_expected": [
+    6.2502,
+    -6.3897,
+    -7.9685
+   ]
+  },
+  {
+   "row": 32194,
+   "true": "Denial of Service",
+   "pred": "Denial of Service",
+   "raw": [
+    6.2502,
+    -6.3897,
+    -7.9685
+   ],
+   "shap_sum_plus_expected": [
+    6.2502,
+    -6.3897,
+    -7.9685
+   ]
+  },
+  {
+   "row": 27400,
+   "true": "Denial of Service",
+   "pred": "Denial of Service",
+   "raw": [
+    6.2502,
+    -6.3897,
+    -7.9685
+   ],
+   "shap_sum_plus_expected": [
+    6.2502,
+    -6.3897,
+    -7.9685
+   ]
+  },
+  {
+   "row": 35612,
+   "true": "Denial of Service",
+   "pred": "Denial of Service",
+   "raw": [
+    6.2502,
+    -6.3897,
+    -7.9685
+   ],
+   "shap_sum_plus_expected": [
+    6.2502,
+    -6.3897,
+    -7.9685
+   ]
+  },
+  {
+   "row": 39062,
+   "true": "Denial of Service",
+   "pred": "Denial of Service",
+   "raw": [
+    6.2502,
+    -6.3897,
+    -7.9685
+   ],
+   "shap_sum_plus_expected": [
+    6.2502,
+    -6.3897,
+    -7.9685
+   ]
+  }
+ ]
+}

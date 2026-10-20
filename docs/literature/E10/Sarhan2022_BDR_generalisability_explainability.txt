@@ -1,0 +1,650 @@
+arXiv:2104.07183v2 [cs.CR] 29 Aug 2021           Evaluating Standard Feature Sets Towards Increased
+
+                                        Generalisability and Explainability of ML-based Network Intrusion
+
+                                                                           Detection
+
+                                                                Mohanad Sarhan, Siamak Layeghy, Marius Portmann
+
+                                                                                                                Abstract
+
+                                                     Machine Learning (ML)-based network intrusion detection systems bring many benefits for enhanc-
+                                                ing the cybersecurity posture of an organisation. Many systems have been designed and developed in
+                                                the research community, often achieving a close to perfect detection rate when evaluated using syn-
+                                                thetic datasets. However, the high number of academic research has not often translated into practical
+                                                deployments. There are several causes contributing towards the wide gap between research and produc-
+                                                tion, such as the limited ability of comprehensive evaluation of ML models and lack of understanding
+                                                of internal ML operations. This paper tightens the gap by evaluating the generalisability of a common
+                                                feature set to different network environments and attack scenarios. Therefore, two feature sets (NetFlow
+                                                and CICFlowMeter) have been evaluated in terms of detection accuracy across three key datasets, i.e.,
+                                                CSE-CIC-IDS2018, BoT-IoT, and ToN-IoT. The results show the superiority of the NetFlow feature set
+                                                in enhancing the ML models detection accuracy of various network attacks. In addition, due to the
+                                                complexity of the learning models, SHapley Additive exPlanations (SHAP), an explainable AI method-
+                                                ology, has been adopted to explain and interpret the classification decisions of ML models. The Shapley
+                                                values of two common feature sets have been analysed across multiple datasets to determine the influence
+                                                contributed by each feature towards the final ML prediction.
+
+                                            Index terms-- CICFlowMeter, Explainable, Machine Learning, NetFlow, Network Intrusion Detection
+                                        System, SHaP
+
+                                        1 Introduction
+
+                                        Network Intrusion Detection Systems (NIDSs) aim to protect and preserve digital networks from cyber
+                                        threats [1]. Traditional NIDSs aim to analyse incoming traffic signatures and match them to one of the
+                                        known attack signatures [2]. This method provides high detection accuracy of known attacks, however, it fails
+                                        to detect unseen threats to computer networks, known as zero-day attacks [3]. Therefore, researchers have
+                                        applied emerging Machine Learning (ML) technologies to learn and detect the harmful patterns of network
+                                        traffic to detect intrusions [4]. A large number of academic research has been applied in this domain, many
+                                        ML-based NIDSs have been developed, mostly achieving high detection accuracy when applied to certain
+                                        datasets. However, the number of practical deployments of such systems in networks is vastly low [5].
+                                        While several factors are contributing to the lack of translating academic research into operation, two main
+                                        reasons seem to top the list; the lack of reliable comprehensive evaluation methodologies [6] and lack of
+                                        understanding of internal ML-based NIDS operations [7]. In this paper, we investigate the possible solutions
+                                        to both problems.
+
+                                            First, the issue of unreliable ML-based NIDS evaluation methodology is addressed. Current benchmark
+                                        NIDS datasets used in the testing stage of such systems are often generated with a unique set of network
+                                        data features. Therefore, the capability of evaluating a learning model's detection accuracy using a targeted
+                                        feature set across multiple datasets is limited. This questions the model's generalisability across other
+                                        network environments and attack scenarios. Most of the time, these systems and algorithms are evaluated
+                                        via a single benchmark dataset, which can be attributed to the lack of availability of multiple benchmark
+                                        datasets with a common feature set. A recent work [6] proposed a standard feature set, which enables the
+                                        evaluation of ML-based NIDS across multiple datasets using a common NetFlow [8] feature set. NetFlow
+                                        was chosen due to its prevalence in the networking industry, however, it has not been validated as the best
+                                        option to be used in NIDS datasets. The performance of ML models using the proposed feature set has never
+                                        been compared to another set of features across multiple datasets. Therefore, in this paper, we examine the
+                                        feature set designed by the CICFlowMeter [9] to the NetFlow feature set proposed in [6] across three widely
+                                        used datasets, i.e., CSE-CIC-IDS-2018, ToN-IoT and BoT-IoT.
+
+                                                                                                              1
+    The comparison of the two feature sets (NetFlow and CICFLowMeter) has been conducted across three
+widely used NIDS datasets. Each dataset contains network data flows that have been collected over a
+different network environment. Moreover, various attack scenarios are available in each dataset. Hence,
+a fair and comprehensive comparison of the feature sets is provided in this paper. The NetFlow-based
+formats of the three datasets and the CICFLowMeter-based format of the CSE-CIC-IDS-2018 [10] dataset
+are available in the community. Therefore, in this paper two additional datasets have been generated in
+the CICFlowMeter format, named CIC-ToN-IoT and CIC-BoT-IoT, extracted using the ToN-IoT [11] and
+BoT-IoT [12] datasets, respectively. Both datasets have been labelled with binary- and multi-class categories
+and made publicly available at [13]. This will accommodate for a reliable evaluation of proposed ML models
+within the research community using the NetFlow and CICFlowMeter feature sets across multiple datasets.
+We strongly believe that such comprehensive evaluation methods will lead to reliable conclusions on the
+detection performance and generalisability of ML-based NIDS.
+
+    Moreover, we also examine the lack of understanding of internal ML operations [14]. Currently, ML-based
+NIDSs are offered as a complex `black-box' [15] that achieves promising detection results on datasets. The
+complexity of ML models makes it hard to explain the reasoning behind the predictions made. Consequently,
+organisations are reluctant to trust ML decisions in a highly sensitive area such as intrusion detection [7].
+Therefore, eXplainable Artificial Intelligence (XAI) methods are being applied in modern systems [16] to
+explain and interpret the decisions made by ML models. Explainable ML outputs can help maintain and
+troubleshoot the deployment of an ML-based NIDS by understanding and modifying the factors contributing
+to the model's decision. The classification results have been explained by calculating the Shapley value of
+each feature using the SHapley Additive exPlanations (SHAP) methodology [17]. SHAP measures the
+contribution and impact of each data feature towards the influence of the model's decision [17]. This will
+aid in the identification of key features utilised in the model's prediction and assist in the explanation of ML
+decisions.
+
+    Overall, this paper aims to address two key limitations of ML-based NIDS causing the wide gap be-
+tween research and production. Two common feature sets based on NetFlow and CICFlowMeter have been
+evaluated across three widely used NIDS datasets. As part of the evaluation, two new datasets have been
+generated and made available at [13] to be used within the research community. Finally, an explanation of
+the ML classification results is conducted via the analysis of feature importance using the SHAP technique.
+In Section 2, some of the key related works that focused on the generalisability and explainability of NIDS
+feature sets are discussed. In Section 3, the importance of maintaining common feature sets is highlighted
+and the utilised datasets are introduced. The evaluation results are provided and analysed in Section 4. Sec-
+tion 5 describes the SHAP technique used to explain the importance and influence of network data features
+across the datasets.
+
+2 Related Work
+
+In this section, some of the key works that focused on explaining and evaluating the generalisability of feature
+sets of ML-based NIDS are discussed. In [18], Moustafa et al. examined the attack detection performance of
+the UNSW-NB15 and KDD-99 datasets' feature sets. The experiment extracted the features of the UNSW-
+NB15 dataset from the KDD99 dataset. The Association Rule Mining (ARM) feature selection technique
+is applied to determine the most important features across the two datasets. The detection accuracy is
+measured using a Naive Bayes (NB) model and Expectation-Maximization (EM) clustering techniques. The
+results show that the original KDD-99 features are less efficient than the UNSW-NB15 features in terms of
+network attack detection. The NB and EM models achieved an accuracy of 62.02% and 52.54% using the
+original KDD-99 features and 78.06% and 58.88% using the UNSW-NB15 features, respectively. The authors
+did not replicate the KDD-99 features on the UNSW-NB15 dataset to reliably evaluate the two feature sets.
+
+    In [19], Sarhan et al. highlighted the limitations of existing NIDS datasets, which is a lack of a common
+feature set, as the current feature sets are unique and completely different from each other. Therefore, the
+evaluation methods of the proposed ML-based NIDS are often unreliable. The lack of a common ground
+feature set prohibits the evaluation of the ML model's performance ability to generalise across multiple
+datasets. As a solution, the paper generated and published four datasets; NF-UNSW-NB15, NF-BoT-
+IoT, NF-ToN-IoT, and NF-CSE-CIC-IDS2018, sharing the same 12 NetFlow-based features. The datasets
+are generated by converting existing NIDS datasets to NetFlow format. NetFlow features are practical as
+they are relatively easier to extract from network traffic due to their presence in packet headers compared
+to complex features requiring deep packet inspection. As a use case, an Extra Tree classifier is reliably
+
+                                                                      2
+evaluated across the four datasets using the common feature set. The detection results indicate a reliable
+performance following a binary-class detection scenario. However, inferior results are achieved following a
+multiclass detection scenario.
+
+    In [6], the authors extended the feature set proposed in [19], by extracting a total of 43 NetFlow-based
+features. The generated and labelled datasets named NF-UNSW-NB15-v2, NF-BoT-IoT-v2, NF-ToN-IoT-
+v2 and NF-CSE-CIC-IDS2018-v2 are generated. Their common feature set is proposed as a standard set
+to be used across future NIDS datasets. The authors argue the tremendous benefits of having a universal
+NetFlow-based standard feature set due to its wide usage in the networking industry, practical deployment,
+and scaling properties. An Extra Tree classifier is used to evaluate the proposed feature set and compare
+its detection accuracy with the basic NetFlow datasets generated in [19] and the original feature set of the
+datasets. The results indicate that the proposed NetFlow feature set vastly outperforms the other feature sets
+in terms of attack detection accuracy across all datasets. The additional extracted NetFlow-based features
+demonstrated an extra amount of security events that enhance ML model detection rates of network attacks.
+
+    While the previous papers aimed to address the common feature set limitations faced by NIDS datasets,
+papers such as [20] focused on explaining the internal operations of ML-based NIDS. The experimental
+methodology utilised the SHAP technique to interpret the decisions of the NIDS. To their knowledge, this
+is the first paper in the intrusion detection field to utilise the SHAP method in the understanding of the
+judgement and structure of the NIDS. The paper also explored the differences in interpretation between a
+binary- and multi-class classifier. The authors utilised a Deep Feed Forward (DFF) neural network with a
+ReLU activation function. The classifiers achieved an F1 score of 0.807 and 0.792 in binary- and multi-class
+experiments. However, the detection performance achieved by the model is lacking and the utilised single
+dataset, i.e., NSL-KDD dataset in the experiment, does not include or reflect the latest network threats and
+attacks which are commonly reported nowadays [21]. The paper used a single attack class by selecting a
+random 100 samples of 'Neptune' attacks for the local explanation phase. The classifiers utilise different
+features to each other in their decision-making process. Finally, the top 20 important features for each attack
+type used in the global explanation are listed and comprehensively analysed via related works in the paper.
+
+    In [22], the paper designed a DFF and proposed an XAI framework to add transparency in ML opera-
+tions. The DFF model is made up of 3 hidden layers performing a ReLU activation function and the output
+layer performing the softmax activation function. One aspect of the paper is the exploration of multiple XAI
+techniques, i.e., LIME, SHAP, Boolean Decision Rules via Column Generation (BRCG), and Contrastive
+Explanation Method (CEM). However, the paper utilised the NSL-KDD dataset to validate their method-
+ology, which has been criticised in the field due to the lack of complex current network attack scenarios in
+the KDD-based datasets [21]. The SHAP results deemed that a high value of the 'same srv rate' feature
+increases the probability of an attack prediction whereas a high value of the `dst host serror rate' feature
+increases the chances of a benign prediction. The authors applied the BRCG method to the dataset to
+extract model rules and achieved an accuracy of 80%. The LIME method generated a local explanation
+on specific data samples indicating which features contributed towards an attack or a benign prediction.
+Finally, the CEM showed how the prediction can be changed by altering feature values on a single benign
+data sample.
+
+3 Common NIDS Feature Set
+
+NIDS datasets are made up of a number of network data features that reflect the information represented by
+datasets. These features are required to represent a sufficient amount of security events to aid the model's
+classification tasks. NIDS dataset features have a large impact on the final quality of the ML-based NIDS
+[23]. In the deployment of ML-based NIDS in production, two key aspects require to be designed; a particular
+feature set for extraction and an ML model for feature analysis. The development of an optimal combination
+of a feature set and ML model has been an ongoing research issue. A large number of experiments targeting
+various feature selection and attack detection have been conducted [24]. However, for a reliable evaluation
+of ML-based NIDS, multiple datasets are required to be utilised. As each dataset has been generated in a
+network environment where different attack types were conducted. Therefore, multiple datasets will aid in
+evaluating the generalisation ability of the ML-based NIDS detection capability in various attack scenarios
+and network environments.
+
+    The information represented by the datasets is determined by the choice of network features that make
+up the dataset. Currently, NIDS datasets have proprietary feature sets, which are unique in their design,
+and often completely different from each other. Dataset authors have applied their domain knowledge when
+
+                                                                      3
+selecting the network features. As a result, NIDS datasets are not similar in terms of network attributes
+represented to facilitate reliable experiments. It is important to note that it will be unfeasible to extract
+all of them, due to their large number, when the model is deployed over a practical network. The unique
+feature sets in datasets have restricted the evaluation of network data features across multiple datasets due
+to their absence in other datasets. It also prohibited the evaluation of an ML model across multiple datasets
+using a targeted feature set. Therefore, using a common feature set across multiple datasets is crucial in the
+design of the model, increasing the evaluation reliability and the chances of potential deployment.
+
+3.1 Current Datasets
+
+Common feature sets enable reliable experimental evaluation of ML models across various datasets and attack
+types. Currently, there are four NIDS datasets that share a common feature set sarhan2021toward. The
+NetFlow-based features are proposed as a standard set to be used across future NIDS datasets. However, the
+performance of ML models using the NetFlow feature set has never been evaluated with another common
+set of features. Therefore, in this paper, the features designed by the CICFlowMeter tool [9] are compared
+to the standard NetFlow feature set across three datasets. The key datasets (CSE-CIC-IDS2018, ToN-
+IoT, and BoT-IoT) discussed below have been widely used amongst the research community in the training
+and evaluation of ML-based NIDS. With the majority of the learning models achieving a reliable detection
+performance across the datasets. However, each dataset is made up of a unique, often completely different, set
+of network data features. Hence, the evaluation of such models has been conducted using different feature
+sets. This removes the conclusion of the model's generalisability to multiple datasets, each representing
+different network environments and attack types, using the proposed common feature set.
+
+    · CSE-CIC-IDS2018 [10]- A well-known NIDS dataset was released in 2018 in a project involving
+       the Communications Security Establishment (CSE) & Canadian Institute for Cybersecurity (CIC).
+       The testbed used to emulate the network traffic was set up in an organisational network manner
+       involving multiple departments. Attack types such as brute-force, bot, DoS, DDoS, infiltration, and
+       web attacks were conducted from an external source. The dataset contains 75 features extracted using
+       the CICFlowMeter-v3 tool [9]. There are 16,232,943 data flows in total, where 13,484,708 (83.07%)
+       are benign and 2,748,235 (16.93%) are attack samples.
+
+    · ToN-IoT [11] - An IoT-based heterogeneous dataset released in 2019 that includes telemetry data of
+       IoT services, network traffic of IoT networks, and operating system logs. The data was generated using
+       an industrial network testbed. The dataset contains several attack scenarios such as backdoor, DoS,
+       Distributed DoS (DDoS), injection, Man In The Middle (MITM), password, ransomware, scanning and
+       Cross-Site Scripting (XSS). Bro-IDS tool, now called Zeek, was utilised to extract 44 network traffic
+       features.
+
+    · BoT-IoT [12]- The Cyber Range Lab of ACCS designed an IoT based network environment that
+       consists of normal and botnet traffic. The non-IoT and IoT traffic were generated using the Ostinato
+       and Node-red tools, respectively. A total of 69.3GB of pcap files were captured and the Argus tool
+       was used to extract the dataset's original 42 features. The dataset contains 477 (0.01%) benign flows
+       and 3,668,045 (99.99%) attack ones, that is, 3,668,522 flows in total.
+
+    · NF-CSE-CIC-IDS2018-v2 [6] - The CSE-CIC-IDS2018 dataset [10] have been converted into 43
+       NetFlow-based features using nProbe [25] to generate NF-CSE-CIC-IDS2018-v2. There are 18,893,708
+       total number of flows where 2,258,141 (11.95%) are attack samples and 16,635,567 (88.05%) are benign
+       ones. There are six attack categories such as bruteforce, bot, DoS, DDoS, infilteration, and web attacks.
+
+    · NF-ToN-IoT-v2 [6] - An IoT dataset generated based on 43 NetFlow features released in 2021. The
+       features are extracted using nProbe [25] from the pcaps of the original parent (ToN-IoT) dataset [11],
+       generated at the Cyber Range Lab by the Australian Centre for Cyber Security (ACCS). The total
+       number of attack data flows 10,841,027 (63.99%) and 6,099,469 (36.01%) are benign dataflows, adding
+       up to a total of 16,940,496 samples. There are nine attack categories known as backdoor, DoS, DDoS,
+       injection, MITM, password, ransomware, scanning, and XSS.
+
+    · NF-BoT-IoT-v2 [6] - A newly generated IoT dataset based on 43 NetFlow features was released in
+       2021. The features are extracted using nProbe [25] from the pcaps of the original dataset, known as
+       BoT-IoT, generated at the Cyber Lab of the ACCS [12]. It contains 37,763,497 labelled network data
+
+                                                                      4
+       flows, where the majority are attack samples; 37,628,460 (99.64%) and, 135,037 (0.36%) are benign.
+       There are four attack categories in the dataset, i.e., DDoS, DoS, reconnaissance, and theft.
+
+3.2 Generated Datasets
+
+In order to compare the performance of the NetFlow-based feature set to the CICFLowMeter-based feature
+set, three NIDS datasets are required to be available in both formats. The CSE-CIC-IDS2018 dataset is
+available natively in the CICFlowMeter format and NetFlow format as NF-CSE-CIC-IDS2018-v2. However,
+the ToN-IoT and BoT-IoT are only available in a NetFlow format as NF-ToN-IoT-v2 and NF-BoT-IoT-v2,
+respectively. Therefore, in this paper, the CICFlowMeter tool [9] has been utilised to convert the ToN-IoT
+and BoT-IoT datasets into the CICFLowMeter format. The packet capture (pcap) files have been fed into
+the CICFlowMeter tool that extracts the required feature set and generated data flows. The flows have
+been labelled in a binary- and multi-class manner, using ground truth events to allow for supervised learning
+methods. The source/destination IPs and ports and protocol features have been utilised to locate each data
+sample in the ground truth events and identify the respective attack type. Figure 1 presents the overall
+process used to generate the new datasets. The generated datasets using the ToN-IoT and BoT-IoT datasets
+have been named CIC-ToN-IoT and CIC-BoT-IoT, respectively, and made publicly available for research
+purposes at [13].
+
+                                              Figure 1: Dataset Generation Process
+
+    · CIC-ToN-IoT- A dataset generated as part of this paper, where the feature set of the CICFlowMeter
+       was extracted from the pcap files of the ToN-IoT dataset [11]. The CICFlowMeter-v4 tool [9] was
+       utilised to extract 83 features. There are 5,351,760 data samples where 2,836,524 (53.00%) are attacks
+       and 2,515,236 (47.00%) are benign samples. This dataset has been generated as a part of this paper
+       and made available at [13].
+
+    · CIC-BoT-IoT- The CICFlowMeter-v4 [9] was used to extract 83 features from the BoT-IoT dataset
+       [12] pcap files. The dataset contains 13,428,602 records in total, containing 13,339,356 (99.34%) attack
+       samples and 89,246 (0.66%) benign samples. The attack samples are made up of four attack scenarios
+       inherited from the parent dataset, i.e., DDoS, DoS, reconnaissance, and theft. This dataset has been
+       published as a part of this paper at [13].
+
+    The generated datasets share the same feature set as the CSE-CIC-IDS2018 dataset, proposed by the
+CICFLowMeter. That provides a reliable comparison of the feature set across three different datasets. It
+also enables the evaluation of ML models across the datasets using a common feature set. The chosen
+datasets in this paper; NF-CSE-CIC-IDS2018-v2, NF-ToN-IoT-v2, and NF-BoT-IoT-v2 in a NetFlow-based
+format and CSE-CIC-IDS2018, CIC-ToN-IoT and CIC-BoT-IoT in a CICFlowMeter format will allow for an
+evaluation of ML-based NIDS on two common feature sets across multiple network environments. It will also
+comprehensively evaluate both feature sets and compare the performances of enabling ML models for the
+detection of a large variety of network scenarios. We believe that having two common feature sets across six
+different datasets will significantly assist the research community in the evaluation of the proposed system.
+Consequently, tightening the gap between academic research and practical deployments.
+
+4 Evaluation
+
+In this section, two common network data feature sets are being evaluated across six NIDS datasets. This
+includes three datasets in the CICFlowMeter format (CSE-CIC-IDS2018, CIC-BoT-IoT, and CIC-ToN-IoT)
+and their three respective datasets in the NetFlow format (NF-CSE-CIC-IDS2018-v2, NF-BoT-IoT-v2, and
+NF-ToN-IoT-v2). To the best of our knowledge, this is the first-ever evaluation of ML-based NIDS using
+
+                                                                      5
+two common feature sets across recent multiple NIDS datasets. The large variety of network traffic in each
+dataset includes different attack scenarios and benign applications that will extensively and comprehensively
+evaluate the combination of feature sets and ML models, which generally form the key components of an
+ML-based NIDS.
+
+4.1 Methodology
+
+During the experiments, Deep Feed Forward (DFF) and Random Forest (RF) classifiers are utilised to
+classify the network data flows present in the datasets. The DFF structure consists of an input layer and
+three hidden layers with 10 nodes each performing the ReLU activation function. The output layer is a single
+Sigmoidal node and the Adam optimisation algorithm is used. The RF model consists of 50 randomised
+decision trees, each performing the Gini function to measure the quality of a split. To avoid learning bias
+towards the attack and victim devices, the source/destination IPs and ports are dropped. In addition, the
+timestamp and flow ID features are removed as they are unique to each data sample. The min-max scaler
+is applied to normalise all values between zero and one. This is necessary to avoid increased attention to
+larger values. Several binary classification metrics are collected, including accuracy, F1 Score, Detection
+Rate (DR), False Alarm Rate (FAR), Area Under the Curve (AUC), and the Prediction Time required to
+predict a single data sample in microseconds (µs). The datasets have been split into 70%-30% for training
+and testing purposes. For a fair evaluation, five cross-validation splits are conducted and the mean results
+are measured.
+
+4.2 Results
+
+                       Table 1: RF classification results
+
+NF-CSE-CIC-IDS2018-v2  Accuracy     F1 Score      DR       FAR    AUC     Prediction Time
+CSE-CIC-IDS2018             99.47%          0.98   96.82%  0.17%  0.9833
+NF-ToN-IoT-v2               98.01%          0.93   94.75%  1.42%  0.9667                  20.98µs
+CIC-ToN-IoT                 99.66%          1.00   99.80%  0.58%  0.9961                  22.39µs
+NF-BoT-IoT-v2               99.33%          0.99   99.80%  1.22%  0.9929
+CIC-BoT-IoT                                 1.00           0.25%  0.9988                    7.57µs
+                          100.00%           0.99  100.00%  1.53%  0.9836                  10.14µs
+                            98.24%                 98.24%
+                                                                                            3.60µs
+                                                                                            7.07µs
+
+    The DFF and RF classifiers are utilised to classify the dataset samples into attack and benign categories.
+Tables 1 and 2 list the attack detection results of the six datasets using the RF and DFF classifiers respec-
+tively. Both classifiers have achieved a higher detection accuracy on the NF-CSE-CIC-IDS2018-v2 dataset
+compared to the CSE-CIC-IDS2018 dataset by increasing the DR and lowering the FAR. Resulting in an in-
+crease of the F1 score from 0.93 to 0.98 and 0.90 to 0.97 using the RF and DFF classifiers respectively. These
+affirm the results published in [6]. The RF classifier achieved very similar detection results on the ToN-IoT
+and BoT-IoT datasets in both their NetFlow and CICFlowMeter feature sets. The F1 score increases from
+0.99 to 1.00 in both datasets. The FAR drops from 1.22% in CIC-ToN-IoT to 0.58% in NF-ToN-IoT-v2 and
+from 1.53% in CIC-BoT-IoT to 0.25% in NF-BoT-IoT-v2. It is also noted that the NetFlow features require
+a significantly lower prediction time compared to the CICFlowMeter features in both datasets. The DFF
+model achieved a significantly increased DR in the NF-ToN-IoT-v2 dataset of 95.37% compared to 92.29% in
+the CIC-ToN-IoT dataset, which resulted in an F1 Score increase from 0.94 to 0.96. This is also the scenario
+in the NetFlow features of the NF-BoT-IoT-v2 dataset, in which a high DR of 99.54% is achieved compared
+to CIC-BoT-IoT of only 95.99% DR.
+
+                       Table 2: DFF classification results
+
+NF-CSE-CIC-IDS2018-v2  Accuracy     F1 Score      DR       FAR    AUC     Prediction Time
+CSE-CIC-IDS2018             99.24%          0.97  94.67%   0.14%  0.9831
+NF-ToN-IoT-v2               97.05%          0.90  85.71%   0.96%  0.9502                    8.23µs
+CIC-ToN-IoT                 94.74%          0.96  95.27%   6.08%  0.9843                    8.31µs
+NF-BoT-IoT-v2               93.80%          0.94  92.29%   4.49%  0.9782                    8.12µs
+CIC-BoT-IoT                 99.54%          1.00  99.54%   0.20%  0.9996                    7.26µs
+                            96.01%          0.98  95.99%   1.20%  0.9907                    8.37µs
+                                                                                            9.88µs
+
+    The lower prediction time required by the NetFlow features compared to the CICFlowMeter features can
+be explained by the smaller total number of features that make up the dataset. The higher DR of attacks
+
+                                    6
+and lower FAR indicates that the NetFlow-based features contain more amount or better quality of security
+events that aid the ML models efficient network intrusion detection. Overall, the constantly higher achieved
+detection accuracies demonstrate that the proposed NetFlow feature set in [6] is in a better capacity to assist
+ML models in identifying the attacks present in all three datasets. Figure 2 visually presents the benefits of
+using the NetFlow feature set in attack detection scenarios compared to the CICFlowMeter feature set. The
+results are grouped by Figures 2a and 2b based on the DFF and RF classifiers respectively. The proprietary
+feature set of the ToN-IoT and BoT-IoT datasets has been added for comparison purposes, comparing both
+datasets in their original, NetFlow and CICFlowMeter formats. The CSE-CIC-IDS2018 dataset has been
+released in the CICFlowMeter format as its proprietary format. Therefore, the original and CICFlowMeter
+formats are identical. The F1 score is plotted on the y-axis and the datasets on the y-axis, the figures show
+that the NetFlow features constantly achieve a higher F1 score across the three datasets compared to the
+CICFlowMeter and original feature sets.
+
+(a) RF     (b) DFF
+
+Figure 2: Classification performance of two feature sets across three NIDS datasets
+
+    The continuous improvement of the ML models' detection accuracy, when trained and evaluated using
+the NetFlow feature set over the CICFlowMeter features, demonstrates the advantages of standardising it
+in the NIDS community. The NetFlow feature set enables two ML models; DFF and RF, following deep
+and shallow learning structures, to achieve a reliable performance over three datasets designed over different
+network environments and include a large number of different attack types. The CICFlowMeter results
+are slightly less superior in the BoT-IoT and ToN-IoT datasets and less efficient to a certain extent in the
+detection of attacks in the CSE-CIC-IDS2018 dataset. Moreover, another advantage of the NetFlow feature
+set is it contains a lower number of features of 43 compared to the CICFlowMeter of 83 features. A lower
+number of features will aid in an enhanced operation of extraction, analysis, and storage of features over an
+operational network. Finally, the NetFlow features are naturally present in network packet headers that do
+not require additional tasks to collect, unlike the CICFlowMeter features that include statistically measured
+features based on sum, maximum, minimum, standard deviation and average calculations, which might be
+unfeasible to generate in a live high-speed network.
+
+5 Explainable ML-based NIDS
+
+In this section, the classification results achieved above will be analysed and explained to identify the key
+features that contributed to the models' final predictions. While a great deal of effort has been put into
+the design of ML-based NIDSs to achieve great detection accuracy, the trust in their operation of securing
+computer networks has always been in question [7]. As a result, a very limited number of commercial NIDSs
+are equipped with ML capabilities. It is believed this is due to the nature of such tools where the cost of errors
+are significantly higher compared to other domains [5], which means the operation of NIDS requires to be
+accurate at all times to avoid significant disruption. ML is often known to be a 'black box' technology where
+there is no clear understanding of what patterns are learned or why predictions are made. In the context
+of ML-based NIDS, the way models train, predict, and classify network traffic into an attack category is
+often not transparent. Therefore, organisations are reluctant to implement an ML-based tool [7]. There are
+multiple reasons such as data source, data features, class imbalance, and inaccurate datasets that can have
+
+        7
+a vast impact on the predictions made by ML models [7]. This makes it critical to understand and gain
+insights into the ML internal operations and decisions made.
+
+    The above motivation led to the generation of an ongoing research area of eXplainable Artificial Intel-
+ligence (XAI), where the aim is to analyse and explain the internal operations of ML models. As such,
+implementing the technologies of XAI into the ML-based NIDS is important to tighten the gap between
+the extensive academic research conducted and the number of operational deployments by increasing trust
+in ML. One way to interpret the detection results of an ML model is to determine which network data
+features contribute to the decision of the classifier. Determining which features of the dataset were used by
+the classifier to differentiate between a benign and an attack sample is critical for many reasons. Firstly, it
+helps in identifying which features contain security events that should be used in the design of the model
+or a better feature set. On the other hand, invaluable features that contain a limited number of security
+events and should be omitted from datasets are also located. Moreover, the classification decision of the
+model will be justified based on the values of these features. This helps in troubleshooting the errors caused
+by the wrong predictions of the model, as it allows security experts to analyse the values of the influencing
+features that result in a miss-classification. Further tuning of the model parameters and utilised features
+can be conducted after such information.
+
+5.1 Shapley Analysis
+
+The interpretation of the model's decisions through the calculation of each feature contribution will help in
+uncovering the 'black box' of ML. In this paper, the Shapley values are used to explain the importance of
+network data features in the detection of network attacks. The Shapley value was invented by Lloyd Shapley
+in 1953 [26], which is the method of assigning players' payouts based on their contribution to the total
+game's payout. The theory behind the Shapley value has been adopted in ML, where the `game' represents
+the prediction task of a single sample in a dataset. The `payout' is the actual prediction for one sample minus
+the average predictions of all samples. The `players' are the feature values of the samples that collaborate
+to obtain the `payout'. Overall, the Shapley value is the weighted average of the respective contribution of
+a feature value. The Shapley value (j) of feature j is defined via Equation 1 [27], where S is a subset of
+features (values) used by the model, X = {xj/ j [1, ...,p]} represents the vector of feature values of the
+dataset samples in which p is the number of total features and xj is a feature value, and valx(S) is the final
+prediction for feature values in a test set S.
+
+j(val) =                      |S|!(p - |S| - 1)!  (val (S  {xj}) - val(S))  (1)
+
+          S{x1,...,xp}\{xj }  p!
+
+    SHapley Additive exPlanations (SHAP) is a common XAI technique developed by Lundberg and Lee [17].
+It is based on an additive feature importance method of calculating the Shapley values, known as KernelSHAP
+and TreeSHAP. Compared to other XAI methods, SHAP has a strong theoretical foundation and can be
+used to explain the output of any ML model. SHAP presents new methods that have shown enhanced
+performance compared to alternative techniques. KernelSHAP is a kernel-based calculation approach for
+Shapley values, inspired by local surrogate models. TreeSHAP is used to explain tree-based ML models such
+as decision trees, random forest, and extra trees by leveraging their internal `tree' structure to speed up
+the explanation process. When implemented, SHAP explains the ML prediction of each data sample x by
+calculating the importance of each feature based on its contribution to the ML prediction process. Equation
+2 defines the explanation as specified by SHAP,
+
+                                  M
+
+          g (z ) = 0 + jzj                                                  (2)
+
+                                  j=1
+
+where g is the explanation model, z  {0, 1}M is the coalition vector of features used, M represents the
+maximum coalition size, and j  R is the Shapley value of feature j. When using SHAP to determine feature
+importance, the features with larger Shapley values are more important. SHAP calculates the average of
+importance per feature across the dataset using Shapley values. The Shapley value defines the amount of
+contribution of a feature value per data sample. The mean Shapley value is the average of the Shapley values
+across all test samples. A higher mean Shapley value indicates a stronger influence of the feature value over
+the final prediction of the model. Hence, a more important feature to analyse and investigate is indicated
+by a larger Shapley value.
+
+                              8
+5.2 Results
+
+While evaluating the RF classifier using the CSE-CIC-IDS2018 dataset, network data features containing
+security events relating to the forward direction of the flow make up the top four features influencing the
+model's decision. In particular, the 'Fwd Seg Size Min' feature has almost double the influence of any other
+feature. For the DFF classifier, the top two features present the number of forward and backward packets per
+second, followed by the 'Fwd Seg Size Min' feature which is the most influencing feature in the RF classifier's
+decision. The Shapley analysis of the NF-CSE-CIC-IDS2018-v2 dataset using the RF and DFF classifiers has
+13 common features in the top 20 influencing features for both classifiers. This indicates that they contain
+key security events that can be utilised in the detection of attacks present in the NF-CSE-CIC-IDS2018-v2
+dataset. The common features mainly include Transmission Control Protocol (TCP)- and Time To Live
+(TTL)-based features. The 'TCP WIN MAX OUT' is the first and second most influencing feature in the
+DFF and RF classifiers respectively, where it presents the maximum TCP window from the destination to
+the source host. In the analysis of the CIC-ToN-IoT dataset, the RF classifier has determined that the
+'Idle Mean, Min, and Max' as the key features, influencing more than 50% of the model's final predictions.
+The features present the average, minimum, and maximum time the flow was idle before becoming active.
+However, the DFF failed to fully utilise neither the idle-based features in the attack detection stage. Where
+there are only two idle-based features in the top 20 list. This can explain the lower performance of the DFF
+classifier compared to the RF classifier. Further analysis of the idle-based features is required.
+
+    In the NF-ToN-IoT-v2 and NF-BoT-IoT-v2 datasets, there are 17 and 14 common features out of the top
+20 features influencing the RF and DFF classifiers, respectively, this indicates that they withhold key security
+events to aid the ML model detection performance. In the CIC-BoT-IoT dataset, the forward directional-
+based security events are presented in four out of the top five features that impact the RF classifier decisions.
+The Information Access Technology (IAT)-based features account for nine out of the top 20 features that
+aid the RF classifier to detect attacks present in the CIC-BoT-IoT dataset. In particular, the 'Fwd IAT
+Min and Mean' features are the top two, representing the minimum and average time between two packets
+sent in the forward direction. The DFF classifier likewise utilised the IAT-based features that made up
+eight features out of the top 20. Moreover, the average SHAP values of NetFlow and CICFlowMeter feature
+sets are calculated across the three NIDS datasets. The top 10 features of the NetFlow and CICFlowMeter
+feature sets are displayed in Figures 3 and 4 respectively. The features (y-axis) are ranked based on their
+mean Shapley values (x-axis) across the whole test data samples used to evaluate the ML models. Each
+figure presents the mean Shapley values as determined by the KernelSHAP and TreeSHAP methods for the
+DFF and RF models, respectively. For efficient comparison, the mean Shapley values have been normalised
+to a scale from 0 to 1. The error bars are set based on the maximum and minimum SHAP values across
+the three datasets. The large margin of error across both feature sets, particularly in the CICFlowMeter
+format, illustrates that there is no optimal choice of the most influencing features across the utilised datasets.
+However, there are some similarities in Figure 3, where the L7 PROTO, TCP- and TTL-based features tend
+to be the most influencing features on both ML classifiers across the NetFlow-based features. It is also
+noticeable that in the case of the NetFlow feature set, there are 5 common features in the top features of
+deep and shallow learning methods, while for the FlowMeter format it is only 2 features.
+
+(a) RF     (b) DFF
+
+Figure 3: Average SHAP values of three NetFlow-based datasets
+
+        9
+    Overall, a global interpretation has been conducted by analysing the Shapley values of six NIDS datasets.
+The datasets sharing two common feature sets (CICFlowMeter and NetFlow) have been utilised to analyse
+the impact of each feature across multiple datasets. The KernelSHAP and TreeSHAP methods have been
+utilised for the DFF and RF models, respectively. The results identify certain key features causing a major
+impact on the model detection. However, some features have been vastly insignificant in the classification's
+process. This relates to the amount and quality of security events that these features present relating to the
+detection of attack types in the dataset. Therefore, the amount of each feature's contribution is different
+based on the datasets. This could be explained by the different attack scenarios and the different benign
+application traffic that each dataset contain. Therefore, the influence and importance of each network feature
+vary in each dataset. However, there are some common findings across datasets, such as the RF classifier
+being heavily influenced by forward directional-based features in the CICFlowMeter feature set.
+
+(a) RF  (b) DFF
+
+Figure 4: Average SHAP values of three CICFlowMeter-based datasets
+
+6 Conclusion
+
+ML-based NIDSs have achieved outstanding attack detection performance in the research community. How-
+ever, the number of operational deployments has been very small. The limited evaluation of a common
+feature set across multiple datasets and the missing explanation of classification results contribute to the
+failed translation of research into real-world deployments. In this paper, the proposed NetFlow-based fea-
+ture set has been evaluated and compared with the feature set designed by the CICFlowMeter tool. The
+evaluation has been conducted over three datasets (CSE-CIC-IDS2018, ToN-IoT, and BoT-IoT) using two
+ML classifiers (RF and DFF). Two datasets, CIC-BoT-IoT and CIC-ToN-IoT, have been generated and
+published to conduct the experiments. This kind of reliable comparison demonstrates the importance and
+necessity of having common feature sets across NIDS datasets, such as evaluating the generalisability of ML
+models' performance across different network environments and attack scenarios. The classification results
+generated by the ML models indicate a constant superiority of the NetFlow feature across the three NIDS
+datasets. Where both the DFF and RF classifiers achieved a higher attack detection accuracy in a lower
+prediction time. In addition, the SHAP method is used to explain the prediction results of the ML models
+by measuring the feature importance. The key features influencing the predictions of the models have been
+identified for each dataset.
+
+References
+
+ [1] N. Chaabouni, M. Mosbah, A. Zemmari, C. Sauvignac, and P. Faruki, "Network intrusion detection
+       for iot security based on learning techniques," IEEE Communications Surveys & Tutorials, vol. 21,
+       no. 3, pp. 2671­2701, 2019.
+
+ [2] M. Garuba, C. Liu, and D. Fraites, "Intrusion techniques: Comparative study of network intrusion
+       detection systems," in Fifth International Conference on Information Technology: New Generations
+       (itng 2008), IEEE, 2008, pp. 592­598.
+
+                                                                     10
+ [3] P. Garcia-Teodoro, J. Diaz-Verdejo, G. Maci´a-Ferna´ndez, and E. Va´zquez, "Anomaly-based network
+       intrusion detection: Techniques, systems and challenges," computers & security, vol. 28, no. 1-2, pp. 18­
+       28, 2009.
+
+ [4] C. Sinclair, L. Pierce, and S. Matzner, "An application of machine learning to network intrusion de-
+       tection," in Proceedings 15th Annual Computer Security Applications Conference (ACSAC'99), IEEE,
+       1999, pp. 371­377.
+
+ [5] R. Sommer and V. Paxson, "Outside the closed world: On using machine learning for network intrusion
+       detection," in 2010 IEEE symposium on security and privacy, IEEE, 2010, pp. 305­316.
+
+ [6] M. Sarhan, S. Layeghy, and M. Portmann, Towards a standard feature set for network intrusion de-
+       tection system datasets, 2021. arXiv: 2101.11315 [cs.NI].
+
+ [7] K. Amarasinghe, K. Kenney, and M. Manic, "Toward explainable deep neural network based anomaly
+       detection," in 2018 11th International Conference on Human System Interaction (HSI), IEEE, 2018,
+       pp. 311­317.
+
+ [8] B. Claise, G. Sadasivan, V. Valluri, and M. Djernaes, "Cisco systems netflow services export version
+       9," 2004.
+
+ [9] A. H. Lashkari, G. Draper-Gil, M. S. I. Mamun, and A. A. Ghorbani, "Characterization of tor traffic
+       using time based features.," in ICISSp, 2017, pp. 253­262.
+
+[10] I. Sharafaldin, A. Habibi Lashkari, and A. A. Ghorbani, "Toward generating a new intrusion detection
+       dataset and intrusion traffic characterization," Proceedings of the 4th International Conference on In-
+       formation Systems Security and Privacy, 2018. doi: 10.5220/0006639801080116. [Online]. Available:
+       https://registry.opendata.aws/cse-cic-ids2018/.
+
+[11] N. Moustafa, Ton-iot datasets, 2019. doi: 10.21227/fesz-dm97. [Online]. Available: http://dx.doi.
+       org/10.21227/fesz-dm97.
+
+[12] N. Koroniotis, N. Moustafa, E. Sitnikova, and B. Turnbull, "Towards the development of realis-
+       tic botnet dataset in the internet of things for network forensic analytics: Bot-iot dataset," CoRR,
+       vol. abs/1811.00701, 2018. arXiv: 1811.00701. [Online]. Available: http://arxiv.org/abs/1811.
+       00701.
+
+[13] Netflow datasets, http://staff.itee.uq.edu.au/marius/NIDS_datasets/, 2020.
+
+[14] A. B. Arrieta, N. D´iaz-Rodr´iguez, J. Del Ser, A. Bennetot, S. Tabik, A. Barbado, S. Garc´ia, S. Gil-
+       L´opez, D. Molina, R. Benjamins, et al., "Explainable artificial intelligence (xai): Concepts, taxonomies,
+       opportunities and challenges toward responsible ai," Information Fusion, vol. 58, pp. 82­115, 2020.
+
+[15] A. McGovern, R. Lagerquist, D. J. Gagne, G. E. Jergensen, K. L. Elmore, C. R. Homeyer, and T.
+       Smith, "Making the black box more transparent: Understanding the physical implications of machine
+       learning," Bulletin of the American Meteorological Society, vol. 100, no. 11, pp. 2175­2199, 2019.
+
+[16] A. Adadi and M. Berrada, "Peeking inside the black-box: A survey on explainable artificial intelligence
+       (xai)," IEEE access, vol. 6, pp. 52 138­52 160, 2018.
+
+[17] S. M. Lundberg and S.-I. Lee, "A unified approach to interpreting model predictions," in Proceedings
+       of the 31st international conference on neural information processing systems, 2017, pp. 4768­4777.
+
+[18] N. Moustafa and J. Slay, "The significant features of the unsw-nb15 and the kdd99 data sets for
+       network intrusion detection systems," in 2015 4th international workshop on building analysis datasets
+       and gathering experience returns for security (BADGERS), IEEE, 2015, pp. 25­31.
+
+[19] M. Sarhan, S. Layeghy, N. Moustafa, and M. Portmann, "Netflow datasets for machine learning-based
+       network intrusion detection systems," arXiv preprint arXiv:2011.09144, 2020.
+
+[20] M. Wang, K. Zheng, Y. Yang, and X. Wang, "An explainable machine learning framework for intrusion
+       detection systems," IEEE Access, vol. 8, pp. 73 127­73 141, 2020.
+
+[21] K. Siddique, Z. Akhtar, F. Aslam Khan, and Y. Kim, "Kdd cup 99 data sets: A perspective on the
+       role of data sets in network intrusion detection research," Computer, vol. 52, no. 2, pp. 41­51, 2019.
+       doi: 10.1109/MC.2018.2888764.
+
+[22] S. Mane and D. Rao, "Explaining network intrusion detection system using explainable ai framework,"
+       arXiv preprint arXiv:2103.07110, 2021.
+
+                                                                     11
+[23] A. Binbusayyis and T. Vaiyapuri, "Identifying and benchmarking key features for cyber intrusion
+       detection: An ensemble approach," IEEE Access, vol. 7, pp. 106 495­106 513, 2019. doi: 10 . 1109 /
+       access.2019.2929487.
+
+[24] S. Ganapathy, K. Kulothungan, S. Muthurajkumar, M. Vijayalakshmi, P. Yogesh, and A. Kannan,
+       "Intelligent feature selection and classification techniques for intrusion detection in networks: A survey,"
+       EURASIP Journal on Wireless Communications and Networking, vol. 2013, no. 1, pp. 1­16, 2013.
+
+[25] Ntop, nProbe, An Extensible NetFlow v5/v9/IPFIX Probe for IPv4/v6, https : / / www . ntop . org /
+       guides/nprobe/cli_options.html, 2017.
+
+[26] L. S. Shapley, 17. A value for n-person games. Princeton University Press, 2016.
+[27] D. M. Kreps, Game theory and economic modelling. Oxford University Press, 1990.
+
+                                                                     12
+

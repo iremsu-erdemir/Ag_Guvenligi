@@ -1,0 +1,28 @@
+{
+ "verification": {
+  "('fold', 'RF', 'ALL26', 0)": true,
+  "('fold', 'LGBM', 'ALL26', 0)": true,
+  "('fold', 'RF', 'ALL26_M4', 0)": true,
+  "('fold', 'LGBM', 'ALL26_M4', 0)": true,
+  "('random', 'RF', 'ALL26', 0)": true,
+  "('random', 'LGBM', 'ALL26', 0)": true,
+  "('random', 'RF', 'ALL26_M4', 0)": true,
+  "('random', 'LGBM', 'ALL26_M4', 0)": true,
+  "('random', 'RF', 'ALL26', 1)": true,
+  "('random', 'LGBM', 'ALL26', 1)": true,
+  "('random', 'RF', 'ALL26_M4', 1)": true,
+  "('random', 'LGBM', 'ALL26_M4', 1)": true,
+  "('random', 'RF', 'ALL26', 2)": true,
+  "('random', 'LGBM', 'ALL26', 2)": true,
+  "('random', 'RF', 'ALL26_M4', 2)": true,
+  "('random', 'LGBM', 'ALL26_M4', 2)": true,
+  "('fold', 'RF', 'ALL26', 1)": true,
+  "('fold', 'LGBM', 'ALL26', 1)": true,
+  "('fold', 'RF', 'ALL26_M4', 1)": true,
+  "('fold', 'LGBM', 'ALL26_M4', 1)": true,
+  "('fold', 'RF', 'ALL26', 2)": true,
+  "('fold', 'LGBM', 'ALL26', 2)": true,
+  "('fold', 'RF', 'ALL26_M4', 2)": true,
+  "('fold', 'LGBM', 'ALL26_M4', 2)": true
+ }
+}

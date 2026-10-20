@@ -1,0 +1,36 @@
+﻿stage,protocol,fold,model,feature_set,seed,shap_file,shap_shape,n_explained_record,n_background,explainer,model_output,model_verified,n_features,features_sha16,rows_sha16,n_unique_importance_values,n_zero_importance
+E6,fold,03-19,RF,ALL26,0,shap_fold_RF_ALL26_s0.npz,900x26x3,900,200,TreeExplainer interventional,probability,True,26,8a14c9d9839e8a67,e2b1194621c4b166,23,4
+E6,fold,03-19,LGBM,ALL26,0,shap_fold_LGBM_ALL26_s0.npz,900x26x3,900,200,TreeExplainer interventional,raw margin (log-odds),True,26,8a14c9d9839e8a67,e2b1194621c4b166,22,5
+E6,fold,03-19,RF,ALL26_M4,0,shap_fold_RF_ALL26_M4_s0.npz,900x22x3,900,200,TreeExplainer interventional,probability,True,22,8cba2e259b28322c,e2b1194621c4b166,19,4
+E6,fold,03-19,LGBM,ALL26_M4,0,shap_fold_LGBM_ALL26_M4_s0.npz,900x22x3,900,200,TreeExplainer interventional,raw margin (log-odds),True,22,8cba2e259b28322c,e2b1194621c4b166,19,4
+E6,random,,RF,ALL26,0,shap_random_RF_ALL26_s0.npz,900x26x3,900,200,TreeExplainer interventional,probability,True,26,8a14c9d9839e8a67,d4b59a8d70a6d2e4,23,4
+E6,random,,LGBM,ALL26,0,shap_random_LGBM_ALL26_s0.npz,900x26x3,900,200,TreeExplainer interventional,raw margin (log-odds),True,26,8a14c9d9839e8a67,d4b59a8d70a6d2e4,22,5
+E6,random,,RF,ALL26_M4,0,shap_random_RF_ALL26_M4_s0.npz,900x22x3,900,200,TreeExplainer interventional,probability,True,22,8cba2e259b28322c,d4b59a8d70a6d2e4,19,4
+E6,random,,LGBM,ALL26_M4,0,shap_random_LGBM_ALL26_M4_s0.npz,900x22x3,900,200,TreeExplainer interventional,raw margin (log-odds),True,22,8cba2e259b28322c,d4b59a8d70a6d2e4,19,4
+E6,random,,RF,ALL26,1,shap_random_RF_ALL26_s1.npz,267x26x3,267,200,TreeExplainer interventional,probability,True,26,8a14c9d9839e8a67,e27e2a3558de5682,23,4
+E6,random,,LGBM,ALL26,1,shap_random_LGBM_ALL26_s1.npz,267x26x3,267,200,TreeExplainer interventional,raw margin (log-odds),True,26,8a14c9d9839e8a67,e27e2a3558de5682,21,6
+E6,random,,RF,ALL26_M4,1,shap_random_RF_ALL26_M4_s1.npz,267x22x3,267,200,TreeExplainer interventional,probability,True,22,8cba2e259b28322c,e27e2a3558de5682,19,4
+E6,random,,LGBM,ALL26_M4,1,shap_random_LGBM_ALL26_M4_s1.npz,267x22x3,267,200,TreeExplainer interventional,raw margin (log-odds),True,22,8cba2e259b28322c,e27e2a3558de5682,19,4
+E6,random,,RF,ALL26,2,shap_random_RF_ALL26_s2.npz,272x26x3,272,200,TreeExplainer interventional,probability,True,26,8a14c9d9839e8a67,71c7686987742c6d,23,4
+E6,random,,LGBM,ALL26,2,shap_random_LGBM_ALL26_s2.npz,272x26x3,272,200,TreeExplainer interventional,raw margin (log-odds),True,26,8a14c9d9839e8a67,71c7686987742c6d,21,6
+E6,random,,RF,ALL26_M4,2,shap_random_RF_ALL26_M4_s2.npz,272x22x3,272,200,TreeExplainer interventional,probability,True,22,8cba2e259b28322c,71c7686987742c6d,19,4
+E6,random,,LGBM,ALL26_M4,2,shap_random_LGBM_ALL26_M4_s2.npz,272x22x3,272,200,TreeExplainer interventional,raw margin (log-odds),True,22,8cba2e259b28322c,71c7686987742c6d,19,4
+E6,fold,03-19,RF,ALL26,1,shap_fold_RF_ALL26_s1.npz,900x26x3,900,200,TreeExplainer interventional,probability,True,26,8a14c9d9839e8a67,e2b1194621c4b166,23,4
+E6,fold,03-19,LGBM,ALL26,1,shap_fold_LGBM_ALL26_s1.npz,900x26x3,900,200,TreeExplainer interventional,raw margin (log-odds),True,26,8a14c9d9839e8a67,e2b1194621c4b166,22,5
+E6,fold,03-19,RF,ALL26_M4,1,shap_fold_RF_ALL26_M4_s1.npz,900x22x3,900,200,TreeExplainer interventional,probability,True,22,8cba2e259b28322c,e2b1194621c4b166,19,4
+E6,fold,03-19,LGBM,ALL26_M4,1,shap_fold_LGBM_ALL26_M4_s1.npz,900x22x3,900,200,TreeExplainer interventional,raw margin (log-odds),True,22,8cba2e259b28322c,e2b1194621c4b166,19,4
+E6,fold,03-19,RF,ALL26,2,shap_fold_RF_ALL26_s2.npz,900x26x3,900,200,TreeExplainer interventional,probability,True,26,8a14c9d9839e8a67,e2b1194621c4b166,23,4
+E6,fold,03-19,LGBM,ALL26,2,shap_fold_LGBM_ALL26_s2.npz,900x26x3,900,200,TreeExplainer interventional,raw margin (log-odds),True,26,8a14c9d9839e8a67,e2b1194621c4b166,22,5
+E6,fold,03-19,RF,ALL26_M4,2,shap_fold_RF_ALL26_M4_s2.npz,900x22x3,900,200,TreeExplainer interventional,probability,True,22,8cba2e259b28322c,e2b1194621c4b166,19,4
+E6,fold,03-19,LGBM,ALL26_M4,2,shap_fold_LGBM_ALL26_M4_s2.npz,900x22x3,900,200,TreeExplainer interventional,raw margin (log-odds),True,22,8cba2e259b28322c,e2b1194621c4b166,19,4
+E9,random,,RF,ALL26_M5_SRC,0,shap_random_RF_ALL26_M5_SRC_s0.npz,900x21x3,900,200,TreeExplainer interventional,probability,True,21,a5f2ee3c38bd4fbd,d4b59a8d70a6d2e4,18,4
+E9,random,,LGBM,ALL26_M5_SRC,0,shap_random_LGBM_ALL26_M5_SRC_s0.npz,900x21x3,900,200,TreeExplainer interventional,raw margin (log-odds),True,21,a5f2ee3c38bd4fbd,d4b59a8d70a6d2e4,18,4
+E9,random,,RF,ALL26_M5_SRC,1,shap_random_RF_ALL26_M5_SRC_s1.npz,267x21x3,267,200,TreeExplainer interventional,probability,True,21,a5f2ee3c38bd4fbd,e27e2a3558de5682,18,4
+E9,random,,LGBM,ALL26_M5_SRC,1,shap_random_LGBM_ALL26_M5_SRC_s1.npz,267x21x3,267,200,TreeExplainer interventional,raw margin (log-odds),True,21,a5f2ee3c38bd4fbd,e27e2a3558de5682,18,4
+E9,random,,RF,ALL26_M5_SRC,2,shap_random_RF_ALL26_M5_SRC_s2.npz,272x21x3,272,200,TreeExplainer interventional,probability,True,21,a5f2ee3c38bd4fbd,71c7686987742c6d,18,4
+E9,random,,LGBM,ALL26_M5_SRC,2,shap_random_LGBM_ALL26_M5_SRC_s2.npz,272x21x3,272,200,TreeExplainer interventional,raw margin (log-odds),True,21,a5f2ee3c38bd4fbd,71c7686987742c6d,18,4
+E9,fold,03-19,RF,ALL26_M5_SRC,0,shap_fold_RF_ALL26_M5_SRC_s0.npz,900x21x3,900,200,TreeExplainer interventional,probability,True,21,a5f2ee3c38bd4fbd,e2b1194621c4b166,18,4
+E9,fold,03-19,LGBM,ALL26_M5_SRC,0,shap_fold_LGBM_ALL26_M5_SRC_s0.npz,900x21x3,900,200,TreeExplainer interventional,raw margin (log-odds),True,21,a5f2ee3c38bd4fbd,e2b1194621c4b166,18,4
+E9,fold,03-19,RF,ALL26_M5_SRC,1,shap_fold_RF_ALL26_M5_SRC_s1.npz,900x21x3,900,200,TreeExplainer interventional,probability,True,21,a5f2ee3c38bd4fbd,e2b1194621c4b166,18,4
+E9,fold,03-19,RF,ALL26_M5_SRC,2,shap_fold_RF_ALL26_M5_SRC_s2.npz,900x21x3,900,200,TreeExplainer interventional,probability,True,21,a5f2ee3c38bd4fbd,e2b1194621c4b166,18,4
+E9,fold,03-19,LGBM,ALL26_M5_SRC,2,shap_fold_LGBM_ALL26_M5_SRC_s2.npz,900x21x3,900,200,TreeExplainer interventional,raw margin (log-odds),True,21,a5f2ee3c38bd4fbd,e2b1194621c4b166,18,4

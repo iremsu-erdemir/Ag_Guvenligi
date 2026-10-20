@@ -1,0 +1,10 @@
+usage: shap_e3e6.py [-h] [--seeds SEEDS [SEEDS ...]]
+                    [--models MODELS [MODELS ...]]
+                    [--protocols PROTOCOLS [PROTOCOLS ...]] [--out OUT]
+
+options:
+  -h, --help            show this help message and exit
+  --seeds SEEDS [SEEDS ...]
+  --models MODELS [MODELS ...]
+  --protocols PROTOCOLS [PROTOCOLS ...]
+  --out OUT

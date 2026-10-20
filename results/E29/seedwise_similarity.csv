@@ -1,0 +1,259 @@
+﻿stage,protocol,fold,model,feature_set,seed_pair,seed_a,seed_b,analysis,metric,value,n_features_compared,n_rows_a,n_rows_b,n_rows_used_each,top5_tie_flag,validity_status
+E6,fold,03-19,LGBM,ALL26,0-1,0,1,"primary (E6/E9 method, all common features)",kendall_tau_b,0.9365079365079364,26,900,900,900,False,valid
+E6,fold,03-19,LGBM,ALL26,0-1,0,1,"primary (E6/E9 method, all common features)",spearman,0.9820998278829605,26,900,900,900,False,valid
+E6,fold,03-19,LGBM,ALL26,0-1,0,1,"primary (E6/E9 method, all common features)",top5_overlap,5,26,900,900,900,False,valid
+E6,fold,03-19,LGBM,ALL26,0-1,0,1,S1 joint-zero features removed,kendall_tau_b,0.9047619047619049,21,900,900,900,False,valid
+E6,fold,03-19,LGBM,ALL26,0-1,0,1,S1 joint-zero features removed,spearman,0.9662337662337662,21,900,900,900,False,valid
+E6,fold,03-19,LGBM,ALL26,0-1,0,1,S1 joint-zero features removed,top5_overlap,5,21,900,900,900,False,valid
+E6,fold,03-19,LGBM,ALL26,0-2,0,2,"primary (E6/E9 method, all common features)",kendall_tau_b,0.9492063492063492,26,900,900,900,False,valid
+E6,fold,03-19,LGBM,ALL26,0-2,0,2,"primary (E6/E9 method, all common features)",spearman,0.9924268502581756,26,900,900,900,False,valid
+E6,fold,03-19,LGBM,ALL26,0-2,0,2,"primary (E6/E9 method, all common features)",top5_overlap,5,26,900,900,900,False,valid
+E6,fold,03-19,LGBM,ALL26,0-2,0,2,S1 joint-zero features removed,kendall_tau_b,0.9238095238095239,21,900,900,900,False,valid
+E6,fold,03-19,LGBM,ALL26,0-2,0,2,S1 joint-zero features removed,spearman,0.9857142857142858,21,900,900,900,False,valid
+E6,fold,03-19,LGBM,ALL26,0-2,0,2,S1 joint-zero features removed,top5_overlap,5,21,900,900,900,False,valid
+E6,fold,03-19,LGBM,ALL26,1-2,1,2,"primary (E6/E9 method, all common features)",kendall_tau_b,0.9365079365079364,26,900,900,900,False,valid
+E6,fold,03-19,LGBM,ALL26,1-2,1,2,"primary (E6/E9 method, all common features)",spearman,0.9848537005163511,26,900,900,900,False,valid
+E6,fold,03-19,LGBM,ALL26,1-2,1,2,"primary (E6/E9 method, all common features)",top5_overlap,5,26,900,900,900,False,valid
+E6,fold,03-19,LGBM,ALL26,1-2,1,2,S1 joint-zero features removed,kendall_tau_b,0.9047619047619049,21,900,900,900,False,valid
+E6,fold,03-19,LGBM,ALL26,1-2,1,2,S1 joint-zero features removed,spearman,0.9714285714285713,21,900,900,900,False,valid
+E6,fold,03-19,LGBM,ALL26,1-2,1,2,S1 joint-zero features removed,top5_overlap,5,21,900,900,900,False,valid
+E6,fold,03-19,LGBM,ALL26_M4,0-1,0,1,"primary (E6/E9 method, all common features)",kendall_tau_b,0.8666666666666667,22,900,900,900,False,valid
+E6,fold,03-19,LGBM,ALL26_M4,0-1,0,1,"primary (E6/E9 method, all common features)",spearman,0.9443498012492904,22,900,900,900,False,valid
+E6,fold,03-19,LGBM,ALL26_M4,0-1,0,1,"primary (E6/E9 method, all common features)",top5_overlap,4,22,900,900,900,False,valid
+E6,fold,03-19,LGBM,ALL26_M4,0-1,0,1,S1 joint-zero features removed,kendall_tau_b,0.803921568627451,18,900,900,900,False,valid
+E6,fold,03-19,LGBM,ALL26_M4,0-1,0,1,S1 joint-zero features removed,spearman,0.8988648090815273,18,900,900,900,False,valid
+E6,fold,03-19,LGBM,ALL26_M4,0-1,0,1,S1 joint-zero features removed,top5_overlap,4,18,900,900,900,False,valid
+E6,fold,03-19,LGBM,ALL26_M4,0-2,0,2,"primary (E6/E9 method, all common features)",kendall_tau_b,0.9733333333333333,22,900,900,900,False,valid
+E6,fold,03-19,LGBM,ALL26_M4,0-2,0,2,"primary (E6/E9 method, all common features)",spearman,0.9954571266325951,22,900,900,900,False,valid
+E6,fold,03-19,LGBM,ALL26_M4,0-2,0,2,"primary (E6/E9 method, all common features)",top5_overlap,4,22,900,900,900,False,valid
+E6,fold,03-19,LGBM,ALL26_M4,0-2,0,2,S1 joint-zero features removed,kendall_tau_b,0.9607843137254903,18,900,900,900,False,valid
+E6,fold,03-19,LGBM,ALL26_M4,0-2,0,2,S1 joint-zero features removed,spearman,0.9917440660474718,18,900,900,900,False,valid
+E6,fold,03-19,LGBM,ALL26_M4,0-2,0,2,S1 joint-zero features removed,top5_overlap,4,18,900,900,900,False,valid
+E6,fold,03-19,LGBM,ALL26_M4,1-2,1,2,"primary (E6/E9 method, all common features)",kendall_tau_b,0.8577777777777779,22,900,900,900,False,valid
+E6,fold,03-19,LGBM,ALL26_M4,1-2,1,2,"primary (E6/E9 method, all common features)",spearman,0.9420783645655878,22,900,900,900,False,valid
+E6,fold,03-19,LGBM,ALL26_M4,1-2,1,2,"primary (E6/E9 method, all common features)",top5_overlap,4,22,900,900,900,False,valid
+E6,fold,03-19,LGBM,ALL26_M4,1-2,1,2,S1 joint-zero features removed,kendall_tau_b,0.7908496732026145,18,900,900,900,False,valid
+E6,fold,03-19,LGBM,ALL26_M4,1-2,1,2,S1 joint-zero features removed,spearman,0.894736842105263,18,900,900,900,False,valid
+E6,fold,03-19,LGBM,ALL26_M4,1-2,1,2,S1 joint-zero features removed,top5_overlap,4,18,900,900,900,False,valid
+E6,fold,03-19,RF,ALL26,0-1,0,1,"primary (E6/E9 method, all common features)",kendall_tau_b,0.8871473354231977,26,900,900,900,False,valid
+E6,fold,03-19,RF,ALL26,0-1,0,1,"primary (E6/E9 method, all common features)",spearman,0.9704974271012006,26,900,900,900,False,valid
+E6,fold,03-19,RF,ALL26,0-1,0,1,"primary (E6/E9 method, all common features)",top5_overlap,5,26,900,900,900,False,valid
+E6,fold,03-19,RF,ALL26,0-1,0,1,S1 joint-zero features removed,kendall_tau_b,0.8441558441558441,22,900,900,900,False,valid
+E6,fold,03-19,RF,ALL26,0-1,0,1,S1 joint-zero features removed,spearman,0.9514398644833428,22,900,900,900,False,valid
+E6,fold,03-19,RF,ALL26,0-1,0,1,S1 joint-zero features removed,top5_overlap,5,22,900,900,900,False,valid
+E6,fold,03-19,RF,ALL26,0-2,0,2,"primary (E6/E9 method, all common features)",kendall_tau_b,0.9373040752351098,26,900,900,900,False,valid
+E6,fold,03-19,RF,ALL26,0-2,0,2,"primary (E6/E9 method, all common features)",spearman,0.988336192109777,26,900,900,900,False,valid
+E6,fold,03-19,RF,ALL26,0-2,0,2,"primary (E6/E9 method, all common features)",top5_overlap,5,26,900,900,900,False,valid
+E6,fold,03-19,RF,ALL26,0-2,0,2,S1 joint-zero features removed,kendall_tau_b,0.9134199134199134,22,900,900,900,False,valid
+E6,fold,03-19,RF,ALL26,0-2,0,2,S1 joint-zero features removed,spearman,0.9808018068887635,22,900,900,900,False,valid
+E6,fold,03-19,RF,ALL26,0-2,0,2,S1 joint-zero features removed,top5_overlap,5,22,900,900,900,False,valid
+E6,fold,03-19,RF,ALL26,1-2,1,2,"primary (E6/E9 method, all common features)",kendall_tau_b,0.9122257053291537,26,900,900,900,False,valid
+E6,fold,03-19,RF,ALL26,1-2,1,2,"primary (E6/E9 method, all common features)",spearman,0.9828473413379073,26,900,900,900,False,valid
+E6,fold,03-19,RF,ALL26,1-2,1,2,"primary (E6/E9 method, all common features)",top5_overlap,5,26,900,900,900,False,valid
+E6,fold,03-19,RF,ALL26,1-2,1,2,S1 joint-zero features removed,kendall_tau_b,0.8787878787878788,22,900,900,900,False,valid
+E6,fold,03-19,RF,ALL26,1-2,1,2,S1 joint-zero features removed,spearman,0.9717673630717111,22,900,900,900,False,valid
+E6,fold,03-19,RF,ALL26,1-2,1,2,S1 joint-zero features removed,top5_overlap,5,22,900,900,900,False,valid
+E6,fold,03-19,RF,ALL26_M4,0-1,0,1,"primary (E6/E9 method, all common features)",kendall_tau_b,0.9022222222222223,22,900,900,900,False,valid
+E6,fold,03-19,RF,ALL26_M4,0-1,0,1,"primary (E6/E9 method, all common features)",spearman,0.9772856331629757,22,900,900,900,False,valid
+E6,fold,03-19,RF,ALL26_M4,0-1,0,1,"primary (E6/E9 method, all common features)",top5_overlap,4,22,900,900,900,False,valid
+E6,fold,03-19,RF,ALL26_M4,0-1,0,1,S1 joint-zero features removed,kendall_tau_b,0.8562091503267976,18,900,900,900,False,valid
+E6,fold,03-19,RF,ALL26_M4,0-1,0,1,S1 joint-zero features removed,spearman,0.9587203302373581,18,900,900,900,False,valid
+E6,fold,03-19,RF,ALL26_M4,0-1,0,1,S1 joint-zero features removed,top5_overlap,4,18,900,900,900,False,valid
+E6,fold,03-19,RF,ALL26_M4,0-2,0,2,"primary (E6/E9 method, all common features)",kendall_tau_b,0.8844444444444445,22,900,900,900,False,valid
+E6,fold,03-19,RF,ALL26_M4,0-2,0,2,"primary (E6/E9 method, all common features)",spearman,0.9750141964792733,22,900,900,900,False,valid
+E6,fold,03-19,RF,ALL26_M4,0-2,0,2,"primary (E6/E9 method, all common features)",top5_overlap,4,22,900,900,900,False,valid
+E6,fold,03-19,RF,ALL26_M4,0-2,0,2,S1 joint-zero features removed,kendall_tau_b,0.8300653594771243,18,900,900,900,False,valid
+E6,fold,03-19,RF,ALL26_M4,0-2,0,2,S1 joint-zero features removed,spearman,0.954592363261094,18,900,900,900,False,valid
+E6,fold,03-19,RF,ALL26_M4,0-2,0,2,S1 joint-zero features removed,top5_overlap,4,18,900,900,900,False,valid
+E6,fold,03-19,RF,ALL26_M4,1-2,1,2,"primary (E6/E9 method, all common features)",kendall_tau_b,0.8577777777777779,22,900,900,900,False,valid
+E6,fold,03-19,RF,ALL26_M4,1-2,1,2,"primary (E6/E9 method, all common features)",spearman,0.9659284497444636,22,900,900,900,False,valid
+E6,fold,03-19,RF,ALL26_M4,1-2,1,2,"primary (E6/E9 method, all common features)",top5_overlap,5,22,900,900,900,False,valid
+E6,fold,03-19,RF,ALL26_M4,1-2,1,2,S1 joint-zero features removed,kendall_tau_b,0.7908496732026145,18,900,900,900,False,valid
+E6,fold,03-19,RF,ALL26_M4,1-2,1,2,S1 joint-zero features removed,spearman,0.9380804953560371,18,900,900,900,False,valid
+E6,fold,03-19,RF,ALL26_M4,1-2,1,2,S1 joint-zero features removed,top5_overlap,5,18,900,900,900,False,valid
+E6,random,,LGBM,ALL26,0-1,0,1,"primary (E6/E9 method, all common features)",kendall_tau_b,0.9024288781861602,26,900,267,900/267,False,valid (explained rows differ; seed confounded with split and rows)
+E6,random,,LGBM,ALL26,0-1,0,1,"primary (E6/E9 method, all common features)",spearman,0.973256064561046,26,900,267,900/267,False,valid (explained rows differ; seed confounded with split and rows)
+E6,random,,LGBM,ALL26,0-1,0,1,"primary (E6/E9 method, all common features)",top5_overlap,5,26,900,267,900/267,False,valid (explained rows differ; seed confounded with split and rows)
+E6,random,,LGBM,ALL26,0-1,0,1,S1 joint-zero features removed,kendall_tau_b,0.8666666666666668,21,900,267,900/267,False,valid (explained rows differ; seed confounded with split and rows)
+E6,random,,LGBM,ALL26,0-1,0,1,S1 joint-zero features removed,spearman,0.9545454545454546,21,900,267,900/267,False,valid (explained rows differ; seed confounded with split and rows)
+E6,random,,LGBM,ALL26,0-1,0,1,S1 joint-zero features removed,top5_overlap,5,21,900,267,900/267,False,valid (explained rows differ; seed confounded with split and rows)
+E6,random,,LGBM,ALL26,0-1,0,1,S2 common explained rows only,kendall_tau_b,0.9088290829959913,26,900,267,267,False,valid (rows matched; split still differs by seed)
+E6,random,,LGBM,ALL26,0-1,0,1,S2 common explained rows only,spearman,0.9753268221452185,26,900,267,267,False,valid (rows matched; split still differs by seed)
+E6,random,,LGBM,ALL26,0-1,0,1,S2 common explained rows only,top5_overlap,5,26,900,267,267,False,valid (rows matched; split still differs by seed)
+E6,random,,LGBM,ALL26,0-2,0,2,"primary (E6/E9 method, all common features)",kendall_tau_b,0.8640276493271748,26,900,272,900/272,False,valid (explained rows differ; seed confounded with split and rows)
+E6,random,,LGBM,ALL26,0-2,0,2,"primary (E6/E9 method, all common features)",spearman,0.9608315190560114,26,900,272,900/272,False,valid (explained rows differ; seed confounded with split and rows)
+E6,random,,LGBM,ALL26,0-2,0,2,"primary (E6/E9 method, all common features)",top5_overlap,5,26,900,272,900/272,False,valid (explained rows differ; seed confounded with split and rows)
+E6,random,,LGBM,ALL26,0-2,0,2,S1 joint-zero features removed,kendall_tau_b,0.8095238095238096,21,900,272,900/272,False,valid (explained rows differ; seed confounded with split and rows)
+E6,random,,LGBM,ALL26,0-2,0,2,S1 joint-zero features removed,spearman,0.9311688311688312,21,900,272,900/272,False,valid (explained rows differ; seed confounded with split and rows)
+E6,random,,LGBM,ALL26,0-2,0,2,S1 joint-zero features removed,top5_overlap,5,21,900,272,900/272,False,valid (explained rows differ; seed confounded with split and rows)
+E6,random,,LGBM,ALL26,0-2,0,2,S2 common explained rows only,kendall_tau_b,0.8576274445173439,26,900,272,272,False,valid (rows matched; split still differs by seed)
+E6,random,,LGBM,ALL26,0-2,0,2,S2 common explained rows only,spearman,0.9573802564157241,26,900,272,272,False,valid (rows matched; split still differs by seed)
+E6,random,,LGBM,ALL26,0-2,0,2,S2 common explained rows only,top5_overlap,4,26,900,272,272,False,valid (rows matched; split still differs by seed)
+E6,random,,LGBM,ALL26,1-2,1,2,"primary (E6/E9 method, all common features)",kendall_tau_b,0.935483870967742,26,267,272,267/272,False,valid (explained rows differ; seed confounded with split and rows)
+E6,random,,LGBM,ALL26,1-2,1,2,"primary (E6/E9 method, all common features)",spearman,0.9868512110726643,26,267,272,267/272,False,valid (explained rows differ; seed confounded with split and rows)
+E6,random,,LGBM,ALL26,1-2,1,2,"primary (E6/E9 method, all common features)",top5_overlap,5,26,267,272,267/272,False,valid (explained rows differ; seed confounded with split and rows)
+E6,random,,LGBM,ALL26,1-2,1,2,S1 joint-zero features removed,kendall_tau_b,0.8947368421052632,20,267,272,267/272,False,valid (explained rows differ; seed confounded with split and rows)
+E6,random,,LGBM,ALL26,1-2,1,2,S1 joint-zero features removed,spearman,0.9714285714285714,20,267,272,267/272,False,valid (explained rows differ; seed confounded with split and rows)
+E6,random,,LGBM,ALL26,1-2,1,2,S1 joint-zero features removed,top5_overlap,5,20,267,272,267/272,False,valid (explained rows differ; seed confounded with split and rows)
+E6,random,,LGBM,ALL26,1-2,1,2,S2 common explained rows only,kendall_tau_b,0.9290322580645161,26,267,272,72,False,valid (rows matched; split still differs by seed)
+E6,random,,LGBM,ALL26,1-2,1,2,S2 common explained rows only,spearman,0.9847750865051902,26,267,272,72,False,valid (rows matched; split still differs by seed)
+E6,random,,LGBM,ALL26,1-2,1,2,S2 common explained rows only,top5_overlap,5,26,267,272,72,False,valid (rows matched; split still differs by seed)
+E6,random,,LGBM,ALL26_M4,0-1,0,1,"primary (E6/E9 method, all common features)",kendall_tau_b,0.9555555555555556,22,900,267,900/267,False,valid (explained rows differ; seed confounded with split and rows)
+E6,random,,LGBM,ALL26_M4,0-1,0,1,"primary (E6/E9 method, all common features)",spearman,0.9931856899488928,22,900,267,900/267,False,valid (explained rows differ; seed confounded with split and rows)
+E6,random,,LGBM,ALL26_M4,0-1,0,1,"primary (E6/E9 method, all common features)",top5_overlap,4,22,900,267,900/267,False,valid (explained rows differ; seed confounded with split and rows)
+E6,random,,LGBM,ALL26_M4,0-1,0,1,S1 joint-zero features removed,kendall_tau_b,0.934640522875817,18,900,267,900/267,False,valid (explained rows differ; seed confounded with split and rows)
+E6,random,,LGBM,ALL26_M4,0-1,0,1,S1 joint-zero features removed,spearman,0.9876160990712075,18,900,267,900/267,False,valid (explained rows differ; seed confounded with split and rows)
+E6,random,,LGBM,ALL26_M4,0-1,0,1,S1 joint-zero features removed,top5_overlap,4,18,900,267,900/267,False,valid (explained rows differ; seed confounded with split and rows)
+E6,random,,LGBM,ALL26_M4,0-1,0,1,S2 common explained rows only,kendall_tau_b,0.9733333333333333,22,900,267,267,False,valid (rows matched; split still differs by seed)
+E6,random,,LGBM,ALL26_M4,0-1,0,1,S2 common explained rows only,spearman,0.9954571266325951,22,900,267,267,False,valid (rows matched; split still differs by seed)
+E6,random,,LGBM,ALL26_M4,0-1,0,1,S2 common explained rows only,top5_overlap,5,22,900,267,267,False,valid (rows matched; split still differs by seed)
+E6,random,,LGBM,ALL26_M4,0-2,0,2,"primary (E6/E9 method, all common features)",kendall_tau_b,0.9466666666666667,22,900,272,900/272,False,valid (explained rows differ; seed confounded with split and rows)
+E6,random,,LGBM,ALL26_M4,0-2,0,2,"primary (E6/E9 method, all common features)",spearman,0.9897785349233392,22,900,272,900/272,False,valid (explained rows differ; seed confounded with split and rows)
+E6,random,,LGBM,ALL26_M4,0-2,0,2,"primary (E6/E9 method, all common features)",top5_overlap,4,22,900,272,900/272,False,valid (explained rows differ; seed confounded with split and rows)
+E6,random,,LGBM,ALL26_M4,0-2,0,2,S1 joint-zero features removed,kendall_tau_b,0.9215686274509804,18,900,272,900/272,False,valid (explained rows differ; seed confounded with split and rows)
+E6,random,,LGBM,ALL26_M4,0-2,0,2,S1 joint-zero features removed,spearman,0.981424148606811,18,900,272,900/272,False,valid (explained rows differ; seed confounded with split and rows)
+E6,random,,LGBM,ALL26_M4,0-2,0,2,S1 joint-zero features removed,top5_overlap,4,18,900,272,900/272,False,valid (explained rows differ; seed confounded with split and rows)
+E6,random,,LGBM,ALL26_M4,0-2,0,2,S2 common explained rows only,kendall_tau_b,0.9466666666666667,22,900,272,272,False,valid (rows matched; split still differs by seed)
+E6,random,,LGBM,ALL26_M4,0-2,0,2,S2 common explained rows only,spearman,0.9897785349233392,22,900,272,272,False,valid (rows matched; split still differs by seed)
+E6,random,,LGBM,ALL26_M4,0-2,0,2,S2 common explained rows only,top5_overlap,4,22,900,272,272,False,valid (rows matched; split still differs by seed)
+E6,random,,LGBM,ALL26_M4,1-2,1,2,"primary (E6/E9 method, all common features)",kendall_tau_b,0.9555555555555556,22,267,272,267/272,False,valid (explained rows differ; seed confounded with split and rows)
+E6,random,,LGBM,ALL26_M4,1-2,1,2,"primary (E6/E9 method, all common features)",spearman,0.9931856899488928,22,267,272,267/272,False,valid (explained rows differ; seed confounded with split and rows)
+E6,random,,LGBM,ALL26_M4,1-2,1,2,"primary (E6/E9 method, all common features)",top5_overlap,5,22,267,272,267/272,False,valid (explained rows differ; seed confounded with split and rows)
+E6,random,,LGBM,ALL26_M4,1-2,1,2,S1 joint-zero features removed,kendall_tau_b,0.934640522875817,18,267,272,267/272,False,valid (explained rows differ; seed confounded with split and rows)
+E6,random,,LGBM,ALL26_M4,1-2,1,2,S1 joint-zero features removed,spearman,0.9876160990712075,18,267,272,267/272,False,valid (explained rows differ; seed confounded with split and rows)
+E6,random,,LGBM,ALL26_M4,1-2,1,2,S1 joint-zero features removed,top5_overlap,5,18,267,272,267/272,False,valid (explained rows differ; seed confounded with split and rows)
+E6,random,,LGBM,ALL26_M4,1-2,1,2,S2 common explained rows only,kendall_tau_b,0.9555555555555556,22,267,272,72,False,valid (rows matched; split still differs by seed)
+E6,random,,LGBM,ALL26_M4,1-2,1,2,S2 common explained rows only,spearman,0.9920499716070416,22,267,272,72,False,valid (rows matched; split still differs by seed)
+E6,random,,LGBM,ALL26_M4,1-2,1,2,S2 common explained rows only,top5_overlap,5,22,267,272,72,False,valid (rows matched; split still differs by seed)
+E6,random,,RF,ALL26,0-1,0,1,"primary (E6/E9 method, all common features)",kendall_tau_b,0.7868338557993731,26,900,267,900/267,False,valid (explained rows differ; seed confounded with split and rows)
+E6,random,,RF,ALL26,0-1,0,1,"primary (E6/E9 method, all common features)",spearman,0.892967409948542,26,900,267,900/267,False,valid (explained rows differ; seed confounded with split and rows)
+E6,random,,RF,ALL26,0-1,0,1,"primary (E6/E9 method, all common features)",top5_overlap,5,26,900,267,900/267,False,valid (explained rows differ; seed confounded with split and rows)
+E6,random,,RF,ALL26,0-1,0,1,S1 joint-zero features removed,kendall_tau_b,0.7056277056277056,22,900,267,900/267,False,valid (explained rows differ; seed confounded with split and rows)
+E6,random,,RF,ALL26,0-1,0,1,S1 joint-zero features removed,spearman,0.8238283455674761,22,900,267,900/267,False,valid (explained rows differ; seed confounded with split and rows)
+E6,random,,RF,ALL26,0-1,0,1,S1 joint-zero features removed,top5_overlap,5,22,900,267,900/267,False,valid (explained rows differ; seed confounded with split and rows)
+E6,random,,RF,ALL26,0-1,0,1,S2 common explained rows only,kendall_tau_b,0.7931034482758622,26,900,267,267,False,valid (rows matched; split still differs by seed)
+E6,random,,RF,ALL26,0-1,0,1,S2 common explained rows only,spearman,0.8936535162950258,26,900,267,267,False,valid (rows matched; split still differs by seed)
+E6,random,,RF,ALL26,0-1,0,1,S2 common explained rows only,top5_overlap,5,26,900,267,267,False,valid (rows matched; split still differs by seed)
+E6,random,,RF,ALL26,0-2,0,2,"primary (E6/E9 method, all common features)",kendall_tau_b,0.8683385579937305,26,900,272,900/272,False,valid (explained rows differ; seed confounded with split and rows)
+E6,random,,RF,ALL26,0-2,0,2,"primary (E6/E9 method, all common features)",spearman,0.9704974271012006,26,900,272,900/272,False,valid (explained rows differ; seed confounded with split and rows)
+E6,random,,RF,ALL26,0-2,0,2,"primary (E6/E9 method, all common features)",top5_overlap,5,26,900,272,900/272,False,valid (explained rows differ; seed confounded with split and rows)
+E6,random,,RF,ALL26,0-2,0,2,S1 joint-zero features removed,kendall_tau_b,0.8181818181818182,22,900,272,900/272,False,valid (explained rows differ; seed confounded with split and rows)
+E6,random,,RF,ALL26,0-2,0,2,S1 joint-zero features removed,spearman,0.9514398644833428,22,900,272,900/272,False,valid (explained rows differ; seed confounded with split and rows)
+E6,random,,RF,ALL26,0-2,0,2,S1 joint-zero features removed,top5_overlap,5,22,900,272,900/272,False,valid (explained rows differ; seed confounded with split and rows)
+E6,random,,RF,ALL26,0-2,0,2,S2 common explained rows only,kendall_tau_b,0.8808777429467086,26,900,272,272,False,valid (rows matched; split still differs by seed)
+E6,random,,RF,ALL26,0-2,0,2,S2 common explained rows only,spearman,0.9718696397941681,26,900,272,272,False,valid (rows matched; split still differs by seed)
+E6,random,,RF,ALL26,0-2,0,2,S2 common explained rows only,top5_overlap,5,26,900,272,272,False,valid (rows matched; split still differs by seed)
+E6,random,,RF,ALL26,1-2,1,2,"primary (E6/E9 method, all common features)",kendall_tau_b,0.74294670846395,26,267,272,267/272,False,valid (explained rows differ; seed confounded with split and rows)
+E6,random,,RF,ALL26,1-2,1,2,"primary (E6/E9 method, all common features)",spearman,0.8566037735849056,26,267,272,267/272,False,valid (explained rows differ; seed confounded with split and rows)
+E6,random,,RF,ALL26,1-2,1,2,"primary (E6/E9 method, all common features)",top5_overlap,5,26,267,272,267/272,False,valid (explained rows differ; seed confounded with split and rows)
+E6,random,,RF,ALL26,1-2,1,2,S1 joint-zero features removed,kendall_tau_b,0.645021645021645,22,267,272,267/272,False,valid (explained rows differ; seed confounded with split and rows)
+E6,random,,RF,ALL26,1-2,1,2,S1 joint-zero features removed,spearman,0.7639751552795032,22,267,272,267/272,False,valid (explained rows differ; seed confounded with split and rows)
+E6,random,,RF,ALL26,1-2,1,2,S1 joint-zero features removed,top5_overlap,5,22,267,272,267/272,False,valid (explained rows differ; seed confounded with split and rows)
+E6,random,,RF,ALL26,1-2,1,2,S2 common explained rows only,kendall_tau_b,0.7554858934169281,26,267,272,72,False,valid (rows matched; split still differs by seed)
+E6,random,,RF,ALL26,1-2,1,2,S2 common explained rows only,spearman,0.8607204116638079,26,267,272,72,False,valid (rows matched; split still differs by seed)
+E6,random,,RF,ALL26,1-2,1,2,S2 common explained rows only,top5_overlap,5,26,267,272,72,False,valid (rows matched; split still differs by seed)
+E6,random,,RF,ALL26_M4,0-1,0,1,"primary (E6/E9 method, all common features)",kendall_tau_b,0.8311111111111111,22,900,267,900/267,False,valid (explained rows differ; seed confounded with split and rows)
+E6,random,,RF,ALL26_M4,0-1,0,1,"primary (E6/E9 method, all common features)",spearman,0.9261783077796708,22,900,267,900/267,False,valid (explained rows differ; seed confounded with split and rows)
+E6,random,,RF,ALL26_M4,0-1,0,1,"primary (E6/E9 method, all common features)",top5_overlap,5,22,900,267,900/267,False,valid (explained rows differ; seed confounded with split and rows)
+E6,random,,RF,ALL26_M4,0-1,0,1,S1 joint-zero features removed,kendall_tau_b,0.7516339869281047,18,900,267,900/267,False,valid (explained rows differ; seed confounded with split and rows)
+E6,random,,RF,ALL26_M4,0-1,0,1,S1 joint-zero features removed,spearman,0.8658410732714137,18,900,267,900/267,False,valid (explained rows differ; seed confounded with split and rows)
+E6,random,,RF,ALL26_M4,0-1,0,1,S1 joint-zero features removed,top5_overlap,5,18,900,267,900/267,False,valid (explained rows differ; seed confounded with split and rows)
+E6,random,,RF,ALL26_M4,0-1,0,1,S2 common explained rows only,kendall_tau_b,0.8311111111111111,22,900,267,267,False,valid (rows matched; split still differs by seed)
+E6,random,,RF,ALL26_M4,0-1,0,1,S2 common explained rows only,spearman,0.9261783077796708,22,900,267,267,False,valid (rows matched; split still differs by seed)
+E6,random,,RF,ALL26_M4,0-1,0,1,S2 common explained rows only,top5_overlap,5,22,900,267,267,False,valid (rows matched; split still differs by seed)
+E6,random,,RF,ALL26_M4,0-2,0,2,"primary (E6/E9 method, all common features)",kendall_tau_b,0.9377777777777777,22,900,272,900/272,False,valid (explained rows differ; seed confounded with split and rows)
+E6,random,,RF,ALL26_M4,0-2,0,2,"primary (E6/E9 method, all common features)",spearman,0.9875070982396368,22,900,272,900/272,False,valid (explained rows differ; seed confounded with split and rows)
+E6,random,,RF,ALL26_M4,0-2,0,2,"primary (E6/E9 method, all common features)",top5_overlap,5,22,900,272,900/272,False,valid (explained rows differ; seed confounded with split and rows)
+E6,random,,RF,ALL26_M4,0-2,0,2,S1 joint-zero features removed,kendall_tau_b,0.9084967320261439,18,900,272,900/272,False,valid (explained rows differ; seed confounded with split and rows)
+E6,random,,RF,ALL26_M4,0-2,0,2,S1 joint-zero features removed,spearman,0.977296181630547,18,900,272,900/272,False,valid (explained rows differ; seed confounded with split and rows)
+E6,random,,RF,ALL26_M4,0-2,0,2,S1 joint-zero features removed,top5_overlap,5,18,900,272,900/272,False,valid (explained rows differ; seed confounded with split and rows)
+E6,random,,RF,ALL26_M4,0-2,0,2,S2 common explained rows only,kendall_tau_b,0.9377777777777777,22,900,272,272,False,valid (rows matched; split still differs by seed)
+E6,random,,RF,ALL26_M4,0-2,0,2,S2 common explained rows only,spearman,0.9875070982396368,22,900,272,272,False,valid (rows matched; split still differs by seed)
+E6,random,,RF,ALL26_M4,0-2,0,2,S2 common explained rows only,top5_overlap,5,22,900,272,272,False,valid (rows matched; split still differs by seed)
+E6,random,,RF,ALL26_M4,1-2,1,2,"primary (E6/E9 method, all common features)",kendall_tau_b,0.8577777777777779,22,267,272,267/272,False,valid (explained rows differ; seed confounded with split and rows)
+E6,random,,RF,ALL26_M4,1-2,1,2,"primary (E6/E9 method, all common features)",spearman,0.9284497444633731,22,267,272,267/272,False,valid (explained rows differ; seed confounded with split and rows)
+E6,random,,RF,ALL26_M4,1-2,1,2,"primary (E6/E9 method, all common features)",top5_overlap,5,22,267,272,267/272,False,valid (explained rows differ; seed confounded with split and rows)
+E6,random,,RF,ALL26_M4,1-2,1,2,S1 joint-zero features removed,kendall_tau_b,0.7908496732026145,18,267,272,267/272,False,valid (explained rows differ; seed confounded with split and rows)
+E6,random,,RF,ALL26_M4,1-2,1,2,S1 joint-zero features removed,spearman,0.869969040247678,18,267,272,267/272,False,valid (explained rows differ; seed confounded with split and rows)
+E6,random,,RF,ALL26_M4,1-2,1,2,S1 joint-zero features removed,top5_overlap,5,18,267,272,267/272,False,valid (explained rows differ; seed confounded with split and rows)
+E6,random,,RF,ALL26_M4,1-2,1,2,S2 common explained rows only,kendall_tau_b,0.8666666666666667,22,267,272,72,False,valid (rows matched; split still differs by seed)
+E6,random,,RF,ALL26_M4,1-2,1,2,S2 common explained rows only,spearman,0.9284497444633731,22,267,272,72,False,valid (rows matched; split still differs by seed)
+E6,random,,RF,ALL26_M4,1-2,1,2,S2 common explained rows only,top5_overlap,5,22,267,272,72,False,valid (rows matched; split still differs by seed)
+E9,fold,03-19,LGBM,ALL26_M5_SRC,0-2,0,2,"primary (E6/E9 method, all common features)",kendall_tau_b,0.9313725490196078,21,900,900,900,False,valid
+E9,fold,03-19,LGBM,ALL26_M5_SRC,0-2,0,2,"primary (E6/E9 method, all common features)",spearman,0.9882352941176473,21,900,900,900,False,valid
+E9,fold,03-19,LGBM,ALL26_M5_SRC,0-2,0,2,"primary (E6/E9 method, all common features)",top5_overlap,5,21,900,900,900,False,valid
+E9,fold,03-19,LGBM,ALL26_M5_SRC,0-2,0,2,S1 joint-zero features removed,kendall_tau_b,0.8970588235294118,17,900,900,900,False,valid
+E9,fold,03-19,LGBM,ALL26_M5_SRC,0-2,0,2,S1 joint-zero features removed,spearman,0.9779411764705883,17,900,900,900,False,valid
+E9,fold,03-19,LGBM,ALL26_M5_SRC,0-2,0,2,S1 joint-zero features removed,top5_overlap,5,17,900,900,900,False,valid
+E9,fold,03-19,RF,ALL26_M5_SRC,0-1,0,1,"primary (E6/E9 method, all common features)",kendall_tau_b,0.9705882352941175,21,900,900,900,False,valid
+E9,fold,03-19,RF,ALL26_M5_SRC,0-1,0,1,"primary (E6/E9 method, all common features)",spearman,0.9960784313725493,21,900,900,900,False,valid
+E9,fold,03-19,RF,ALL26_M5_SRC,0-1,0,1,"primary (E6/E9 method, all common features)",top5_overlap,5,21,900,900,900,False,valid
+E9,fold,03-19,RF,ALL26_M5_SRC,0-1,0,1,S1 joint-zero features removed,kendall_tau_b,0.9558823529411764,17,900,900,900,False,valid
+E9,fold,03-19,RF,ALL26_M5_SRC,0-1,0,1,S1 joint-zero features removed,spearman,0.9926470588235295,17,900,900,900,False,valid
+E9,fold,03-19,RF,ALL26_M5_SRC,0-1,0,1,S1 joint-zero features removed,top5_overlap,5,17,900,900,900,False,valid
+E9,fold,03-19,RF,ALL26_M5_SRC,0-2,0,2,"primary (E6/E9 method, all common features)",kendall_tau_b,0.9509803921568627,21,900,900,900,False,valid
+E9,fold,03-19,RF,ALL26_M5_SRC,0-2,0,2,"primary (E6/E9 method, all common features)",spearman,0.9908496732026145,21,900,900,900,False,valid
+E9,fold,03-19,RF,ALL26_M5_SRC,0-2,0,2,"primary (E6/E9 method, all common features)",top5_overlap,5,21,900,900,900,False,valid
+E9,fold,03-19,RF,ALL26_M5_SRC,0-2,0,2,S1 joint-zero features removed,kendall_tau_b,0.926470588235294,17,900,900,900,False,valid
+E9,fold,03-19,RF,ALL26_M5_SRC,0-2,0,2,S1 joint-zero features removed,spearman,0.982843137254902,17,900,900,900,False,valid
+E9,fold,03-19,RF,ALL26_M5_SRC,0-2,0,2,S1 joint-zero features removed,top5_overlap,5,17,900,900,900,False,valid
+E9,fold,03-19,RF,ALL26_M5_SRC,1-2,1,2,"primary (E6/E9 method, all common features)",kendall_tau_b,0.9411764705882352,21,900,900,900,False,valid
+E9,fold,03-19,RF,ALL26_M5_SRC,1-2,1,2,"primary (E6/E9 method, all common features)",spearman,0.9895424836601308,21,900,900,900,False,valid
+E9,fold,03-19,RF,ALL26_M5_SRC,1-2,1,2,"primary (E6/E9 method, all common features)",top5_overlap,5,21,900,900,900,False,valid
+E9,fold,03-19,RF,ALL26_M5_SRC,1-2,1,2,S1 joint-zero features removed,kendall_tau_b,0.9117647058823529,17,900,900,900,False,valid
+E9,fold,03-19,RF,ALL26_M5_SRC,1-2,1,2,S1 joint-zero features removed,spearman,0.9803921568627453,17,900,900,900,False,valid
+E9,fold,03-19,RF,ALL26_M5_SRC,1-2,1,2,S1 joint-zero features removed,top5_overlap,5,17,900,900,900,False,valid
+E9,random,,LGBM,ALL26_M5_SRC,0-1,0,1,"primary (E6/E9 method, all common features)",kendall_tau_b,0.96078431372549,21,900,267,900/267,False,valid (explained rows differ; seed confounded with split and rows)
+E9,random,,LGBM,ALL26_M5_SRC,0-1,0,1,"primary (E6/E9 method, all common features)",spearman,0.9934640522875818,21,900,267,900/267,False,valid (explained rows differ; seed confounded with split and rows)
+E9,random,,LGBM,ALL26_M5_SRC,0-1,0,1,"primary (E6/E9 method, all common features)",top5_overlap,4,21,900,267,900/267,False,valid (explained rows differ; seed confounded with split and rows)
+E9,random,,LGBM,ALL26_M5_SRC,0-1,0,1,S1 joint-zero features removed,kendall_tau_b,0.9411764705882352,17,900,267,900/267,False,valid (explained rows differ; seed confounded with split and rows)
+E9,random,,LGBM,ALL26_M5_SRC,0-1,0,1,S1 joint-zero features removed,spearman,0.9877450980392157,17,900,267,900/267,False,valid (explained rows differ; seed confounded with split and rows)
+E9,random,,LGBM,ALL26_M5_SRC,0-1,0,1,S1 joint-zero features removed,top5_overlap,4,17,900,267,900/267,False,valid (explained rows differ; seed confounded with split and rows)
+E9,random,,LGBM,ALL26_M5_SRC,0-1,0,1,S2 common explained rows only,kendall_tau_b,0.9509803921568627,21,900,267,267,False,valid (rows matched; split still differs by seed)
+E9,random,,LGBM,ALL26_M5_SRC,0-1,0,1,S2 common explained rows only,spearman,0.9921568627450982,21,900,267,267,False,valid (rows matched; split still differs by seed)
+E9,random,,LGBM,ALL26_M5_SRC,0-1,0,1,S2 common explained rows only,top5_overlap,4,21,900,267,267,False,valid (rows matched; split still differs by seed)
+E9,random,,LGBM,ALL26_M5_SRC,0-2,0,2,"primary (E6/E9 method, all common features)",kendall_tau_b,0.9411764705882352,21,900,272,900/272,False,valid (explained rows differ; seed confounded with split and rows)
+E9,random,,LGBM,ALL26_M5_SRC,0-2,0,2,"primary (E6/E9 method, all common features)",spearman,0.9908496732026145,21,900,272,900/272,False,valid (explained rows differ; seed confounded with split and rows)
+E9,random,,LGBM,ALL26_M5_SRC,0-2,0,2,"primary (E6/E9 method, all common features)",top5_overlap,4,21,900,272,900/272,False,valid (explained rows differ; seed confounded with split and rows)
+E9,random,,LGBM,ALL26_M5_SRC,0-2,0,2,S1 joint-zero features removed,kendall_tau_b,0.9117647058823529,17,900,272,900/272,False,valid (explained rows differ; seed confounded with split and rows)
+E9,random,,LGBM,ALL26_M5_SRC,0-2,0,2,S1 joint-zero features removed,spearman,0.982843137254902,17,900,272,900/272,False,valid (explained rows differ; seed confounded with split and rows)
+E9,random,,LGBM,ALL26_M5_SRC,0-2,0,2,S1 joint-zero features removed,top5_overlap,4,17,900,272,900/272,False,valid (explained rows differ; seed confounded with split and rows)
+E9,random,,LGBM,ALL26_M5_SRC,0-2,0,2,S2 common explained rows only,kendall_tau_b,0.9313725490196078,21,900,272,272,False,valid (rows matched; split still differs by seed)
+E9,random,,LGBM,ALL26_M5_SRC,0-2,0,2,S2 common explained rows only,spearman,0.9895424836601308,21,900,272,272,False,valid (rows matched; split still differs by seed)
+E9,random,,LGBM,ALL26_M5_SRC,0-2,0,2,S2 common explained rows only,top5_overlap,4,21,900,272,272,False,valid (rows matched; split still differs by seed)
+E9,random,,LGBM,ALL26_M5_SRC,1-2,1,2,"primary (E6/E9 method, all common features)",kendall_tau_b,0.96078431372549,21,267,272,267/272,False,valid (explained rows differ; seed confounded with split and rows)
+E9,random,,LGBM,ALL26_M5_SRC,1-2,1,2,"primary (E6/E9 method, all common features)",spearman,0.9947712418300656,21,267,272,267/272,False,valid (explained rows differ; seed confounded with split and rows)
+E9,random,,LGBM,ALL26_M5_SRC,1-2,1,2,"primary (E6/E9 method, all common features)",top5_overlap,5,21,267,272,267/272,False,valid (explained rows differ; seed confounded with split and rows)
+E9,random,,LGBM,ALL26_M5_SRC,1-2,1,2,S1 joint-zero features removed,kendall_tau_b,0.9411764705882352,17,267,272,267/272,False,valid (explained rows differ; seed confounded with split and rows)
+E9,random,,LGBM,ALL26_M5_SRC,1-2,1,2,S1 joint-zero features removed,spearman,0.9901960784313727,17,267,272,267/272,False,valid (explained rows differ; seed confounded with split and rows)
+E9,random,,LGBM,ALL26_M5_SRC,1-2,1,2,S1 joint-zero features removed,top5_overlap,5,17,267,272,267/272,False,valid (explained rows differ; seed confounded with split and rows)
+E9,random,,LGBM,ALL26_M5_SRC,1-2,1,2,S2 common explained rows only,kendall_tau_b,0.96078431372549,21,267,272,72,False,valid (rows matched; split still differs by seed)
+E9,random,,LGBM,ALL26_M5_SRC,1-2,1,2,S2 common explained rows only,spearman,0.9934640522875818,21,267,272,72,False,valid (rows matched; split still differs by seed)
+E9,random,,LGBM,ALL26_M5_SRC,1-2,1,2,S2 common explained rows only,top5_overlap,5,21,267,272,72,False,valid (rows matched; split still differs by seed)
+E9,random,,RF,ALL26_M5_SRC,0-1,0,1,"primary (E6/E9 method, all common features)",kendall_tau_b,0.8627450980392156,21,900,267,900/267,False,valid (explained rows differ; seed confounded with split and rows)
+E9,random,,RF,ALL26_M5_SRC,0-1,0,1,"primary (E6/E9 method, all common features)",spearman,0.9516339869281046,21,900,267,900/267,False,valid (explained rows differ; seed confounded with split and rows)
+E9,random,,RF,ALL26_M5_SRC,0-1,0,1,"primary (E6/E9 method, all common features)",top5_overlap,5,21,900,267,900/267,False,valid (explained rows differ; seed confounded with split and rows)
+E9,random,,RF,ALL26_M5_SRC,0-1,0,1,S1 joint-zero features removed,kendall_tau_b,0.7941176470588235,17,900,267,900/267,False,valid (explained rows differ; seed confounded with split and rows)
+E9,random,,RF,ALL26_M5_SRC,0-1,0,1,S1 joint-zero features removed,spearman,0.9093137254901962,17,900,267,900/267,False,valid (explained rows differ; seed confounded with split and rows)
+E9,random,,RF,ALL26_M5_SRC,0-1,0,1,S1 joint-zero features removed,top5_overlap,5,17,900,267,900/267,False,valid (explained rows differ; seed confounded with split and rows)
+E9,random,,RF,ALL26_M5_SRC,0-1,0,1,S2 common explained rows only,kendall_tau_b,0.8627450980392156,21,900,267,267,False,valid (rows matched; split still differs by seed)
+E9,random,,RF,ALL26_M5_SRC,0-1,0,1,S2 common explained rows only,spearman,0.9516339869281046,21,900,267,267,False,valid (rows matched; split still differs by seed)
+E9,random,,RF,ALL26_M5_SRC,0-1,0,1,S2 common explained rows only,top5_overlap,5,21,900,267,267,False,valid (rows matched; split still differs by seed)
+E9,random,,RF,ALL26_M5_SRC,0-2,0,2,"primary (E6/E9 method, all common features)",kendall_tau_b,0.9215686274509803,21,900,272,900/272,False,valid (explained rows differ; seed confounded with split and rows)
+E9,random,,RF,ALL26_M5_SRC,0-2,0,2,"primary (E6/E9 method, all common features)",spearman,0.9843137254901962,21,900,272,900/272,False,valid (explained rows differ; seed confounded with split and rows)
+E9,random,,RF,ALL26_M5_SRC,0-2,0,2,"primary (E6/E9 method, all common features)",top5_overlap,5,21,900,272,900/272,False,valid (explained rows differ; seed confounded with split and rows)
+E9,random,,RF,ALL26_M5_SRC,0-2,0,2,S1 joint-zero features removed,kendall_tau_b,0.8823529411764705,17,900,272,900/272,False,valid (explained rows differ; seed confounded with split and rows)
+E9,random,,RF,ALL26_M5_SRC,0-2,0,2,S1 joint-zero features removed,spearman,0.9705882352941178,17,900,272,900/272,False,valid (explained rows differ; seed confounded with split and rows)
+E9,random,,RF,ALL26_M5_SRC,0-2,0,2,S1 joint-zero features removed,top5_overlap,5,17,900,272,900/272,False,valid (explained rows differ; seed confounded with split and rows)
+E9,random,,RF,ALL26_M5_SRC,0-2,0,2,S2 common explained rows only,kendall_tau_b,0.9313725490196078,21,900,272,272,False,valid (rows matched; split still differs by seed)
+E9,random,,RF,ALL26_M5_SRC,0-2,0,2,S2 common explained rows only,spearman,0.9856209150326799,21,900,272,272,False,valid (rows matched; split still differs by seed)
+E9,random,,RF,ALL26_M5_SRC,0-2,0,2,S2 common explained rows only,top5_overlap,5,21,900,272,272,False,valid (rows matched; split still differs by seed)
+E9,random,,RF,ALL26_M5_SRC,1-2,1,2,"primary (E6/E9 method, all common features)",kendall_tau_b,0.8823529411764705,21,267,272,267/272,False,valid (explained rows differ; seed confounded with split and rows)
+E9,random,,RF,ALL26_M5_SRC,1-2,1,2,"primary (E6/E9 method, all common features)",spearman,0.9477124183006538,21,267,272,267/272,False,valid (explained rows differ; seed confounded with split and rows)
+E9,random,,RF,ALL26_M5_SRC,1-2,1,2,"primary (E6/E9 method, all common features)",top5_overlap,5,21,267,272,267/272,False,valid (explained rows differ; seed confounded with split and rows)
+E9,random,,RF,ALL26_M5_SRC,1-2,1,2,S1 joint-zero features removed,kendall_tau_b,0.8235294117647057,17,267,272,267/272,False,valid (explained rows differ; seed confounded with split and rows)
+E9,random,,RF,ALL26_M5_SRC,1-2,1,2,S1 joint-zero features removed,spearman,0.9019607843137255,17,267,272,267/272,False,valid (explained rows differ; seed confounded with split and rows)
+E9,random,,RF,ALL26_M5_SRC,1-2,1,2,S1 joint-zero features removed,top5_overlap,5,17,267,272,267/272,False,valid (explained rows differ; seed confounded with split and rows)
+E9,random,,RF,ALL26_M5_SRC,1-2,1,2,S2 common explained rows only,kendall_tau_b,0.8725490196078429,21,267,272,72,False,valid (rows matched; split still differs by seed)
+E9,random,,RF,ALL26_M5_SRC,1-2,1,2,S2 common explained rows only,spearman,0.9437908496732027,21,267,272,72,False,valid (rows matched; split still differs by seed)
+E9,random,,RF,ALL26_M5_SRC,1-2,1,2,S2 common explained rows only,top5_overlap,5,21,267,272,72,False,valid (rows matched; split still differs by seed)

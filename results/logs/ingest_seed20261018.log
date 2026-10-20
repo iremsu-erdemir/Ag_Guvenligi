@@ -1,0 +1,54 @@
+skip dos-03-15-2022-15-44-32.csv (done)
+[2/19] dos-03-16-2022-13-45-18.csv
+  downloaded dos-03-16-2022-13-45-18.csv.zip (280,898 B, application/zip)
+  dos-03-16-2022-13-45-18.csv: rows=24,422 sample=1,210 labels={'Denial of Service': 24422} (0.2 s)
+[3/19] dos-03-17-2022-16-22-53.csv
+  downloaded dos-03-17-2022-16-22-53.csv.zip (15,257,824 B, application/zip)
+  dos-03-17-2022-16-22-53.csv: rows=1,286,188 sample=64,292 labels={'Denial of Service': 1286188} (7.3 s)
+[4/19] dos-03-18-2022-19-27-05.csv
+  downloaded dos-03-18-2022-19-27-05.csv.zip (30,502,951 B, application/zip)
+  dos-03-18-2022-19-27-05.csv: rows=2,573,974 sample=128,332 labels={'Denial of Service': 2573974} (14.9 s)
+[5/19] dos-03-19-2022-20-01-53.csv
+  downloaded dos-03-19-2022-20-01-53.csv.zip (15,637,439 B, application/zip)
+  dos-03-19-2022-20-01-53.csv: rows=1,297,004 sample=65,139 labels={'Denial of Service': 1297004} (9.7 s)
+[6/19] dos-03-20-2022-14-27-54.csv
+  downloaded dos-03-20-2022-14-27-54.csv.zip (14,998,302 B, application/zip)
+  dos-03-20-2022-14-27-54.csv: rows=1,192,519 sample=59,577 labels={'Denial of Service': 1192519} (6.9 s)
+[7/19] normal-03-15-2022-15-43-44.csv
+  downloaded normal-03-15-2022-15-43-44.csv.zip (35,427,918 B, application/zip)
+  normal-03-15-2022-15-43-44.csv: rows=1,316,832 sample=65,720 labels={'<NA>': 1316832} (11.9 s)
+[8/19] normal-03-16-2022-13-44-27.csv
+  downloaded normal-03-16-2022-13-44-27.csv.zip (37,708,457 B, application/zip)
+  normal-03-16-2022-13-44-27.csv: rows=1,448,637 sample=72,156 labels={'<NA>': 1448637} (9.7 s)
+[9/19] normal-03-17-2022-16-21-30.csv
+  downloaded normal-03-17-2022-16-21-30.csv.zip (120,509,579 B, application/zip)
+  normal-03-17-2022-16-21-30.csv: rows=4,502,798 sample=224,682 labels={'<NA>': 4502798} (28.1 s)
+[10/19] normal-03-18-2022-19-17-31.csv
+  downloaded normal-03-18-2022-19-17-31.csv.zip (130,962,490 B, application/zip)
+  normal-03-18-2022-19-17-31.csv: rows=5,000,001 sample=250,090 labels={'<NA>': 5000001} (33.4 s)
+[11/19] normal-03-18-2022-19-25-48.csv
+  downloaded normal-03-18-2022-19-25-48.csv.zip (120,962,043 B, application/zip)
+  normal-03-18-2022-19-25-48.csv: rows=4,588,221 sample=229,062 labels={'<NA>': 4588221} (27.5 s)
+[12/19] normal-03-19-2022-20-01-16.csv
+  downloaded normal-03-19-2022-20-01-16.csv.zip (42,405,315 B, application/zip)
+  normal-03-19-2022-20-01-16.csv: rows=1,661,764 sample=83,099 labels={'<NA>': 1661764} (10.5 s)
+[13/19] normal-03-20-2022-14-27-30.csv
+  downloaded normal-03-20-2022-14-27-30.csv.zip (26,303,630 B, application/zip)
+  normal-03-20-2022-14-27-30.csv: rows=1,033,881 sample=51,527 labels={'<NA>': 1033881} (6.4 s)
+[14/19] portscanning-03-15-2022-15-44-06.csv
+  downloaded portscanning-03-15-2022-15-44-06.csv.zip (20,211,798 B, application/zip)
+  portscanning-03-15-2022-15-44-06.csv: rows=1,658,370 sample=82,922 labels={'Port Scanning': 1658370} (10.2 s)
+[15/19] portscanning-03-16-2022-13-44-50.csv
+  downloaded portscanning-03-16-2022-13-44-50.csv.zip (21,133,326 B, application/zip)
+  portscanning-03-16-2022-13-44-50.csv: rows=1,754,219 sample=87,639 labels={'Port Scanning': 1754219} (14.5 s)
+skip portscanning-03-17-2022-16-22-53.csv (done)
+[17/19] portscanning-03-18-2022-19-27-05.csv
+  downloaded portscanning-03-18-2022-19-27-05.csv (62,363 B, text/csv)
+  portscanning-03-18-2022-19-27-05.csv: rows=396 sample=12 labels={'Port Scanning': 396} (0.1 s)
+[18/19] portscanning-03-19-2022-20-01-45.csv
+  downloaded portscanning-03-19-2022-20-01-45.csv.zip (5,780,725 B, application/zip)
+  portscanning-03-19-2022-20-01-45.csv: rows=465,907 sample=23,387 labels={'Port Scanning': 465907} (4.0 s)
+[19/19] portscanning-03-20-2022-14-27-49.csv
+  downloaded portscanning-03-20-2022-14-27-49.csv.zip (3,591,278 B, application/zip)
+  portscanning-03-20-2022-14-27-49.csv: rows=291,302 sample=14,554 labels={'Port Scanning': 291302} (2.6 s)
+TOTAL rows over 19 files: 30,147,687

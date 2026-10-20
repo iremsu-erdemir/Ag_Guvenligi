@@ -1,0 +1,23 @@
+usage: run_guarded.py [-h] [--min-free-gb MIN_FREE_GB]
+                      [--max-drop-gb MAX_DROP_GB]
+                      [--max-pagefile-growth-mb MAX_PAGEFILE_GROWTH_MB]
+                      [--min-ram-gb MIN_RAM_GB] [--ram-strikes RAM_STRIKES]
+                      [--interval INTERVAL]
+                      [--pagefile-interval PAGEFILE_INTERVAL] --log LOG --tag
+                      TAG
+                      ...
+
+positional arguments:
+  cmd
+
+options:
+  -h, --help            show this help message and exit
+  --min-free-gb MIN_FREE_GB
+  --max-drop-gb MAX_DROP_GB
+  --max-pagefile-growth-mb MAX_PAGEFILE_GROWTH_MB
+  --min-ram-gb MIN_RAM_GB
+  --ram-strikes RAM_STRIKES
+  --interval INTERVAL
+  --pagefile-interval PAGEFILE_INTERVAL
+  --log LOG
+  --tag TAG

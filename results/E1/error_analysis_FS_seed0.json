@@ -1,0 +1,9 @@
+{
+ "normal_test": 45228,
+ "normal_pred_DoS": 5890,
+ "frac_misclassified_normal_inside_a_train_DoS_interval": 1.0,
+ "frac_normal_inside_DoS_interval": 0.20288316971787387,
+ "recall_normal_inside": 0.3190932868352223,
+ "recall_normal_outside": 0.9899034727615666,
+ "note": "exploratory, RF, feature FIRST_SWITCHED, seed 0; intervals in raw units from training DoS rows; no calendar conversion"
+}

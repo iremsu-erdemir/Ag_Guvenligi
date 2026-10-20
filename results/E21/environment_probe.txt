@@ -1,0 +1,15 @@
+python 3.12.7 | CPython
+os Windows 11 10.0.26300 | AMD64
+pkg numpy              required=2.2.2 installed=2.2.2 OK
+pkg pandas             required=2.2.3 installed=2.2.3 OK
+pkg pyarrow            required=19.0.0 installed=19.0.0 OK
+pkg scipy              required=1.15.1 installed=1.15.1 OK
+pkg scikit-learn       required=1.8.0 installed=1.8.0 OK
+pkg imbalanced-learn   required=0.14.1 installed=0.14.1 OK
+pkg lightgbm           required=4.6.0 installed=4.6.0 OK
+pkg tensorflow         required=2.20.0 installed=2.20.0 OK
+pkg shap               required=0.51.0 installed=0.51.0 OK
+pkg matplotlib         required=3.9.2 installed=3.9.2 OK
+pkg psutil             required=6.0.0 installed=6.0.0 OK
+pkg PyMuPDF            required=None installed=1.26.0 OK
+pkg pytest             required=None installed=9.0.3 OK

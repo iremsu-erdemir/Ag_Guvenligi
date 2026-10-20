@@ -1,0 +1,5 @@
+usage: audit_repo_columns.py [-h] [--header-from HEADER_FROM]
+
+options:
+  -h, --help            show this help message and exit
+  --header-from HEADER_FROM

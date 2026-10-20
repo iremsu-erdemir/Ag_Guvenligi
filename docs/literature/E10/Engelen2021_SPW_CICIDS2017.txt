@@ -1,0 +1,418 @@
+Troubleshooting an Intrusion Detection Dataset:
+           the CICIDS2017 Case Study
+
+                                  Gints Engelen, Vera Rimmer, and Wouter Joosen
+                                                     imec-DistriNet, KU Leuven
+                                                            Leuven, Belgium
+
+                                             Email:{firstname.lastname}@kuleuven.be
+
+   Abstract--Numerous studies have demonstrated the effective-       objectives. Research has shown that many benchmark datasets
+ness of machine learning techniques in application to network        do not adequately represent the real problem of network in-
+intrusion detection. And yet, the adoption of machine learning       trusion detection, discrediting performance numbers achieved
+for securing large-scale network environments remains chal-          in laboratory conditions [1]. As a response, over the last 10
+lenging. The community acknowledges that network security            years the community has collectively devised the criteria that
+presents unique challenges for machine learning, and the lack        reliable research traffic data should meet [2]­[4]. These criteria
+of training data representative of modern traffic remains one        can be seen as objectives of proper dataset generation, be that
+of the most intractable issues. New attempts are continuously        for capturing real traffic or simulating attack scenarios.
+made to develop high quality benchmark datasets and proper
+data collection methodologies. The CICIDS2017 dataset is one            Recently, the Canadian Institute of Cybersecurity released
+of the recent results, created to meet the demanding criterion of    a new dataset ­ CICIDS2017 [5] ­ with the aim to address
+representativeness for network intrusion detection.                  some of the issues that plagued older datasets. CICIDS2017 is
+                                                                     comprised of real traffic generated through simulated interac-
+   In this paper we revisit CICIDS2017 and its data collection       tions between hosts in a controlled infrastructure, which means
+pipeline and analyze correctness, validity and overall utility of    that the resulting network traffic retains basic limitations of a
+the dataset for the learning task. During this in-depth analysis,    simulated environment. Nevertheless, the authors do a great
+we uncover a series of problems with traffic generation, flow        effort to achieve heterogeneity, diversity and completeness
+construction, feature extraction and labelling that severely affect  of the dataset in order to maximize its utility for research
+the aforementioned properties. We investigate the causes of these    purposes. Owing to that promise, CICIDS2017 is growing
+shortcomings and address most of them by applying an improved        in usage in NIDS research [6]­[9]. Crucially, however, the
+data processing methodology. As a result, more than 20 percent       dataset is largely taken at its face value, assuming that a
+of original traffic traces are reconstructed or relabelled. Machine  modern dataset collected with the quality requirements in
+learning benchmarks on the final dataset demonstrate significant     mind indeed satisfies these criteria. As a result, the studies
+improvements. Our study exemplifies how data collection issues       use successful ML evaluations as a sole confirmation of
+may have enormous impact on model evaluation and provides            correctness of CICIDS2017, but do not explicitly validate these
+recommendations for their anticipation and prevention.               results by examining the data. The lack of dedicated analysis
+                                                                     sheds uncertainty on the empirical and theoretical research
+   Index Terms--network intrusion detection, machine learning,       results obtained when leveraging the dataset. We have revisited
+benchmark dataset, data collection.                                  the properties of CICIDS2017 as a NIDS dataset and analyse
+                                                                     to what extent it satisfies the declared requirements.
+                          I. INTRODUCTION
+                                                                        Our contributions can be summarized as follows:
+   Network intrusion detection systems (NIDS) are security              · We perform a thorough methodological manual analysis
+tools strategically deployed in a network environment that
+monitor and interpret internal and external traffic in search              of the raw CICIDS2017 dataset and its respective feature
+for malicious activities. Advances in Machine Learning (ML)                extraction tool in order to review the dataset creation
+over the last decades have enabled NIDS to evolve from simple              pipeline, consisting of attack simulation, flow construc-
+rule-based systems to intelligent automated decision-making                tion, labelling, feature extraction and ML benchmarking.
+engines powered by modern learning algorithms [1]. Despite                 Our investigation reveals errors in attack simulation,
+significant progress in ML-based defensive research, a lot of              feature extraction, labelling and benchmarking of the
+challenges are still open when it comes to NIDS solutions. For             dataset. Moreover, we find out that more than 25% of all
+any data-driven technique, the role of high quality, representa-           flows in the dataset turn out to be meaningless artefacts
+tive datasets cannot be underestimated; this is especially true            carrying no real identifying characteristics. For several
+for NIDS research that has to account for high non-stationarity            attack categories, their fraction reaches 50%, which is
+and strong heterogeneity of network traffic, together with an              significantly beyond an acceptable noise level. Further
+uncontrollable production environment.                                     investigation confirms that the issue is still present in the
+                                                                           newest version of the dataset - CIC-CSE-DS2018.
+   In NIDS research, evaluation on benchmark datasets pri-
+marily serves a two-fold purpose: (i) real-world performance
+estimation of a particular algorithm, and (ii) consistent com-
+parison between different approaches. In this respect, quality
+of data has a decisive influence on valid outcomes of both
+   · We analyse the negative impact of the dataset errors,                  statistical features, graphs, etc. Recently, both datasets started
+      artefacts and mislabelled traces on ML algorithms, and                being considered for adversarial ML research, such as evasion
+      provide insights into why these issues can easily pass                of botnet detection [12]. The conclusions reached by these
+      undetected when using the dataset for NIDS research.                  studies largely rely on correctness and validity of the dataset
+                                                                            in all its forms. There are studies that have analyzed features
+   · Building on these findings, we modify the feature extrac-              used in the dataset [13] and raised the issue of class imbal-
+      tor and regenerate and relabel the CICIDS2017 dataset                 ance [14]. However, these analyses do not address correctness
+      based on the original PCAPs1. Improved correctness and                and validity of the dataset ­ the properties that are strongly
+      reliability of the regenerated dataset are further supported          required to support any research results obtained from the data.
+      by ML benchmarks that reach the highest performance
+      ever reported on these data.                                                   III. MANUAL ANALYSIS AND CORRECTIONS
+
+                 II. DATASET & RELATED WORK                                    We select CICIDS2017 for in-depth analysis based not
+                                                                            only on its growing adoption in the literature, but also on
+   A NIDS dataset is considered reliable when it covers the                 sufficient transparency and reproducibility of its generation
+following properties. It should contain (a) real and (b) valid              process. This section describes the main analysis of the dataset
+network traffic, such that it constitutes complete scenarios that           and its feature extraction tool. Our goal here is to revise the
+can be observed in actual production environments. The benign               aforementioned properties of a good NIDS dataset, which we
+and malicious traces should be (c) correctly labelled, (d)                  do through examining the following dataset creation stages:
+highly variant/diverse in terms of represented services, client
+behaviours and attacks, (e) correctly implemented, according                   · Attack simulation. Most research datasets for NIDS con-
+to commonly accepted standards, and (f) easily updatable,                         tain malicious traces representative of target malicious
+when new services and attacks are introduced. The dataset                         activities. To include a wide variety of attacks, and save
+should also be (g) reproducible, enabling comparison across                       the effort of annotating real traffic, the attacks are often
+different datasets, and (h) shareable, containing no private                      simulated with open source tools or custom scripts.
+information. Finally, a good dataset should be supplied with
+(i) documentation and metadata of data collection, including                   · Flow construction. Raw network traffic is a continuous
+details about the network infrastructure and simulated attack                     data stream that needs to be monitored and analyzed in
+scenarios. CICIDS2017 was created as a response to these                          real time. It is therefore necessary to decide what the
+dataset quality evaluation criteria, and thus is asserted to                      level of granularity will be, i.e. what constitutes a single
+satisfy all of them by design.                                                    input unit for the detection system. Traffic is commonly
+                                                                                  processed at granularity of a flow associated with one
+   The dataset is generated in a complete network topology                        complete network connection.
+with diverse devices and operating systems as a testbed, where
+separate victim and attacker networks communicate over the                     · Labelling. When working with a supervised detection
+Internet. To collect benign traffic that models realistic user                    system, the aim is not only to distinguish between be-
+behaviour, the authors use profiling agents [11] that are trained                 nign and malicious traffic, but to label malicious traffic
+beforehand on network events generated through genuine                            according to the attack class that it belongs to. When
+human interactions in the network. Communication covers all                       training an ML-based classifier for this purpose, it needs
+common available protocols, such as HTTP, HTTPS, FTP,                             to be supplied with example network data from all classes
+SSH and email protocols. In order to fulfil the requirement                       that it needs to be able to detect, along with the correct
+for attack diversity, the authors use the 2016 McAfee report to                   label for each input. When testing the model, comparing
+compose the list of most common attacks: Brute Force attacks,                     correct labels with predicted classes allows to assess the
+Heartbleed attack, Botnet communication, several variants of                      model's performance.
+DoS attacks, DDoS, Infiltration attack and Web attacks. In
+total, the dataset comprises over 2.8 million traffic traces                   · Feature extraction. Traditional ML systems cannot op-
+categorized into 15 classes. Individual traffic traces are repre-                 erate on multidimensional raw traffic data, and instead
+sented by a feature vector of 80 extracted high-level statistical                 require some form of structured input. Therefore, a flow-
+features, manually engineered based on expert knowledge of                        based intrusion detection system would convert each
+traffic characteristics relevant to intrusion detection.                          raw traffic flow to a fixed-length structured vector that
+                                                                                  encapsulates all the important information about the flow
+   Since 2017, plenty of studies have deployed CICIDS2017                         in a form of numerical and/or categorical features. For
+(and its latest version CSE-CIC-IDS2018) for NIDS re-                             instance, a NIDS could extract statistical features of the
+search [6]­[9]. The studied research problems span ML-                            flow, such as total flow duration, total forward pack-
+assisted network intrusion detection, novelty detection,                          ets, average inter-packet arrival time, maximum packet
+anomaly detection, online detection, with a large variety of                      length, and others.
+learning algorithms and traffic representations ­ raw PCAPs,
+                                                                               · ML benchmarks. Since the dataset is meant for design
+   1The regenerated dataset and modified feature extractor can be found at        and optimization of data-driven network security solu-
+downloads.distrinet-research.be/WTMC2021 [10], where we also provide a            tions, the final stage of its creation is performing ML
+more low-level documentation of all our changes.                                  benchmarks. Benchmarking includes designing, training
+                                                                                  and testing one or more ML models on the constructed
+      dataset for a lab evaluation of network intrusion detection.  consistency across multiple flows spanning a single (long)
+      This stage is meant to confirm that the dataset and its       TCP connection. There is however a complex problem in this
+      features are meaningful and appropriate for ML-based          dataset where a TCP appendix timing out can sometimes cause
+      NIDS, and optionally to compare performance of various        the subsequent flow to go in the wrong direction (that is, the
+      algorithms.                                                   Source and Destination features of the flow are swapped). A
+                                                                    detailed description of this phenomenon is however out of
+   Understanding the underlying mechanisms of dataset gen-          scope for this work, and we once again refer the interested
+eration enables researchers and practitioners to properly as-       reader to our detailed documentation [10].
+sess relevance of the data to the problem at hand, foresee
+potential pitfalls of applying ML to these data, and essentially       As we will see in section III-B, the labelling logic used in
+set correct expectations. Dataset documentation is crucial in       this dataset relies on correct flow direction to assign its labels.
+facilitating this analysis, and in case of CICIDS2017 we use        Consequently, when attack flows go in the wrong direction,
+several sources of documentation: (i) the original paper [5], (ii)  they risk being mislabelled as benign.
+the website page describing the dataset and its features [15],
+and (iii) the github page of the feature extraction tool [16].         3) Ignoring RST. According to the specification [17], the
+In the following, we describe our analysis process for each         RST packet is used to reset a TCP connection. We observe,
+dataset generation stage of interest, in the order applied during   however, that the CICFlowMeter tool does not consider the
+our study, and report our findings.                                 RST packet as a valid way to terminate a TCP flow.
+
+A. Flow construction                                                B. Labelling
+
+   CICIDS2017 flows are constructed from raw PCAP files                The authors provide information about the IP addresses
+using the CICFlowMeter tool [16] by the same authors, which         of attackers and victims as well as the time window during
+outputs CSV files where each row corresponds to a flow,             which each attack was executed, which should allow for
+and each flow has 83 (excluding the label) features. They           reproducibility of the labelling logic.
+define a flow as a bidirectional exchange of network packets
+belonging to the same 5-tuple ­ a unique set {source IP ad-            1) Time frames. We found that the time frames reported on
+dress, destination IP address, source port, destination port,       the dataset information page [15] are not precise, therefore we
+transport layer protocol} ­ within a certain time period.           had to tune them to reproduce the labelling. We report these
+                                                                    details along with the new version of the dataset [10].
+   1) TCP "appendices". We analyze the source code of
+CICFlowMeter to understand how each flow is recorded. A                2) Attempted attack flows. A crucial observation is that the
+flow is started upon observing a packet that does not belong        employed labelling strategy relies solely on a flow's source
+to an active flow. A flow is terminated either upon timing out,     and destination IP and a specific data collection window, and
+or when the network connection is closed. In this dataset the       thus labels a traffic flow between an attacker and a victim as
+timeout value was set to 120 seconds. When the underlying           malicious simply on the grounds of being collected at a certain
+network protocol is TCP, CICFlowMeter also considers the            moment in time. Consequently, a resulting flow's content and
+network connection closed (and the corresponding flow com-          characteristics are not verified to ensure that malicious or
+pleted) upon detecting the first packet in the flow that contains   suspicious activity is taking place.
+a FIN flag. We notice that this design decision violates the
+TCP specification [17] that stipulates that a FIN flag merely          We found at least one potential issue with that, which affects
+indicates that the sender is done transmitting data. A TCP          most attack classes. All attacks, except for PortScan, rely on
+connection, however, is only terminated when both sides have        an established TCP connection in order to deploy malicious
+sent a FIN packet to each other.                                    functionality. Within this established TCP connection, there
+                                                                    needs to be some kind of communication in the form of a
+   The result of the misunderstanding of the TCP mechanism          payload for the attack to take place.
+has rather drastic consequences: if a flow is considered ter-
+minated already after the first of the actual two FIN packets,         However, we observe that Web Attack - Brute Force and Web
+any subsequent packets belonging to the same TCP connection         Attack - XSS largely consist of flows that have no data transfer
+will constitute their own flow. These flows mostly consist of       in the forward direction, which means that the attacker never
+just two leftover ACK and FIN packets and are labelled as the       actually executes an attack within those flows. Bot traffic also
+original flow, be that benign or an attack. We will henceforth      contains a large number of failed or empty TCP connections,
+refer to these flows as "TCP appendices", since they constitute     which do not contain meaningful botnet traffic and thus should
+the (superfluous) end of the underlying TCP connection. In          not be labelled as such. Moreover, when a DoS attack brings
+Section IV we show that the TCP appendices are alarmingly           a web server down, making it unable to properly respond
+present, making up 25.9 percent of the entire dataset and study     to new incoming connection requests, these numerous TCP
+their impact.                                                       connections without a HTTP payload are still labelled as an
+                                                                    instance of a HTTP-based DoS attack.
+   2) Timeout and TCP appendices. After a flow times out, a
+subsequent flow with the same 5-tuple maintains the source             We conclude that labelling these examples as attacks is in-
+and destination of the timed out flow, which guarantees             appropriate for the type of a flow-based NIDS which analyzes
+                                                                    each flow in isolation from another and cannot judge whether
+                                                                    an observed failed or empty TCP connection is a part of
+                                                                    a larger ongoing malicious campaign. That is, CICIDS2017
+flows that are generated by a connection initiated by an           of shortcut learning is still an open research problem, we
+attack simulation tool but do not contain any forward data         recommend analyzing the importance of various features used
+transfer should be distinguished from self-contained malicious     in prediction as a sanity check for any feature-based classifier.
+connections. We thus decide to label these flows as `X -
+Attempted', where X refers to the original attack label (IV-B).       We evaluate the issue of shortcut learning at length within
+                                                                   the context of this dataset in Section IV.
+
+C. Attack simulation                                               E. ML benchmarks
+
+   Most attacks are generated by executing an automated tool          The authors of CICIDS2017 evaluate standard ML classi-
+from one or more hosts in the attacker network, while other        fiers [5]: Random Forest (RF), Multi-Layer Perceptron (MLP),
+attacks are executed by Python scripts written by the authors.     K-Nearest Neighbors, etc. Apart from execution speed for
+Some attack categories (such as Bot, Infiltration) assume that     training and testing, they report aggregated performance met-
+the victim host is compromised, after which the victim will        rics for the whole test set, based on the total number of true
+be initiating connections with the attacker.                       positives (TP), false positives (FP) and false negatives (FN):
+                                                                   Precision: the ratio of correctly detected attacks to all traces
+   1) DoS Hulk misimplementation. Our analysis reveals that        classified as malicious T P/(T P + F P );
+the DoS Hulk tool used in this dataset simulation is deprecated    Recall: the ratio of correctly detected attacks to all actually
+and should not be used to execute a DoS attack. The DoS Hulk       malicious traces T P/(T P + F N );
+tool aims to cause the target web-server to keep a connection      F1-score: the harmonic mean of precision and recall.
+open during 110-120 seconds. However, instead of setting the
+Connection header field in the HTTP request to Keep-Alive,            We list a number of issues with the conducted benchmarks,
+this implementation sets it to Close. As a result, the web server  which affect reliability and reproducibility of reported perfor-
+sets the FIN flag on the outgoing HTTP response packet,            mance estimates. First, the lack of per-class performance mea-
+initiating to close the connection. As this renders the DoS        surements, such as a confusion matrix or per-class F1-score,
+Hulk attack ineffective, we do not believe this attack class in    does not allow to fully assess utility of CICIDS2017 for NIDS.
+CICIDS2017 can be used as intended.                                Providing only aggregated precision, recall and F1-score for
+                                                                   a given highly imbalanced dataset obscures effectiveness of
+   2) Diversity. The authors of the dataset ensure diversity       the ML algorithms for different attack classes. Our evaluation
+in benign behaviour and include a wide range of attacks.           shows that a ML-based NIDS fails on numerous flows of
+However, diversity of data within each attack category is not      some of the attacks, encouraging deeper investigation. We
+openly discussed. We are not aware whether the attack tools        provide revised ML benchmarks according to the suggested
+were used with a certain fixed configuration or with varying       methodology in the next section.
+parameters, which affects how representative each attack class
+is of the overall attack strategy. A supervised NIDS trained                                  IV. EVALUATION
+on attack traces that were simulated using one configuration
+of the attack tool may not generalize to other configurations,        In this section we evaluate a Random Forest (RF) classifier
+making NIDS behaviour unpredictable on slightly differing          on the original and corrected datasets and analyze the differ-
+attack implementations.                                            ence. Through these benchmarks we also empirically inves-
+                                                                   tigate the impact of TCP appendices and mislabelled traces
+   For the sake of diversity within a single attack category, we   on ML-based NIDS, and illustrate why it is so challenging to
+recommend combining several tools and their configurations         detect such errors.
+for attack simulation in future research.
+
+D. Feature extraction                                              A. Regenerating the dataset
+
+   The dataset uses flow-level statistical features as a traf-        We analyze the impact of improvements suggested in Sec-
+fic representation. These features are calculated in the CI-       tion III by applying dataset transformations in three subsequent
+CFlowMeter feature extraction tool.                                stages. Table I reports on the number of traces per category
+                                                                   for each transformation step.
+   Shortcut learning. The original CSV files still contain
+attributes such as Flow ID, Source IP, Destination IP, Source         1) Original. We reconstruct the Original dataset with the
+Port, Destination Port, and Timestamp of the flow. Whereas         original CICFlowMeter tool and label it in such a way that it
+using the destination port as a NIDS feature is up for debate,     matches the public dataset version as closely as possible.
+the other attributes should be excluded from the feature
+representation during training. This should prevent a flow-           2) Intermediate: fixing TCP-related issues. We correct flow
+based NIDS from associating a certain timestamp or some            construction errors (III-A) by fixing CICFlowMeter so that the
+host-specific information with a certain class without actually    TCP appendices are systematically reunited with the "head"
+learning the underlying problem.                                   parts of the underlying TCP connections, while also making
+                                                                   sure that an RST packet correctly terminates a flow. Our goal
+   This ties in to a larger problem in ML, where features          here is to have TCP flows accurately reflect their underlying
+unrelated to the underlying problem happen to be the most          TCP connection. Subsequently, we see a sharp decrease in
+discerning between each class. This phenomenon is generally        flow counts across most classes in the second column of
+referred to as shortcut learning. While reliable detection         Table I, where the biggest change happens in classes where
+TABLE I: Structures of the three versions of the dataset (the      TABLE II: RF classifier performance metrics with the test set
+most prominent changes of flow counts in bold blue). *The          ratio 25% (the most impacted attack classes in bold blue).
+"attempted" category combines all Attempted attack flows.          *Test sets of these classes are extremely small [10].
+
+       Label      Original    Intermediate           Final                Label            Original     Intermediate         Final
+                                                                        BENIGN         Pr Re F1        Pr Re F1        Pr Re F1
+     BENIGN       2271326   (appendices fixed)  (payload filter)       FTP-Patator    0.99 0.99 0.99  0.99 0.99 0.99  0.99 0.99 0.99
+ ATTEMPTED*           0          1823964           1823964            SSH-Patator     0.99 0.99 0.99  1.00 1.00 1.00  1.00 1.00 1.00
+                                      0             447362          DoS GoldenEye     0.99 0.98 0.99  1.00 0.99 0.99  1.00 0.99 0.99
+   FTP-Patator      7934            3984              3973              DoS Hulk      0.99 0.99 0.99  0.99 0.99 0.99  0.99 0.99 0.99
+   SSH-Patator      5898            2988              2980         DoS Slowhttptest   0.99 0.99 0.99  0.99 0.99 0.99  1.00 0.99 0.99
+DoS GoldenEye      10293            7647              7567           DoS slowloris    0.98 0.99 0.98  0.97 0.99 0.98  0.99 0.99 0.99
+    DoS Hulk      230124          159048            158469             Heartbleed*    0.99 0.99 0.99  0.99 0.99 0.99  1.00 0.99 0.99
+DoS Slowhttptest    5499            5109              1742         Web Brute Force    1.00 0.67 0.77  1.00 0.67 0.78  1.00 0.89 0.93
+  DoS slowloris     5791            5707              4001         Web Attack XSS*    0.70 0.85 0.77  0.69 0.91 0.78  1.00 0.91 0.95
+    Heartbleed       11              11                11          Web Attack SQL*    0.52 0.11 0.18  0.52 0.16 0.25  1.00 0.67 0.79
+Web Brute Force     1507            1365              151              Infiltration*  0.33 0.07 0.11  0.00 0.00 0.00  0.00 0.00 0.00
+Web Attack XSS       652             679               27                             0.96 0.70 0.81  1.00 0.50 0.66  1.00 0.83 0.91
+Web Attack SQL       21              12                12                   Bot       0.92 0.45 0.60  0.79 0.40 0.53  1.00 0.99 0.99
+    Infiltration     36              48                32               PortScan      0.99 0.99 0.99  0.96 0.97 0.97  0.96 0.97 0.97
+                    1956            2208              738                             0.99 0.99 0.99  1.00 1.00 1.00  1.00 1.00 1.00
+        Bot       158842          159023            159023                DDoS
+     PortScan     128022           95123             95123              Accuracy             0.99            0.99            0.99
+                                                                     Weighted Avg     0.99 0.99 0.99  0.99 0.99 0.99  0.99 0.99 0.99
+      DDoS
+
+TCP connections most often finish with FIN packets. In some           While the aggregated performance metrics at the bottom
+classes we also see an increase of the number of flows. This       of Table II show no difference, the applied transformations
+happens on one hand due to the aforementioned RST packet           have significantly affected NIDS performance for various cat-
+fix, as well as due to the issue described in section III-A2       egories. This illustrates why analyzing the imbalanced dataset
+which caused some malicious traces to be mislabelled as            at the level of aggregated ML metrics is inadequate.
+benign, and which is resolved upon fixing the TCP appendices.
+Note that we did not alter the original flow timeout value.           1) TCP appendix impact. We see that removing appendices
+                                                                   marginally improves performance for some classes, but also
+   3) Final: payload filter. Following our conclusion in III-B2,   gives a performance decrease for other classes. Note that Web
+we apply the payload filter to all classes except for Benign and   Attack - SQL Injection ends up with 12 traces in total, and
+PortScan. This filter ensures that attack classes predominantly    all 3 test traces are mispredicted as Benign. This may be
+contain flows that actually exhibit malicious activity. We notice  due to the attack being hardly distinguishable from benign
+sharp drops in several categories (Table I).                       traces and poorly represented in the training data. For other
+                                                                   classes where performance worsened, the appendices in the
+   Web Attacks: Brute Force and XSS. Manual inspection of          Original dataset are more likely to be classified correctly
+these attacks showed that the large majority of their flows do     than normal attack flows. This points to the model overfitting
+not contain any packet data. The attacks are largely executed      on the appendix instances, memorizing their features instead
+through a select few flows, which each of them containing          of learning actual attack patterns. The model will be able
+many brute force or XSS attempts.                                  to overfit to such data only if (1) appendices of different
+                                                                   attack classes can be differentiated, and (2) appendices can be
+   Bot. Manual inspection showed that when the infected            distinguished from regular flows of the same class. To assess
+victims attempt to connect to the Botnet master, they are          whether these conditions hold, we apply extensive feature
+rejected in 2 out of 3 cases. These rejected connections carry     importance measurements for the RF classifier, the details of
+no meaningful malicious content, and were thus relabelled.         which can be found online [10].
+
+   DoS: Slowhttptest and Slowloris. With both attacks, our            TCP appendix features indeed have widely varying distribu-
+inspection reveals a large amount of failed TCP connections.       tions across different classes, and most importantly, in all cases
+Unlike with Bot, this can be explained by the attack strategy      these features do not have any semantic connection with the
+itself, which appears to have succeeded at bringing the victim     intended malicious activity, but rather stem from the specifics
+server down, at which point it is no longer able to respond to     of the used attack tools. We find that the model overfits
+incoming connection requests.                                      through shortcut learning: it uses four prominent but largely
+                                                                   irrelevant features to crisply differentiate between appendices
+B. Experimental results                                            of different classes (Fwd Header Len, Total Fwd Pkt, Min Seg
+                                                                   Size Fwd, and Init Win bytes Fwd), and mainly two features
+   We perform ML benchmarks on the three dataset ver-              (SYN Flag Count, Bwd Pkt Len Mean) to separate appendices
+sions following the evaluation methodology introduced in           from regular flows.
+Section III-E and report results of RF ­ the classifier with
+the best average F1-Score ­ in Table II. For these experiments        2) Payload filter impact. The final transformation through
+we decided to assign all "Attempted" flows to the BENIGN           the targeted payload filter triggers a large change towards
+category. We used a train-test split of 75-25. For the source      much higher performance on Brute Force, XSS and Bot at-
+code, hyperparameter details and random seeds we refer the
+reader to our extended documentation [10]. Note that results
+of the analysis might differ based on the used ML model.
+tacks. This indicates that Bot flows without an established TCP      decision when selecting data for lab evaluations, but also ­
+connection were a source of confusion for the RF classifier.
+Our experiments revealed that the presence of RST packets            crucially ­ sets correct expectations and overall contributes
+was a learned shortcut for Bot traffic in the Original dataset,
+which means that the classifier learned to recognise failed TCP      to designing better security solutions. We expect our findings
+connections instead of actual Botnet traffic. In the Final dataset
+with near-perfect benchmark results the absence of RST was           and recommendations to support researchers and practitioners
+an important Bot traffic feature.
+                                                                     in the pursuit of better datasets and evaluation approaches.
+   We also see no significant change in performance for DoS
+Slowhttptest, despite the large (almost 70%) decrease in total                            VI. ACKNOWLEDGMENTS
+number of flows. However, through additional feature impor-
+tance analysis we see that the model starts to learn actually           We thank Jin Li for providing us with the labelling code.
+relevant features, such as Inter-packet arrival time. Given that
+a DoS Slowhttptest attack sends intermittent fragmented HTTP         We also thank Lieven Desmet for proofreading the paper and
+packets, this feature is a strong indicator of this type of attack,
+and is something a human operator would look for as well.            for his helpful insights, and the reviewers for their valuable
+
+   The experiments further confirm that aggregated ML metrics        suggestions. This research is funded by the Research Fund KU
+computed on a largely imbalanced multi-class dataset are
+inadequate to judge its utility for NIDS. Class-based metrics,       Leuven and by the Flemish Research Programme Cybersecu-
+feature importance analysis and manual investigation of mis-
+predictions are crucial in performance evaluation and will aid       rity.
+in bringing attention to suspicious data points and spurious
+correlations that would otherwise have gone unnoticed.                                            REFERENCES
+
+                           V. CONCLUSION                              [1] H. Hindy, D. Brosset, E. Bayne, A. K. Seeam, C. Tachtatzis, R. Atkin-
+                                                                           son, and X. Bellekens, "A taxonomy of network threats and the effect
+   In this paper we revised the creation process of the widely             of current datasets on intrusion detection systems," IEEE Access, vol. 8,
+adopted CICIDS2017 dataset. Through analyzing traffic gen-                 pp. 104 650­104 675, 2020.
+eration, attack simulation, flow construction, feature extrac-
+tion, labeling and benchmarking stages of data collection,            [2] I. Sharafaldin, A. Gharib, A. H. Lashkari, and A. A. Ghorbani, "Towards
+we discovered a series of problems that violate some of                    a reliable intrusion detection benchmark dataset," Software Networking,
+the established properties of a high quality NIDS dataset.                 vol. 2018, no. 1, pp. 177­200, 2018.
+The misimplementation of the DoS Hulk attack, the misun-
+derstanding of the TCP protocol in flow construction and              [3] E. K. Viegas, A. O. Santin, and L. S. Oliveira, "Toward a reliable
+errors in feature extraction by the flawed CICFlowMeter tool               anomaly-based intrusion detection in real-world environments," Com-
+violate the requirement for correct implementation of network              puter Networks, vol. 127, pp. 200­216, 2017.
+traffic. Notwithstanding the great effort by the CICIDS2017
+team to provide documentation on the infrastructure and data          [4] M. Ring, S. Wunderlich, D. Scheuring, D. Landes, and A. Hotho, "A
+collection, we observed a lack of documentation concerning                 survey of network-based intrusion detection data sets," Computers &
+flow construction and parameters of attacks. Moreover, an                  Security, vol. 86, pp. 147­167, 2019.
+overly general labelling strategy without additional validation
+of malicious traces caused a significant number of flows              [5] I. Sharafaldin, A. H. Lashkari, and A. A. Ghorbani, "Toward generating
+to be mislabelled. We correct the CICFlowMeter tool, and                   a new intrusion detection dataset and intrusion traffic characterization."
+regenerate and relabel the new version of CICIDS2017 based                 in ICISSP, 2018, pp. 108­116.
+on the original traffic. Refined machine learning benchmarks
+and feature importance analysis indicate improved validity and        [6] L. Leichtnam, E. Totel, N. Prigent, and L. Me´, "Sec2graph: Network
+utility of the dataset. Crucially, our preliminary investigation           attack detection based on novelty detection on graph structured data," in
+into CSE-CIC-IDS2018, the successor of CICIDS2017, also                    International Conference on Detection of Intrusions and Malware, and
+revealed errors in flow construction. We strongly recommend                Vulnerability Assessment. Springer, 2020, pp. 238­258.
+to further analyze this dataset and only use the corrected
+version of CICFlowMeter for flow-based analysis.                      [7] A. Rosay, F. Carlier, and P. Leroux, "MLP4NIDS: An efficient MLP-
+                                                                           Based network intrusion detection for CICIDS2017 dataset," in Inter-
+   We introduced an "Attempted" label for each attack class in             national Conference on Machine Learning for Networking. Springer,
+order to decouple intent from effect. As this dichotomy applies            2019, pp. 240­254.
+to many security datasets, future research should investigate
+its other possible sources and devise appropriate practices.          [8] D. Stiawan, M. Y. B. Idris, A. M. Bamhdi, R. Budiarto et al., "CICIDS-
+                                                                           2017 dataset feature analysis with information gain for anomaly detec-
+   Our analysis provides more insight into the process of                  tion," IEEE Access, vol. 8, pp. 132 911­132 921, 2020.
+dataset creation, which not only allows one to make informed
+                                                                      [9] J. L. Leevy and T. M. Khoshgoftaar, "A survey and analysis of intrusion
+                                                                           detection models based on CSE-CIC-IDS2018 big data," Journal of Big
+                                                                           Data, vol. 7, no. 1, pp. 1­19, 2020.
+
+                                                                     [10] "Extended documentation of the corrected CICFlowMeter, generated
+                                                                           CICIDS dataset, and the source code of the paper," https://downloads.
+                                                                           distrinet-research.be/WTMC2021.
+
+                                                                     [11] A. Gharib, I. Sharafaldin, A. H. Lashkari, and A. A. Ghorbani, "An eval-
+                                                                           uation framework for intrusion detection dataset," in 2016 International
+                                                                           Conference on Information Science and Security (ICISS). IEEE, 2016,
+                                                                           pp. 1­6.
+
+                                                                     [12] G. Apruzzese, M. Colajanni, and M. Marchetti, "Evaluating the effec-
+                                                                           tiveness of adversarial attacks against botnet detectors," in 2019 IEEE
+                                                                           18th International Symposium on Network Computing and Applications
+                                                                           (NCA). IEEE, 2019, pp. 1­8.
+
+                                                                     [13] I. Sharafaldin, A. H. Lashkari, and A. A. Ghorbani, "A detailed analysis
+                                                                           of the CICIDS2017 data set," in International Conference on Informa-
+                                                                           tion Systems Security and Privacy. Springer, 2018, pp. 172­188.
+
+                                                                     [14] A. Abdullah Alfrhan, R. Hamad Alhusain, and R. Ulah Khan, "SMOTE:
+                                                                           Class imbalance problem in intrusion detection system," in 2020 Inter-
+                                                                           national Conference on Computing and Information Technology (ICCIT-
+                                                                           1441), 2020, pp. 1­5.
+
+                                                                     [15] C. I. for Cybersecurity, "Intrusion detection evaluation dataset (CI-
+                                                                           CIDS2017)," https://www.unb.ca/cic/datasets/ids-2017.html, 2017, ac-
+                                                                           cessed: 2021-01-22.
+
+                                                                     [16] "CICFlowMeter tool," https://www.unb.ca/cic/research/applications.
+                                                                           html, accessed: 2021-01-09.
+
+                                                                     [17] J. Postel et al., "RFC 793: Transmission control protocol specification,"
+                                                                           1981.
+

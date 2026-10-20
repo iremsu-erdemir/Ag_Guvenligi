@@ -1,0 +1,11 @@
+loaded 301,472 rows; classes {'Denial of Service': 64102, 'None': 195731, 'Port Scanning': 41639}
+R         LGBM F12_RF seed=0 acc=0.9978 macroF1=0.9978 mcc=0.9966 repoAcc=0.9985 fit=1.31s
+R         LGBM F12_RF seed=1 acc=0.7767 macroF1=0.7487 mcc=0.7209 repoAcc=0.8512 fit=1.51s
+R         LGBM F12_RF seed=2 acc=0.8473 macroF1=0.8395 mcc=0.7989 repoAcc=0.8982 fit=2.37s
+R         LGBM F12_RF seed=3 acc=0.8306 macroF1=0.8195 mcc=0.7797 repoAcc=0.8871 fit=1.51s
+R         LGBM F12_RF seed=4 acc=0.8029 macroF1=0.7876 mcc=0.7475 repoAcc=0.8686 fit=1.43s
+C         LGBM F12_RF seed=0 acc=0.9986 macroF1=0.8129 mcc=0.9381 repoAcc=0.9991 fit=1.45s
+C         LGBM F12_RF seed=1 acc=0.9993 macroF1=0.9243 mcc=0.9667 repoAcc=0.9995 fit=1.37s
+C         LGBM F12_RF seed=2 acc=0.9988 macroF1=0.8072 mcc=0.9440 repoAcc=0.9992 fit=2.12s
+C         LGBM F12_RF seed=3 acc=0.9989 macroF1=0.8402 mcc=0.9472 repoAcc=0.9992 fit=1.44s
+C         LGBM F12_RF seed=4 acc=0.9992 macroF1=0.8040 mcc=0.9632 repoAcc=0.9995 fit=1.55s

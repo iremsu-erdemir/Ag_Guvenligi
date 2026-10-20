@@ -1,0 +1,141 @@
+{
+ "_comment": "E1 (docs/E1_design.md). 12 conditions x {RF, LGBM, DUMMY} x 5 seeds on the record-level dedup 1% sample. Conditions ALL26/ALL26_M3/ALL26_M4/FOUR added on user request (18 Oct 2026).",
+ "data": {
+  "sample_dir": "data/interim/simargl2022_sample_u0.05_seed20261018_dedup_v1",
+  "sample_frac": 0.01,
+  "sample_note": "Same SAMPLE_U as E0; E0's 1% sample minus record-level duplicates (301,472 -> 243,743 rows)."
+ },
+ "noise_seed": 12345,
+ "seeds": [
+  0,
+  1,
+  2,
+  3,
+  4
+ ],
+ "feature_sets": {
+  "ALL26": [
+   "FLOW_DURATION_MILLISECONDS",
+   "FIRST_SWITCHED",
+   "TOTAL_FLOWS_EXP",
+   "TCP_WIN_MSS_IN",
+   "LAST_SWITCHED",
+   "TCP_WIN_MAX_IN",
+   "TCP_WIN_MIN_IN",
+   "TCP_WIN_MIN_OUT",
+   "PROTOCOL",
+   "TCP_WIN_MAX_OUT",
+   "TCP_FLAGS",
+   "TCP_WIN_SCALE_OUT",
+   "TCP_WIN_SCALE_IN",
+   "SRC_TOS",
+   "DST_TOS",
+   "FLOW_ID",
+   "L4_SRC_PORT",
+   "L4_DST_PORT",
+   "MIN_IP_PKT_LEN",
+   "MAX_IP_PKT_LEN",
+   "TOTAL_PKTS_EXP",
+   "TOTAL_BYTES_EXP",
+   "IN_BYTES",
+   "IN_PKTS",
+   "OUT_BYTES",
+   "OUT_PKTS"
+  ],
+  "ALL26_M3": [
+   "FLOW_DURATION_MILLISECONDS",
+   "TCP_WIN_MSS_IN",
+   "TCP_WIN_MAX_IN",
+   "TCP_WIN_MIN_IN",
+   "TCP_WIN_MIN_OUT",
+   "PROTOCOL",
+   "TCP_WIN_MAX_OUT",
+   "TCP_FLAGS",
+   "TCP_WIN_SCALE_OUT",
+   "TCP_WIN_SCALE_IN",
+   "SRC_TOS",
+   "DST_TOS",
+   "FLOW_ID",
+   "L4_SRC_PORT",
+   "L4_DST_PORT",
+   "MIN_IP_PKT_LEN",
+   "MAX_IP_PKT_LEN",
+   "TOTAL_PKTS_EXP",
+   "TOTAL_BYTES_EXP",
+   "IN_BYTES",
+   "IN_PKTS",
+   "OUT_BYTES",
+   "OUT_PKTS"
+  ],
+  "ALL26_M4": [
+   "FLOW_DURATION_MILLISECONDS",
+   "TCP_WIN_MSS_IN",
+   "TCP_WIN_MAX_IN",
+   "TCP_WIN_MIN_IN",
+   "TCP_WIN_MIN_OUT",
+   "PROTOCOL",
+   "TCP_WIN_MAX_OUT",
+   "TCP_FLAGS",
+   "TCP_WIN_SCALE_OUT",
+   "TCP_WIN_SCALE_IN",
+   "SRC_TOS",
+   "DST_TOS",
+   "L4_SRC_PORT",
+   "L4_DST_PORT",
+   "MIN_IP_PKT_LEN",
+   "MAX_IP_PKT_LEN",
+   "TOTAL_PKTS_EXP",
+   "TOTAL_BYTES_EXP",
+   "IN_BYTES",
+   "IN_PKTS",
+   "OUT_BYTES",
+   "OUT_PKTS"
+  ],
+  "FOUR": [
+   "TOTAL_FLOWS_EXP",
+   "FIRST_SWITCHED",
+   "LAST_SWITCHED",
+   "FLOW_ID"
+  ],
+  "THREE": [
+   "TOTAL_FLOWS_EXP",
+   "FIRST_SWITCHED",
+   "LAST_SWITCHED"
+  ],
+  "TFE": [
+   "TOTAL_FLOWS_EXP"
+  ],
+  "FS": [
+   "FIRST_SWITCHED"
+  ],
+  "LS": [
+   "LAST_SWITCHED"
+  ],
+  "F15": [
+   "FLOW_DURATION_MILLISECONDS",
+   "FIRST_SWITCHED",
+   "TOTAL_FLOWS_EXP",
+   "TCP_WIN_MSS_IN",
+   "LAST_SWITCHED",
+   "TCP_WIN_MAX_IN",
+   "TCP_WIN_MIN_IN",
+   "TCP_WIN_MIN_OUT",
+   "PROTOCOL",
+   "TCP_WIN_MAX_OUT",
+   "TCP_FLAGS",
+   "TCP_WIN_SCALE_OUT",
+   "TCP_WIN_SCALE_IN",
+   "SRC_TOS",
+   "DST_TOS"
+  ],
+  "CTRL_FLOW_ID": [
+   "FLOW_ID"
+  ],
+  "CTRL_DURATION": [
+   "FLOW_DURATION_MILLISECONDS"
+  ],
+  "CTRL_NOISE": [
+   "RANDOM_NOISE"
+  ]
+ }
+}

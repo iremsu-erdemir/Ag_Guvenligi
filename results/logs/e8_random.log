@@ -1,0 +1,3 @@
+loaded 243,743 rows {'Denial of Service': 51347, 'None': 150758, 'Port Scanning': 41638}; config 39362918ea9d6122
+{"tag": "random", "status": "stopped_low_disk", "returncode": 1, "seconds": 35.1, "free_gb_start": 1.196, "free_gb_min": 0.268, "free_gb_end": 0.27, "cmd": "C:/Users/erdem/AppData/Local/Programs/Python/Python312/python.exe -u -m xai_ids_audit.e1_pipeline --config ../configs/e8.json --models RF LGBM --out ../results/E8/random/runs.jsonl"}
+guard_exit=4

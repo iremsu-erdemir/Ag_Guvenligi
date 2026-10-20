@@ -1,0 +1,8 @@
+usage: e5_pipeline.py [-h] [--config CONFIG] [--models MODELS [MODELS ...]]
+                      [--out OUT]
+
+options:
+  -h, --help            show this help message and exit
+  --config CONFIG
+  --models MODELS [MODELS ...]
+  --out OUT

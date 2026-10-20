@@ -1,0 +1,1316 @@
+arXiv:1807.07838v4 [cs.CR] 12 Sep 2019    TESSERACT: Eliminating Experimental Bias in Malware Classification
+                                                                          across Space and Time
+
+                                        Feargus Pendlebury, Fabio Pierazzi, Roberto Jordaney, Johannes Kinder§, Lorenzo Cavallaro
+                                                                                     King's College London
+
+                                                                            Royal Holloway, University of London
+                                                                               § Bundeswehr University Munich
+
+                                                                Abstract                                     When the experimental setup allows a classifier to train on
+                                                                                                             what is effectively future knowledge, the reported results be-
+                                        Is Android malware classification a solved problem? Pub-             come biased [2, 36].
+                                        lished F1 scores of up to 0.99 appear to leave very little room
+                                        for improvement. In this paper, we argue that results are com-          This issue is widespread in the security community and
+                                        monly inflated due to two pervasive sources of experimental          affects multiple security domains. In this paper, we focus on
+                                        bias: spatial bias caused by distributions of training and test-     Android malware and claim that there is an endemic issue
+                                        ing data that are not representative of a real-world deployment;     in that Android malware classifiers [4, 13, 18, 22, 33, 49, 56,
+                                        and temporal bias caused by incorrect time splits of training        57] (including our own work) are not evaluated in settings
+                                        and testing sets, leading to impossible configurations. We           representative of real-world deployments. We choose Android
+                                        propose a set of space and time constraints for experiment de-       because of the availability of (a) a public, large-scale, and
+                                        sign that eliminates both sources of bias. We introduce a new        timestamped dataset (AndroZoo [3]) and (b) algorithms that
+                                        metric that summarizes the expected robustness of a classifier       are feasible to reproduce (where all [33] or part [4] of the
+                                        in a real-world setting, and we present an algorithm to tune         code has been released).
+                                        its performance. Finally, we demonstrate how this allows us
+                                        to evaluate mitigation strategies for time decay such as active         We identify experimental bias in two dimensions, space and
+                                        learning. We have implemented our solutions in TESSERACT,            time. Spatial bias refers to unrealistic assumptions about the
+                                        an open source evaluation framework for comparing mal-               ratio of goodware to malware in the data. The ratio of good-
+                                        ware classifiers in a realistic setting. We used TESSERACT           ware to malware is domain-specific, but it must be enforced
+                                        to evaluate three Android malware classifiers from the liter-        consistently during the testing phase to mimic a realistic sce-
+                                        ature on a dataset of 129K applications spanning over three          nario. For example, measurement studies on Android suggest
+                                        years. Our evaluation confirms that earlier published results        that most apps in the wild are goodware [21, 30], whereas
+                                        are biased, while also revealing counter-intuitive performance       for (desktop) software download events most URLs are mali-
+                                        and showing that appropriate tuning can lead to significant          cious [31,41]. Temporal bias refers to temporally inconsistent
+                                        improvements.                                                        evaluations which integrate future knowledge about the test-
+                                                                                                             ing objects into the training phase [2, 36] or create unrealistic
+                                        1 Introduction                                                       settings. This problem is exacerbated by families of closely
+                                                                                                             related malware, where including even one variant in the train-
+                                        Machine learning has become a standard tool for malware re-          ing set may allow the algorithm to identify many variants in
+                                        search in the academic security community: it has been used          the testing.
+                                        in a wide range of domains including Windows malware [12,
+                                        34, 51], PDF malware [27, 32], malicious URLs [28, 48], ma-             We believe that the pervasiveness of these issues is due to
+                                        licious JavaScript [11, 43], and Android malware [4, 22, 33].        two main reasons: first, possible sources of evaluation bias are
+                                        With tantalizingly high performance figures, it seems malware        not common knowledge; second, accounting for time com-
+                                        should be a problem of the past.                                     plicates the evaluation and does not allow a comparison to
+                                                                                                             other approaches using headline evaluation metrics such as
+                                           Malware classifiers operate in dynamic contexts. As mal-          the F1-Score or AUROC. We address these issues in this paper
+                                        ware evolves and new variants and families appear over time,         by systematizing evaluation bias for Android malware classi-
+                                        prediction quality decays [26]. Therefore, temporal consis-          fication and providing new constraints for sound experiment
+                                        tency matters for evaluating the effectiveness of a classifier.      design along with new metrics and tool support.
+
+                                            *Equal contribution.                                                Prior work has investigated challenges and experimental
+                                                                                                             bias in security evaluations [2, 5, 36, 44, 47, 54]. The base-rate
+
+                                                                                                          1
+fallacy [5] describes how evaluation metrics such as TPR and          the conditions in a real-world deployment and can have a
+FPR are misleading in intrusion detection, due to significant         misleading impact (bias) on evaluations. We do not intend
+class imbalance (most traffic is benign); in contrast, we iden-       it to relate to the classifier bias/variance trade-off [8] from
+tify and address experimental settings that give misleading           traditional machine learning terminology.
+results regardless of the adopted metrics--even when correct
+metrics are reported. Sommer and Paxson [47], Rossow et               2 Android Malware Classification
+al. [44], and van der Kouwe et al. [54] discuss possible guide-
+lines for sound security evaluations; but none of these works         We focus on Android malware classification. In §2.1 we intro-
+identify temporal and spatial bias, nor do they quantify the          duce the reference approaches evaluated, in §2.2 we discuss
+impact of errors on classifier performance. Allix et al. [2]          the domain-specific prevalence of malware, and in §2.3 we
+and Miller et al. [36] identify an initial temporal constraint in     introduce the dataset used throughout the paper.
+Android malware classification, but we show that even results
+of recent work following their guidelines (e.g., [33]) suffer         2.1 Reference Algorithms
+from other temporal and spatial bias (§4.4). To the best of
+our knowledge, we are the first to identify and address these         To assess experimental bias (§3), we consider two high-profile
+sources of bias with novel, actionable constraints, metrics,          machine learning-driven techniques for Android malware clas-
+and tool support (§4).                                                sification, both published recently in top-tier security confer-
+                                                                      ences. The first approach is ALG1 [4], a linear support vector
+   This paper makes the following contributions:                      machine (SVM) on high-dimensional binary feature vectors
+   · We identify temporal bias associated with incorrect train-       engineered with a lightweight static analysis. The second
+                                                                      approach is ALG2 [33], a Random Forest (RF) applied to fea-
+      test splits (§3.2) and spatial bias related to unrealistic      tures engineered by modeling caller-callee relationships over
+      assumptions in dataset distribution (§3.3). We experi-          Android API methods as Markov chains. We choose ALG1
+      mentally verify on a dataset of 129K apps (with 10% mal-        and ALG2 as they build on different types of static analy-
+      ware) that, due to bias, performance can decrease up to         sis to generate feature spaces capturing Android application
+      50% in practice (§3.1) in two well-known Android mal-           characteristics at different levels of abstraction; furthermore,
+      ware classifiers, DREBIN [4] and MAMADROID [33],                they use different machine learning algorithms to learn de-
+      which we refer to as ALG1 and ALG2, respectively.               cision boundaries between benign and malicious Android
+   · We propose novel building blocks for more robust eval-           apps in the given feature space. Thus, they represent a broad
+      uations of malware classifiers: a set of spatio-temporal        design space and support the generality of our methodology
+      constraints to be enforced in experimental settings (§4.1);     for characterizing experimental bias. For a sound experimen-
+      a new metric, AUT, that captures a classifier's robust-         tal baseline, we reimplemented ALG1 following the detailed
+      ness to time decay in a single number and allows for            description in the paper; for ALG2, we relied on the imple-
+      the fair comparison of different algorithms (§4.2); and         mentation provided by its authors. We replicated the baseline
+      a novel tuning algorithm that empirically optimizes the         results for both approaches. After identifying and quantifying
+      classification performance, when malware represents the         the impact of experimental bias (§3), we propose specific con-
+      minority class (§4.3). We compare the performance of            straints and metrics to allow fair and unbiased comparisons
+      ALG1 [4], ALG2 [33] and DL [22] (a deep learning-               (§4). Since ALG1 and ALG2 adopt traditional ML algorithms,
+      based approach), and show how removing bias can pro-            in §4 we also consider DL [22], a deep learning-based ap-
+      vide counter-intuitive results on real performance (§4.4).      proach that takes as input the same features as ALG1 [4]. We
+   · We implement and publicly release the code of our                include DL because the latent feature space of deep learning
+      methodology (§4), TESSERACT, and we further demon-              approaches can capture different representations of the input
+      strate how our findings can be used to evaluate                 data [19], which may affect their robustness to time decay.
+      performance-cost trade-offs of solutions to mitigate time       We replicate the baseline results for DL reported in [22] by
+      decay such as active learning (§5).                             re-implementing its neural network architecture and by using
+                                                                      the same input features as for ALG1.
+   TESSERACT can assist the research community in pro-
+ducing comparable results, revealing counter-intuitive perfor-           It speaks to the scientific standards of these papers that
+mance, and assessing a classifier's prediction qualities in an        we were able to replicate the experiments; indeed, we would
+industrial deployment (§6).                                           like to emphasize that we do not criticize them specifically.
+                                                                      We use these approaches for our evaluation because they are
+   We believe that our methodology also creates an opportu-           available and offer stable baselines.
+nity to evaluate the extent to which spatio-temporal experi-
+mental bias affects security domains other than Android mal-             We report details on the hyperparameters of the reimple-
+ware, and we encourage the security community to embrace              mented algorithms in Appendix A.1.
+its underpinning philosophy.
+                                                                      2.2 Estimating in-the-wild Malware Ratio
+   Use of the term "bias": We use (experimental) bias to
+refer to the details of an experimental setting that depart from      The proportion of malware in the dataset can greatly affect
+                                                                      the performance of the classifier (§3). Hence, unbiased experi-
+
+                                                                   2
+ments require a dataset with a realistic percentage of malware              11000                                        8745        Training Testing                                                                                                                                                          Goodware
+over goodware; on an already existing dataset, one may en-                  10500                                                                                                                                                                                                                              Malware
+force such a ratio by, for instance, downsampling the majority              10000
+class (§3.3). Each malware domain has its own, often unique,                                                       6066                    6345                                                                                                                  5818  6368
+ratio of malware to goodware typically encountered in the                    9500
+wild. First, it is important to know if malware is a minority,               9000                            5081              4788                                                                                                                                                            4881
+majority, or an equal-size class as goodware. For example,                   8500
+malware is the minority class in network traffic [5] and An-                 8000    3440        3485  4101                          4176                                                                                                            3478  3959              4052
+droid [30], but it is the majority class in binary download                  7500
+events [41]. On the one hand, the estimation of the percentage               7000          3067                                                                                                                        2768  3077  2932  3010  3289                                2806  3027
+of malware in the wild for a given domain is a non-trivial task.             6500
+On the other hand, measurement papers, industry telemetry,                   6000                                                                                                        1888  1838  1953  2098  2521
+and publicly-available reports may all be leveraged to obtain                5500
+realistic estimates.                                                         5000                      485   608   724   1072  499         591   145 1305  147 1444  144 1564  129 1231                                                                    476   635   612                     564   148 1377  81 758  23 190
+                                                                             4500
+   In the Android landscape, malware represents 6%­18.8%                     4000    383   263   381                                 399                                                 215   183   221   216   275   272   354   313   374   369   344                     452   278   352                                   8 67
+of all the apps, according to different sources: a key indus-                3500
+trial player1 reported the ratio as approximately 6%, whereas                3000
+the AndRadar measurement study [30] reports around 8% of                     2500
+Android malware in the wild. The 2017 Google's Android                       2000
+security report [21] suggests 6­10% malware, whereas an                      1500
+analysis of the metadata of the AndroZoo dataset [3] totaling                1000
+almost 8M Android apps updated regularly, reveals an inci-
+dence of 18.8% of malicious apps. The data suggests that, in                   500
+the Android domain, malware is the minority class. In this                        0
+work, we decide to stabilize its percentage to 10% (a de-facto
+average across the various estimates), with per-month values                         J FMAM J J A S OND J FMAM J J A S OND J FMAM J J A S OND
+between 8% and 12%. Settling on an average overall ratio of
+10% Android malware also allows us to collect a dataset with                                                       2014                                                                                    2015                                                                    2016
+a statistically sound number of per-month malware. An ag-
+gressive undersampling would have decreased the statistical                 Figure 1: Details of the dataset considered throughout this
+significance of the dataset, whereas oversampling goodware                  paper. The figure reports a stack histogram with the monthly
+would have been too resource intensive (§2.3).                              distribution of apps we collect from AndroZoo: 129, 728 An-
+                                                                            droid applications (with average 10% malware), spanning
+2.3 Dataset                                                                 from Jan 2014 to Dec 2016. The vertical dotted line denotes
+                                                                            the split we use in all time-aware experiments in this paper
+We consider samples from the public AndroZoo [3] dataset,                   (see §4 and §5): training on 2014, testing on 2015 and 2016.
+consisting of more than 8.5 million Android apps between
+2010 and early 2019: each app is associated with a times-                      Choosing apps. The number of objects we consider in our
+tamp, and most apps include VirusTotal metadata results.                    study is affected by the feature extraction cost, and partly
+The dataset is constantly updated by crawling from differ-                  by storage space requirements (as the full AndroZoo dataset,
+ent markets (e.g., more than 4 million apps from Google Play                at the time of writing, is more than 50TB of apps to which
+Store, and the remaining from markets such as Anzhi and                     one must add the space required for extracting features). Ex-
+AppChina). We choose to refer to this dataset due to its size               tracting features for the whole AndroZoo dataset may take
+and timespan, which allow us to perform realistic space- and                up to three years on our research infrastructure (three high-
+time-aware experiments.                                                     spec Dell PowerEdge R730 nodes, each with 2 x 14 cores in
+                                                                            hyperthreading--in total, 168 vCPU threads, 1.2TB of RAM,
+   Goodware and malware. AndroZoo's metadata reports                        and a 100TB NAS), thus we decided to extract features from
+the number p of positive anti-virus reports on VirusTotal [20]              129K apps (§2.2). We believe this represents a large dataset
+for applications in the AndroZoo dataset. We chose p = 0 for                with enough statistical significance. To evaluate time decay,
+goodware and p  4 for malware, following Miller et al.'s [36]               we decide on a granularity of one month, and we uniformly
+advice for a reliable ground-truth. About 13% of AndroZoo                   sample 129K AndroZoo apps in the period from Jan 2014 to
+apps can be called grayware as they have 0 < p < 4. We                      Dec 2016, but also enforce an overall average of 10% mal-
+exclude grayware from the sampling as including it as either                ware (see §2.2)­with an allowed percentage of malware per
+goodware or malware could disadvantage classifiers whose                    month between 8% and 12%, to ensure some variability. Span-
+features were designed with a different labeling threshold.                 ning over three years ensures 1,000+ apps per month (except
+                                                                            for the last three months, where AndroZoo had crawled less
+    1Information obtained through confidential emails with the authors.     applications). We consider apps up to Dec 2016 because the
+                                                                            VirusTotal results for 2017 and 2018 apps were mostly un-
+                                                                            available from AndroZoo at the time of writing; moreover,
+                                                                            Miller et al. [36] empirically evaluated that antivirus detec-
+                                                                            tions become stable after approximately one year--choosing
+                                                                            Dec 2016 as the finishing time ensures good ground-truth
+                                                                            confidence in objects labeled as malware.
+
+                                                                               Dataset summary. The final dataset consists of 129,728
+                                                                            Android applications (116,993 goodware and 12,735 mal-
+                                                                            ware). Figure 1 reports a stack histogram showing the per-
+                                                                            month distribution of goodware/malware in the dataset. For
+                                                                            the sake of clarity, the figure also reports the number of mal-
+                                                                            ware and goodware in each bin. The training and testing splits
+
+                                                                         3
+used in §3 are reported in Table 1; all the time-aware experi-       is the decrease in model performance over time caused by
+ments in the remainder of this paper are performed by training       concept drift.
+on 2014 and testing on 2015 and 2016 (see the vertical dotted
+line in Figure 1).                                                      Concept drift in malware combined with similarities among
+                                                                     malware within the same family causes k-fold cross validation
+3 Sources of Experimental Bias                                       (CV) to be positively biased, artificially inflating the perfor-
+                                                                     mance of malware classifiers [2,36,37]. K-fold CV is likely to
+In this section, we motivate our discussion of bias through          include in the training set at least one sample of each malware
+experimentation with ALG1 [4] and ALG2 [33] (§3.1). We               family in the dataset, whereas new families will be unknown
+then detail the sources of temporal (§3.2) and spatial bias          at training time in a real-world deployment. The all-black
+(§3.3) that affect ML-based Android malware classification.          squares in Table 1 for 10-fold CV refer to each training/testing
+                                                                     fold of the 10 iterations containing at least one sample from
+3.1 Motivational Example                                             each time frame. The use of k-fold CV is widespread in mal-
+                                                                     ware classification research [11,12,27,31,34,37,41,49,51,57];
+We consider a motivational example in which we vary the              while a useful mechanism to prevent overfitting [8] or esti-
+sources of experimental bias to better illustrate the problem.       mate the performance of a classifier in the absence of concept
+Table 1 reports the F1-score for ALG1 and ALG2 under vari-           drift when the i.i.d. assumption holds (see considerations in
+ous experimental configurations; rows correspond to different        §4.4), it has been unclear how it affects the real-world perfor-
+sources of temporal experimental bias, and columns corre-            mance of machine learning techniques with non-stationary
+spond to different sources of spatial experimental bias. On          data that are affected by time decay. Here, in the first row of
+the left-part of Table 1, we use squares ( / ) to show from          Table 1, we quantify the performance impact in the Android
+which time frame training and testing objects are taken; each        domain.
+square represents six months (in the window from Jan 2014 to
+Dec 2016). Black squares ( ) denote that samples are taken              The second row of Table 1 reports an experiment in which
+from that six-month time frame, whereas periods with gray            a classifier's ability to detect past objects is evaluated [2, 33].
+squares ( ) are not used. The columns on the right part of the       Although this characteristic is important, high performance
+table correspond to different percentages of malware in the          should be expected from a classifier in such a scenario: if the
+training set Tr and the testing set T s.                             classifier contains at least one variant of a past malware family,
+                                                                     it will likely identify similar variants. We thus believe that
+   Table 1 shows that both ALG1 and ALG2 perform far worse           experiments on the performance achieved on the detection of
+in realistic settings (bold values with green background in          past malware can be misleading; the community should focus
+the last row, for columns corresponding to 10% malware in            on building malware classifiers that are robust against time
+testing) than in settings similar to those presented in [4, 33]      decay.
+(bold values with red background). This is due to inadvertent
+experimental bias as outlined in the following.                         In the third row, we identify a novel temporal bias that
+                                                                     occurs when goodware and malware correspond to different
+   Note. We clarify to which similar settings of [4, 33] we re-      time periods, often due to having originated from different
+fer to in the cells with red background in Table 1. The paper of     data sources (e.g., in [33]). The black and gray squares in
+ALG2 [33] reports in the abstract performance "up to 99% F1",        Table 1 show that, although malware testing objects are poste-
+which (out of the many settings they evaluate) corresponds           rior to malware training objects, the goodware/malware time
+to a scenario with 86% malware in both training and test-            windows do not overlap; in this case, the classifier may learn
+ing, evaluated with 10-fold CV; here, we rounded off to 90%          to distinguish applications from different time periods, rather
+malware for a cleaner presentation (we have experimentally           than goodware from malware--again leading to artificially
+verified that results with 86% and 90% malware-to-benign             high performance. For instance, spurious features such as
+class ratio are similar). ALG1's original paper [4] relies on        new API methods may be able to strongly distinguish objects
+hold-out by performing 10 random splits (66% training and            simply because malicious applications predate that API.
+33% testing). Since hold-out is almost equivalent to k-fold CV
+and suffers from the same spatio-temporal biases, for the sake          The last row of Table 1 shows that the realistic setting,
+of simplicity in this section we refer to a k-fold CV setting        where training is temporally precedent to testing, causes the
+for both ALG1 and ALG2.                                              worst classifier performance in the majority of cases. We
+                                                                     present decay plots and a more detailed discussion in §4.
+3.2 Temporal Experimental Bias
+                                                                     3.3 Spatial Experimental Bias
+Concept drift is a problem that occurs in machine learning
+when a model becomes obsolete as the distribution of incom-          We identify two main types of spatial experimental bias based
+ing data at test-time differs from that of training data, i.e.,      on assumptions on percentages of malware in testing and
+when the assumption does not hold that data is independent           training sets. All experiments in this section assume temporal
+and identically distributed (i.i.d.) [26]. In the ML community,      consistency. The model is trained on 2014 and tested on 2015
+this problem is also known as dataset shift [50]. Time decay         and 2016 (last row of Table 1) to allow the analysis of spatial
+
+                                                                  4
+                                                                                    % mw in testing set Ts
+
+                                                                          10% (realistic)          90% (unrealistic)
+
+                                                                          % mw in training set Tr  % mw in training set Tr
+
+                                     Sample dates                         10% 90% 10% 90% 10% 90% 10% 90%
+
+   Experimental setting              Training       Testing               ALG1 [4]  ALG2 [33]      ALG1 [4] ALG2 [33]
+
+                10-fold CV      gw:            gw:                        0.91 0.56 0.83 0.32 0.94 0.98 0.85 0.97
+
+Temporally inconsistent         mw:            mw:
+Temporally inconsistent
+                                gw:            gw:                        0.76 0.42 0.49 0.21 0.86 0.93 0.54 0.95
+         gw/mw windows
+  Temporally consistent         mw:            mw:
+
+                   (realistic)  gw:            gw:                        0.77 0.70 0.65 0.56 0.79 0.94 0.65 0.93
+
+                                mw:            mw:
+
+                                gw:            gw:                        0.58 0.45 0.32 0.30 0.62 0.94 0.33 0.96
+
+                                mw:            mw:
+
+Table 1: F1-Score results that show impact of spatial (in columns) and temporal (in rows) experimental bias. Values with red
+backgrounds are experimental results of (unrealistic) settings similar to those considered in papers of ALG1 [4] and ALG2 [33];
+values with green background (last row) are results in the realistic settings we identify. The dataset consists of three years (§2.3),
+and each square on the left part of the table represents a six month time-frame: if training (resp. testing) objects are sampled from
+that time frame, we use a black square ( ); if not, we use a gray square ( ).
+
+bias without the interference of temporal bias.                              Spatial experimental bias in training. To understand the
+   Spatial experimental bias in testing. The percentage of                impact of altering malware-to-goodware ratios in training, we
+                                                                          now consider a motivating example with a linear SVM in a
+malware in the testing distribution needs to be estimated                 2D feature space, with features x1 and x2. Figure 3 reports
+(§2.2) and cannot be changed, if one wants results to be repre-           three scenarios, all with the same 10% malware in testing, but
+sentative of in-the-wild deployment of the malware classifier.            with 10%, 50%, and 90% malware in training.
+To understand why this leads to biased results, we artificially
+vary the testing distribution to illustrate our point. Figure 2              We can observe that with an increasing percentage of mal-
+reports performance (F1-Score, Precision, Recall) for increas-            ware in training, the hyperplane moves towards goodware.
+ing the percentage of malware during testing on the X-axis.               More formally, it improves Recall of malware while reducing
+We change the percentage of malware in the testing set by ran-            its Precision. The opposite is true for goodware. To mini-
+domly downsampling goodware, so the number of malware                     mize the overall error rate Err = (FP + FN)/(T P + T N + FP + FN)
+remains fixed throughout the experiments.2 For completeness,              (i.e., maximize Accuracy), one should train the dataset with
+we report the two training settings from Table 1 with 10%                 the same distribution that is expected in the testing. However,
+and 90% malware, respectively.                                            in this scenario one may have more interest in finding objects
+                                                                          of the minority class (e.g., "more malware") by improving
+   Let us first focus on the malware performance (dashed                  Recall subject to a constraint on maximum FPR.
+lines). All plots in Figure 2 exhibit constant Recall, and in-
+creasing Precision for increasing percentage of malware in                   Figure 4 shows the performance for ALG1 and ALG2, for
+the testing. Precision for the malware (mw) class--the pos-               increasing percentages of malware in training on the X-axis;
+itive class--is defined as Pmw = TP/(TP + FP) and Recall as               just for completeness (since one cannot artificially change the
+Rmw = TP/(TP + FN). In this scenario, we can observe that TPs             test distribution to achieve realistic evaluations), we report
+(i.e., malware objects correctly classified as malware) and FNs           results both for 10% mw in testing and for 90% malware in
+(i.e., malware objects incorrectly classified as goodware) do             testing, but we remark that in the Android setting we have
+not change, because the number of malware does not increase;              estimated 10% mw in the wild (§2.2). These plots confirm
+hence, Recall remains stable. The increase in number of FPs               the trend in our motivating example (Figure 3), that is, Rmw
+(i.e., goodware objects misclassified as malware) decreases               increases but Pmw decreases. For the plots with 10% mw in
+as we reduce the number of goodware in the dataset; hence,
+Precision improves. Since the F1-Score is the harmonic mean               (mw) for testing because of the computational and storage resources required
+of Precision and Recall, it goes up with Precision. We also               to achieve such a ratio by oversampling. This does not alter the conclusions
+observe that, inversely, the Precision for the goodware (gw)              of our analysis. Let us assume a scenario in which we keep the same number
+class--the negative class--Pgw = TN/(TN + FN) decreases (see              of goodware (gw), and increase the percentage of mw in the dataset by over-
+yellow solid lines in Figure 2), because we are reducing the              sampling mw. The precision (Pmw = TP/(TP + FP)) would increase because TPs
+TNs while the FNs do not change. This example shows how                   would increase for any mw detection, and FPs would not change--because
+considering an unrealistic testing distribution with more mal-            the number of gw remains the same; if training (resp. testing) observations
+ware than goodware in this context (§2.2) positively inflates             are sampled from a distribution similar to the mw in the original dataset (e.g.,
+Precision and hence the F1-Score of the malware classifier.               new training mw is from 2014 and new testing mw comes from 2015 and
+                                                                          2016), then Recall (Rmw = TP/(TP + FN)) would be stable--it would have the
+    2We choose to downsample goodware to achieve up to 90% of malware     same proportions of TPs and FNs because the classifier will have a similar
+                                                                          predictive capability for finding mw. Hence, if the number of mw in the
+                                                                          dataset increases, the F1-Score would increase as well, because Precision
+                                                                          increases while Recall remains stable.
+
+                                                                       5
+1.0                                       1.0                                   1.0                                1.0
+                                          0.9                                   0.9                                0.9
+0.9                                       0.8                                   0.8                                0.8
+                                          0.7                                   0.7                                0.7
+0.8                                       0.6                                   0.6                                0.6
+                                          0.5                                   0.5                                0.5
+0.7                                       0.4                                   0.4                                0.4
+                                          0.3                                   0.3                                0.3
+0.6                                       0.2                                   0.2                                0.2
+                                          0.1                                   0.1                                0.1
+0.5                                       0.0                                   0.0                                0.0
+
+0.4        F1 (mw)                              10%                                   10%                                10%
+0.3        Precision (mw)
+0.2        Recall (mw)
+0.1        F1 (gw)
+0.0        Precision (gw)
+           Recall (gw)
+      10%
+           25%             50%  75%  90%             25%  50%  75%      90%                25%  50%  75%      90%             25%  50%  75%      90%
+
+           %mw (Testing set)                         %mw (Testing set)                     %mw (Testing set)                  %mw (Testing set)
+
+(a) ALG1: Train with 10% mw               (b) ALG1: Train with 90% mw           (c) ALG2: Train with 10% mw        (d) ALG2: Train with 90% mw
+
+Figure 2: Spatial experimental bias in testing. Training on 2014 and testing on 2015 and 2016. For increasing % of malware in
+
+the testing (unrealistic setting), Precision for malware increases and Recall remains the same; overall, F1-Score increases for
+increasing percentage of malware in the testing. However, having more malware than goodware in testing does not reflect the
+
+in-the-wild distribution of 10% malware (§2.2), so the setting with more malware is unrealistic and reports biased results.
+
+testing, we observe there is a point in which F1-Scoremw is                        To evaluate performance over time, the test set Ts must be
+maximum while the error for the gw class is within 5%.                          split into time-slots of size . For example, for a testing set
+                                                                                time window of size S = 2 years, we may have  = 1 month.
+   In §4.3, we propose a novel algorithm to improve the per-                    This parameter is chosen by the user, but it is important that
+formance of the malware class according to the objective                        the chosen granularity allows for a statistically significant
+of the user (high Precision, Recall or F1-Score), subject to a                  number of objects in each test window [ti,ti + ).
+maximum tolerated error. Moreover, in §4 we introduce con-
+straints and metrics to guarantee bias-free evaluations, while                     We now formalize three constraints that must be enforced
+revealing counter-intuitive results.                                            when dividing D into Tr and Ts for a realistic setting that
+                                                                                avoids spatio-temporal experimental bias (§3). While C1 was
+4 Space-Time Aware Evaluation                                                   proposed in past work [2, 36], we are the first to propose C2
+                                                                                and C3--which we show to be fundamental in §4.4.
+We now formalize how to perform an evaluation of an Android
+malware classifier free from spatio-temporal bias. We define                       C1) Temporal training consistency. All the objects in
+a novel set of constraints that must be followed for realistic                  the training must be strictly temporally precedent to the test-
+evaluations (§4.1); we introduce a novel time-aware metric,                     ing ones:
+AUT, that captures in one number the impact of time decay
+on a classifier (§4.2); we propose a novel tuning algorithm                                     time(si) < time(s j), si  Tr, s j  Ts                 (1)
+that empirically optimizes a classifier performance, subject
+to a maximum tolerated error (§4.3); finally, we introduce                      where si (resp. s j) is an object in the training set Tr (resp.
+TESSERACT and provide counter-intuitive results through                         testing set Ts). Eq. 1 must hold; its violation inflates the
+unbiased evaluations (§4.4). To improve readability, we report                  results by including future knowledge in the classifier (§3.2).
+in Appendix A.2 a table with all the major symbols used in
+the remainder of this paper.                                                       C2) Temporal gw/mw windows consistency. In every
+                                                                                testing slot of size , all test objects must be from the same
+4.1 Evaluation Constraints                                                      time window:
+
+Let us consider D as a labeled dataset with two classes: mal-                       timin  time(sk)  timax, sk in time slot [ti,ti + ) (2)
+ware (positive class) and goodware (negative class). Let us
+define si  D as an object (e.g., Android app) with timestamp                    where timin = mink time(sk) and timax = maxk time(sk). The
+time(si). To evaluate the classifier, the dataset D must be split               same should hold for the training: although violating Eq. 2
+into a training dataset Tr with a time window of size W , and                   in the training data does not bias the evaluation, it may affect
+a testing dataset Ts with a time window of size S. Here, we                     the sensitivity of the classifier to unrelated artifacts. Eq. 2 has
+consider S > W in order to estimate long-term performance                       been violated in the past when goodware and malware have
+and robustness to decay of the classifier. A user may consider                  been collected from different time windows (e.g., ALG2 [33],
+different time splits depending on his objectives, provided                     re-evaluated in §4.4)--if violated, the results are biased be-
+each split has a significant number of samples. We emphasize                    cause the classifier may learn and test on artifactual behaviors
+that, although we have the labels of objects in Ts  D, all the                  that, for example, distinguish goodware from malware just by
+evaluations and tuning algorithms must assume that labels yi                    their different API versions.
+of objects si  Ts are unknown.
+                                                                                   C3) Realistic malware-to-goodware ratio in testing. Let
+                                                                                us define  as the average percentage of malware in training
+
+                                                                             6
+     1.0                                                  1.0                                                                                                              1.0
+
+x2                                                                                                                                                                         0.5
+                                                                                   x2
+                                                                                                                                                                       x2
+     0.5                                                  0.5
+
+                                          gw                                                     gw                                                                                                                     gw
+
+     0.0                                  mw              0.0                                    mw                                                                        0.0                                          mw
+
+           0.0 0.2 0.4 0.6 0.8 1.0                             0.0 0.2 0.4 0.6 0.8 1.0                                                                                          0.0 0.2 0.4 0.6 0.8 1.0
+                                         x1                                                  x1                                                                                                               x1
+
+     (a) Training 10% mw; Testing 10% mw                  (b) Training 50% mw; Testing 10% mw                                                                              (c) Training 90% mw; Testing 10% mw
+
+Figure 3: Motivating example for the intuition of spatial experimental bias in training with Linear-SVM and two features, x1 and
+x2. The training changes, but the testing points are fixed: 90% gw and 10% mw. When the % of malware in the training increases,
+the decision boundary moves towards the goodware class, improving Recall for malware but decreasing Precision.
+
+1.0                                       1.0                                    1.0                                                                                                     1.0
+                                          0.9                                    0.9                                                                                                     0.9
+0.9                                       0.8                                    0.8                                                                                                     0.8
+                                          0.7                                    0.7                                                                                                     0.7
+0.8                                       0.6                                    0.6                                                                                                     0.6
+                                          0.5                                    0.5                                                                                                     0.5
+0.7                                       0.4                                    0.4                                                                                                     0.4
+                                          0.3                                    0.3                                                                                                     0.3
+0.6                                       0.2                                    0.2                                                                                                     0.2
+                                          0.1                                    0.1                                                                                                     0.1
+0.5                                       0.0                                    0.0                                                                                                     0.0
+
+0.4        F1 (mw)                              10%                                    10%                                                                                                     10%
+0.3        Precision (mw)
+0.2        Recall (mw)
+0.1        F1 (gw)
+0.0        Precision (gw)
+           Recall (gw)
+      10%
+           25%             50%  75%  90%             25%  50%  75%       90%                25%  50%  75%                                                                       90%                 25%  50%  75%           90%
+
+           %mw (Training set)                        %mw (Training set)                     %mw (Training set)                                                                                      %mw (Training set)
+
+(a) ALG1: Test with 10% mw                (b) ALG1: Test with 90% mw             (c) ALG2: Test with 10% mw                                                                              (d) ALG2: Test with 90% mw
+
+Figure 4: Spatial experimental bias in training. Training on 2014 and testing on 2015 and 2016. For increasing % of malware in
+the training, Precision decreases and Recall increases, for the motivations illustrated in the example of Figure 3. In §4.3, we
+devise an algorithm to find the best training configuration for optimizing Precision, Recall, or F1 (depending on user needs).
+
+data, and  as the average percentage of malware in the testing                      · Cumulative estimates (cml): The value plotted on the
+data. Let ^ be the estimated percentage of malware in the                              Y -axis for xk = k (where k is the test slot number) com-
+wild. To have a realistic evaluation, the average percentage of                        putes the performance metric (e.g., F1-Score) only based
+malware in the testing () must be as close as possible to the                          on predictions y^i of  and true labels yi in the cumulative
+percentage of malware in the wild (^ ), so that:                                       interval [W,W + k).
+
+                                      ^                                  (3)     Point estimates are always to be preferred to represent the
+                                                                                 real performance of an algorithm. The cumulative estimates
+For example, we have estimated that in the Android scenario                      can be used to highlight a smoothed trend and to show overall
+goodware is predominant over malware, with ^  0.10 (§2.2).                       performance up to a certain point, but can be misleading if
+If C3 is violated by overestimating the percentage of malware,                   reported on their own if objects are too sparsely distributed
+the results are positively inflated (§3.3). We highlight that,                   in some test slots . Hence, we report only point estimates in
+although the testing distribution  cannot be changed (in or-                     the remainder of the paper (e.g., in §4.4), while an example
+der to get realistic results), the percentage of malware in the                  of cumulative estimate plots is reported in Appendix A.3.
+training  may be tuned (§4.3).
+                                                                                    To facilitate the comparison of different time decay plots,
+4.2 Time-aware Performance Metrics                                               we define a new metric, Area Under Time (AUT), the area
+                                                                                 under the performance curve over time. Formally, based on the
+We introduce a time-aware performance metric that allows                         trapezoidal rule (as in AUROC [8]), AUT is defined as follows:
+
+for the comparison of different classifiers while considering                                     AUT ( f , N)                                                             =         1   N-1  [ f (xk+1) +    f (xk)]            (4)
+                                                                                                                                                                                     -1  k=1           2
+time decay. Let  be a classifier trained on Tr; we capture                                                                                                                      N
+the performance of  for each time frame [ti,ti + ) of the
+testing set Ts (e.g., each month). We identify two options to                    where: f (xk) is the value of the point estimate of the perfor-
+                                                                                 mance metric f (e.g., F1) evaluated at point xk := (W + k);
+represent per-month performance:                                                 N is the number of test slots, and 1/(N - 1) is a normalization
+   · Point estimates (pnt): The value plotted on the Y -axis                     factor so that AUT  [0, 1]. The perfect classifier with robust-
+      for xk = k (where k is the test slot number) computes
+      the performance metric (e.g., F1-Score) only based on                      ness to time decay in the time window S has AUT = 1. By
+      predictions y^i of  and true labels yi in the interval [W +
+      (k - 1),W + k).                                                            default, AUT is computed as the area under point estimates, as
+
+                                                                              7
+they capture the trend of the classifier over time more closely;      maximum tolerated error; depending on the target P, the error
+if the AUT is computed on cumulative estimates, it should be          rate E has a different formulation:
+explicitly marked as AUTcml. As an example, AUT(F1, 12m)
+is the point estimate of F1-Score considering time decay for a           · if P = F1  E= 1 - Acc = (FP + FN)/(T P + T N + FP + FN)
+period of 12 months, with a 1-month interval. We highlight               · if P = Rec  E= FPR = FP/(TN + FP)
+that the simplicity of computing the AUT should be seen as a             · if P = Pr  E= FNR = FN/(T P + FN)
+benefit rather than a drawback; it is a simple yet effective met-     Each of these definitions of E is targeted to limit the error
+ric that captures the performance of a classifier with respect        induced by the specific performance--if we want to maximize
+to time decay, de-facto promoting a fair comparison across            F1 for the malware class, we need to limit both FPs and FNs;
+different approaches.                                                 if P = Pr, we increase FNs, so we constrain FNR.
+                                                                         Algorithm 1 consists of two phases: initialization (lines 1­
+    AUT( f ,N) is a metric that allows us to evaluate perfor-         5) and grid search of P (lines 6­14). In the initialization
+ mance f of a malware classifier against time decay over N            phase, the training set Tr is split into a proper training set
+ time units in realistic experimental settings--obtained by           ProperTr and a validation set Val; this is split according to
+ enforcing C1, C2, and C3 (§4.1). The next sections lever-            the space-time evaluation constraints in §4.1, so that all the
+ age AUT for tuning classifiers and comparing different               objects in ProperTr are temporally anterior to Val, and the
+ solutions (§4.4).                                                    malware percentage  in Val is equal to ^ , the in-the-wild
+                                                                      malware percentage. The maximum performance observed P
+4.3 Tuning Training Ratio                                             and the optimal training ratio P are initialized by assuming
+                                                                      the estimated in-the-wild malware ratio ^ for training; in
+We propose a novel algorithm that allows for the adjustment           Android, ^  10% (see §2.2).
+of the training ratio  when the dataset is imbalanced, in order
+to optimize a user-specified performance metric (F1, Preci-              The grid-search phase iterates over different values of ,
+sion, or Recall) on the minority class, subject to a maximum          with a learning rate µ (e.g., µ = 0.05), and keeps as P the
+tolerated error, while aiming to reduce time decay. The high-         value leading to the best performance, subject to the error
+level intuition of the impact of changing  is described in §3.3.      constraint. To reduce the chance of discarding high-quality
+We also observe that ML literature has shown ROC curves to            points while downsampling goodware, we prioritize the most
+be misleading on highly imbalanced datasets [14, 25]. Choos-          uncertain points (e.g., points close to the decision boundary
+ing different thresholds on ROC curves shifts the decision            in an SVM) [46]. The constraint on line 6 (^    0.5) is to
+boundary, but (as seen in the motivating example of Figure 3)         ensure that one does not under-represent the minority class (if
+re-training with different ratios  (as in our algorithm) also          < ^ ) and that one does not let it become the majority class
+changes the shape of the decision boundary, better represent-         (if  > 0.5); also, from §3.3 it is clear that if  > 0.5, then the
+ing the minority class.                                               error rate becomes too high for the goodware class. Finally,
+                                                                      the grid-search explores multiple values of  and stores the
+   Our tuning algorithm is inspired by one proposed by Weiss          best ones. To capture time-aware performance, we rely on
+and Provost [55]; they propose a progressive sampling of              AUT (§4.2), and the error rate is computed according to the
+training objects to collect a dataset that improves AUROC             target P (see above). Tuning examples are in §4.4.
+performance of the minority class in an imbalanced dataset.
+However, they did not take temporal constraints into account          4.4 TESSERACT: Revealing Hidden Performance
+(§3.2), and heuristically optimize only AUROC. Conversely,
+we enforce C1, C2, C3 (§4.1), and rely on AUT to achieve              Here, we show how our methodology can reveal hidden per-
+three possible targets for the malware class: higher F1-Score,        formance of ALG1 [4], ALG2 [33], and DL [22] (§2.1), and
+higher Precision, or higher Recall. Also, we assume that the          their robustness to time decay.
+user already has a training dataset Tr and wants to use as many
+objects from it as possible, while still achieving a good perfor-        We develop TESSERACT as an open-source Python frame-
+mance trade-off; for this purpose, we perform a progressive           work that enforces constraints C1, C2, and C3 (§4.1), com-
+subsampling of the goodware class.                                    putes AUT (§4.2), and can train a classifier with our tuning
+                                                                      algorithm (§4.3). TESSERACT operates as a traditional Python
+   Algorithm 1 formally presents our methodology for tuning           ML library but, in addition to features matrix X and labels y,
+the parameter  to find the value P that optimizes P subject           it also takes as input the timestamp array t containing dates
+to a maximum error rate Emax. The algorithm aims to solve             for each object. Details about TESSERACT's implementation
+the following optimization problem:                                   and generality are in Appendix A.5.
+
+maximize{P} subject to: E  Emax  (5)                                     Figure 5 reports several performance metrics of the three al-
+                                                                      gorithms as point estimates over time. The X-axis reports the
+where P is the target performance: the F1-Score (F1), Preci-          testing slots in months, whereas the Y -axis reports different
+sion (Pr) or Recall (Rec) of the malware class; Emax is the           scores between 0 and 1. The areas highlighted in blue corre-
+                                                                      spond to the AUT(F1, 24m). The black dash-dotted horizontal
+                                                                      lines represent the best F1 from the original papers [4, 22, 33],
+
+                                                                   8
+    1.0                        Alg1                  1.0                Alg2          1.0  DL
+                                                     0.9
+    0.9                                              0.8       4 7 10 13 16 19 22     0.9
+                                                     0.7
+    0.8                                              0.6      Testing period (month)  0.8
+                                                     0.5
+    0.7                                              0.4                              0.7
+                                                     0.3
+    0.6                                              0.2                              0.6
+                                                     0.1
+    0.5                                              0.0                              0.5
+
+    0.4 Recall (gw)                                        1                          0.4
+          Precision (gw)
+    0.3   F1 (gw)                                                                     0.3
+          Recall (mw)
+    0.2   Precision (mw)                                                              0.2
+          F1 (mw)
+    0.1   F1 (10-fold, our dataset)                                                   0.1
+          F1 (original paper)
+    0.0                                                                               0.0
+          1 4 7 10 13 16 19 22                                                              1 4 7 10 13 16 19 22
+
+          Testing period (month)                                                           Testing period (month)
+
+Figure 5: Time decay of ALG1 [4], ALG2 [33] and DL [22]--with AUT(F1, 24m) of 0.58, 0.32 and 0.64, respectively. Training
+and test distribution both have 10% malware. The drop in the last 3 months is also related to lower samples in the dataset.
+
+Algorithm 1: Tuning .                                                            classifier may learn artifacts. The 10-fold F1 in DL is instead
+                                                                                 slightly higher than in the original paper [22]; this is likely
+    Input: Training dataset Tr                                                   related to a hyperparameter tuning in the original paper that
+                                                                                 optimized Accuracy (instead of F1), which is known to be
+    Parameters :Learning rate µ, target performance P  {F1, Pr, Rec},            misleading in imbalanced datasets. Details on hyperparame-
+                                                                                 ters chosen are in §A.1. From these results, we can observe
+                   max error rate Emax                                           that even if an analyst wants to estimate what the performance
+  Output: P , optimal percentage of mw to use in training to achieve the         of the classifier would be in the absence of concept drift (i.e.,
+                                                                                 where objects coming from the same distribution of the train-
+              best target performance P subject to E<Emax.                       ing dataset are received by the classifier), she still needs to
+                                                                                 enforce C2 and C3 while computing 10-fold CV to obtain
+1 Split the training set Tr into two subsets: actual training (ProperTr) and     valid results.
+
+    validation set (Val), while enforcing C1, C2, C3 (§4.1), also implying          Violating C1 and C2. Removing the temporal bias reveals
+                                                                                 the real performance of each algorithm in the presence of con-
+     = ^                                                                         cept drift. The AUT(F1, 24m) quantifies such performance:
+                                                                                 0.58 for ALG1, 0.32 for ALG2 and 0.64 for DL. In all three
+2 Divide Val into N non-overlapped subsets, each corresponding to a              scenarios, the AUT(F1, 24m) is lower than 10-fold F1 as the
+                                                                                 latter violates constraint C1 and may violate C2 if the dataset
+    time-slot , so that Valarray = [V0,V1, ...,VN ]                              classes are not evenly distributed across the timeline (§4).
+
+3 Train a classifier  on ProperTr                                                   Best performing algorithm. TESSERACT shows a
+4 P  AUT(P,N) on Valarray with                                                   counter-intuitive result: the algorithm that is most robust to
+5 P = ^                                                                          time decay and has the highest performance over the 2 years
+6 for ( = ^ ;   0.5;  =  + µ) do                                                 testing is the DL algorithm (after removing space-time bias),
+                                                                                 although for the first few months ALG1 outperforms DL.
+7 Downsample gw in ProperTr so that percentage of mw is                          Given this outcome, one may prefer to use ALG1 for the first
+                                                                                 few months and then DL, if retraining is not possible (§5).
+8   Train the classifier  on ProperTr with  mw                                   We observe that this strongly contradicts the performance
+                                                                                 obtained in the presence of temporal and spatial bias. In par-
+9   performance P  AUT(P, N) on Valarray with                                    ticular, if we only looked at the best F1 reported in the original
+                                                                                 papers, ALG2 would have been the best algorithm (because
+10  error E  Error rate on Valarray with                                         spatial bias was present). After enforcing C3, the k-fold on
+                                                                                 our dataset would have suggested that DL and ALG1 have
+11  if (P > P) and (E Emax) then                                                 similar performance (because of temporal bias). After enforc-
+                                                                                 ing C1, C2 and C3, the AUT reveals that DL is actually the
+12        P  P                                                                   algorithm most robust to time decay.
+
+13  return P;P                                                                      Different robustness to time decay. Given a training
+14                                                                               dataset, the robustness of different ML models against perfor-
+
+corresponding to results obtained with 10 hold-out random
+splits for ALG1, 10-fold CV for ALG2, and random split for
+DL; all these settings are analogous to k-fold from a tem-
+poral bias perspective, and violate both C1 and C2. The red
+dashed horizontal lines correspond to 10-fold F1 obtained on
+our dataset, which satisfies C3.
+
+   Differences in 10-fold F1. We discuss and motivate the
+differences between the horizontal lines representing origi-
+nal papers' best F1 and replicated 10-fold F1. The 10-fold F1
+of ALG1 is close to the original paper [4]; the difference is
+likely related to the use of a different, more recent dataset.
+The 10-fold F1 of ALG2 is much lower than the one in the
+paper. We verified that this is mostly caused by violating C3:
+the best F1 reported in [33] is on a setting with 86% malware--
+hence, spatial bias increases even 10-fold F1 of ALG2. Also
+violating C2 tends to inflate the 10-fold performance as the
+
+                                                                              9
+mance decay over time depends on several factors. Although                                                                                                                                           1.0  Alg1                    1.0            Alg2                    1.0  DL
+more in-depth evaluations would be required to understand
+the theoretical motivations behind the different robustness to                                                                                                                                       0.9                          0.9                                    0.9
+time decay of the three algorithms in our setting, we hereby
+provide insights on possible reasons. The performance of                                                                                                                                             0.8                          0.8                                    0.8
+ALG2 is the fastest to decay likely because its feature engi-
+neering [33] may be capturing relations in the training data                                                                                                                                         0.7                          0.7                                    0.7
+that quickly become obsolete at test time to separate good-
+ware from malware. Although ALG1 and DL take as input                                                                                                                                                0.6                          0.6                                    0.6
+the same feature space, the higher robustness to time decay
+of DL is likely related to feature representation in the latent                                                                                                                                      0.5                          0.5                                    0.5
+feature space automatically identified by deep learning [19],
+which appears to be more robust to time decay in this specific                                                                                                                                       0.4 F1 (mw, ^)               0.4                                    0.4
+setting. Recent results have also shown that linear SVM tends                                                                                                                                        0.3 F1 (mw, )
+to overemphasize a few important features [35]--which are                                                                                                                                            0.2 F1 (gw, ^                0.3                                    0.3
+the few most effective on the training data, but may become                                                                                                                                          0.1 F1 (gw, )
+obsolete over time. We remark that we are not claiming that                                                                                                                                                                       0.2                                    0.2
+deep learning is always more robust to time decay than tradi-
+tional ML algorithms. Instead, we demonstrate how, in this                                                                                                                                                                        0.1                                    0.1
+specific setting, TESSERACT allowed us to highlight higher
+robustness of DL [22] against time decay; however, the prices                                                                                                                                        0.0 1 4 7 10 13 16 19 22     0.0 1 4 7 10 13 16 19 22               0.0 1 4 7 10 13 16 19 22
+to pay to use DL are lower explainability [23, 42] and higher
+training time [19].                                                                                                                                                                                       Testing period (month)                 Testing period (month)       Testing period (month)
+
+                                                                                                                                                                                                     Fo2f5ig%uFr1teoa6rA:eLToGub1ntaiiannngeddimDwpLitr,hoavAnedlmgoerFni1tth=omb5t1a0i%annedtdoobAnyeLayGpe2pa.lryToihnf egtrvaaiFnl1uine=gs
+                                                                                                                                                                                                     data (trained on 8 months and validated on 4 months).
+
+                                                                                                                                                                                                          Algorithm                              FP FN                       AUT(P,24m)
+
+                                                                                                                                                                                                                                                                         F1   Pr Rec
+
+                                                                                                                                                                                                                     10% (^ )                      965  3,851            0.58 0.75 0.48
+                                                                                                                                                                                                                                                 2,156  2,815            0.62 0.65 0.61
+                                                                                                                                                                                                          ALG1 [4]   25%          ((PF1r))              3,851            0.58 0.75 0.48
+                                                                                                                                                                                                          ALG2 [33]  10%                           965  1,793            0.64 0.58 0.74
+                                                                                                                                                                                                          DL [22]                                3,728
+                                                                                                                                                                                                                     50% (Rec)                          5,689
+                                                                                                                                                                                                                                                   274  2,689
+                                                                                                                                                                                                                     10% (^ )                    4,160  5,689            0.32 0.77 0.20
+                                                                                                                                                                                                                                                        2,689            0.53 0.50 0.60
+                                                                                                                                                                                                                     50%          ((FP1r))         274                   0.32 0.77 0.20
+                                                                                                                                                                                                                     10%                         4,160  3,291            0.53 0.50 0.60
+                                                                                                                                                                                                                                                        2,346
+                                                                                                                                                                                                                     50% (Rec)                     968  3,291
+                                                                                                                                                                                                                                                 2,284  2,346
+                                                                                                                                                                                                                     10% (^ )                                            0.64 0.78 0.53
+                                                                                                                                                                                                                                                   968                   0.65 0.66 0.65
+Tuning algorithm. We now evaluate whether our tuning                                                                                                                                                                 25%          (((FPR1re)c))  2,284                   0.64 0.78 0.53
+                                                                                                                                                                                                                     10%                                                 0.65 0.66 0.65
+                                                                                                                                                                                                                     25%
+
+(Algorithm 1 in §4.3) improves robustness to time decay
+
+of a malware classifier for a given target performance. We                                                                                                                                           Table 2: Testing AUTs performance over 24 months when
+                                                                                                                                                                                                     training with ^ , F1 , Pr and Rec.
+first aim to maximize P = F1-Score of malware class, sub-
+                                                                                                                                                                                                     time at which FPs occur; the same observation is valid for to-
+ject to Emax= 10%. After running Algorithm 1 on ALG1 [4],                                                                                                                                            tal FNs and AUT Recall. After tuning, the F1 performance of
+AaoTnnrLdtGohf2e1F[t1e3y=s3et]ap0ra.e.n5rWdfofeDormrrLeAam, nwLacerGekfi2otn.fhdFaatptihgtphaulteyreicnFh6g1or=iecFpe01o.ot2roft5sthftFohe1refuAuislmeLlsGtpro1raonianvlnyiendmtgrDaesinLentt-,      ALG1 and DL become similar, although DL remains higher
+ing information (see Algorithm 1) and no test information is                                                                                                                                         in terms of AUT. The tuning improves the AUT(F1, 24m) of
+                                                                                                                                                                                                     DL only marginally, as DL is already robust to time decay
+used--the optimal value is chosen from a 4-month validation                                                                                                                                          even before tuning (Figure 5).
+
+set extracted from the 1 year of training data; this is to simu-                                                                                                                                        The next section focuses on the two classifiers less robust
+                                                                                                                                                                                                     to time decay, ALG1 and ALG2, to evaluate with TESSER-
+late a realistic deployment setting in which we have no a priori                                                                                                                                     ACT the performance-cost trade-offs of budget-constrained
+                                                                                                                                                                                                     strategies for delaying time decay.
+information about testing. Figure 6 shows that our approach
+                                                                                                                                                                                                     5 Delaying Time Decay
+for finding the best F1 improves the F1-Score on malware
+at test time, at the cost of slightly reduced goodware perfor-                                                                                                                                       We have shown how enforcing constraints and computing
+                                                                                                                                                                                                     AUT with TESSERACT can reveal the real performance of
+mance. Table 2 shows details of how total FPs, total FNs, and                                                                                                                                        Android malware classifiers (§4.4). This baseline AUT per-
+                                                                                                                                                                                                     formance (without retraining) allows users to evaluate the
+APUreTc,cahnadngeRdecbiynsttreaaidnionfg^A. TLGhe1s,eAtrLaGin2in, ganrdatiDosLhwavitehbeeF1n,                                                                                                        general robustness of an algorithm to time decay. A classifier
+                                   for Rec, Emax  = 10% for F1 ,                                                                                                                                     may be retrained to update its model. However, manual la-
+computed  subject  to Emax =  5%   difference in  the maximum                                                                                                                                        beling is costly (especially in the Android malware setting),
+and Emax  = 15%    for Prec;  the                                                                                                                                                                    and the ML community [6, 46] has worked extensively on
+                                                                                                                                                                                                     mitigation strategies--e.g., to identify a limited number of
+tolerated errors is motivated by the class imbalance in the                                                                                                                                          best objects to label (active learning). While effective at post-
+                                                                                                                                                                                                     poning time decay, strategies like these can further complicate
+dataset--which causes lower FPR and higher FNR values                                                                                                                                                the fair evaluation and comparison of classifiers.
+
+(see definitions in §4.3), as there are many more goodware                                                                                                                                              In this section, we show how TESSERACT can be used
+
+than malware. As expected (§3.3), Table 2 shows that when
+
+training with F1 Precision decreases (FPs increase) but Re-
+call increases (because FNs decrease), and the overall AUT
+
+increases slightly as a trade-off. A similar reasoning follows
+
+for the other performance targets. We observe that the AUT
+
+for Precision may slightly differ even with a similar number
+
+of total FPs--this is because AUT(Pr, 24m) is sensitive to the
+
+                                                                                                                                                                                                 10
+                        Alg1                                 Alg2                                         Costs                             Performance
+
+1.0         F1 (10-fold CV)          1.0         4 7 10 13 16 19 22                                    L                  Q                 P : AUT(F1, 24m)
+0.9         F1 (no update)           0.9                                                                                                            = F1
+0.8         Recall (mw)              0.8          Testing period (month)      Delay                                                   = ^
+0.7         Precision (mw)           0.7                                      method
+0.6         F1 (mw)                  0.6                                                       ALG1       ALG2    ALG1       ALG2    ALG1 ALG2 ALG1 ALG2
+0.5         4 7 10 13 16 19 22       0.5                                      No update
+0.4                                  0.4                                                          0          0       0          0    0.577 0.317 0.622 0.527
+0.3          Testing period (month)  0.3                                      Rejection (^ )
+0.2                                  0.2                                      Rejection (F1 )     0          0    10,283     3,595   0.717  0.280    ­          ­
+0.1                                  0.1                                      AL: 1%              0          0    10,576     24,390    ­      ­    0.704      0.683
+0.0                                  0.0                                      AL: 2.5%          709        709                                     0.703      0.589
+                                                                              AL: 5%           1,788      1,788      0          0    0.708  0.456  0.758      0.667
+         1                                    1                               AL: 7.5%         3,589      3,589      0          0    0.738  0.509  0.784      0.680
+                                                                              AL: 10%          5,387      5,387      0          0    0.782  0.615  0.801      0.714
+                                                                              AL: 25%          7,189      7,189      0          0    0.793  0.641  0.802      0.732
+                                                                              AL: 50%          17,989     17,989     0          0    0.796  0.656  0.823      0.732
+                                                                              Inc. retrain     35,988     35,988     0          0    0.821  0.674  0.828      0.741
+                                                                                               71,988     71,988     0          0    0.817  0.679  0.830      0.736
+                                                                                                                     0          0    0.818  0.679
+
+                                                                              Table 3: Performance-cost comparison of delay methods.
+
+Figure 7: Delaying time decay: incremental retraining.                           Classification with rejection. Another mitigation strategy
+                                                                              involves rejecting a classifier's decision as "low confidence"
+to compare and evaluate the trade-offs of different budget-                   and delaying the decision to a future date [6]. This isolates
+constrained strategies to delay time decay. Since DL has                      the rejected objects to a quarantine area which will later re-
+shown to be more robust to time decay (§4.4) than ALG1 and                    quire manual inspection. Figure 9 reports the performance of
+ALG2, in this section we focus our attention these to show                    ALG1 and ALG2 after applying a reject option based on [26].
+performance-cost trade-offs of different mitigations.                         In particular, we use the third quartile of probabilities of in-
+                                                                              correct predictions as the rejection threshold [26]. The gray
+5.1 Delay Strategies                                                          histograms in the background report the number of rejected
+                                                                              objects per month. The second year of testing has more re-
+We do not propose novel delay strategies, but instead focus on                jected objects for both ALG1 and ALG2, although ALG2
+how TESSERACT allows for the comparison of some popular                       overall rejects more objects.
+approaches to mitigating time decay. This shows researchers
+how to adopt TESSERACT for the fair comparison of different                   5.2 Analysis of Delay Methods
+approaches when proposing novel solutions to delaying time
+decay under budget constraints. We now summarize the delay                    To quantify performance-cost trade-offs of methods to de-
+strategies we consider and show results on our dataset. For                   lay time decay without changing the algorithm, we charac-
+interested readers, we include additional background knowl-                   terize the following three elements: Performance (P), the
+edge on these strategies in §A.4.                                             performance measured in terms of AUT to capture robustness
+                                                                              against time decay (§4.2); Labeling Cost (L), the number
+   Incremental retraining. We first consider an approach                      of testing objects (if any) that must be labeled--the labeling
+that represents an ideal upper bound on performance, where                    must occur periodically (e.g., every month), and is particularly
+all points are included in retraining every month. This is                    costly in the malware domain as manual inspection requires
+likely unrealistic as it requires continuously labeling all the               many resources (infrastructure, time, expertise, etc)--for ex-
+objects. Even assuming a reliance on VirusTotal, there is still               ample, Miller et al. [36] estimated that an average company
+an API usage cost associated with higher query rates and the                  could manually label 80 objects per day; Quarantine Cost
+approach may be ill-suited in other security domains. Figure 7                (Q), the number of objects (if any) rejected by the classifier--
+shows the performance of ALG1 and ALG2 with monthly                           these must be manually verified, so there is a cost for leaving
+incremental retraining.                                                       them in quarantine.
+
+   Active learning. Active Learning (AL) strategies inves-                       Table 3, utilizing AUT(F1,24m) while enforcing our con-
+tigate how to select a subset of test objects (with unknown                   straints, reports a summary of labeling cost L, quarantine cost
+labels) that, if manually labeled and included in the training                Q, and two performance columns P, corresponding to training
+set, should be the most valuable for updating the classification              with ^ and F1 (§4.3), respectively. In each row, we highlight
+model [46]. Here, we consider the most popular AL query                       in purple cells (resp. orange) the column with the highest AUT
+strategy, uncertainty sampling, in which the points with the                  for ALG2 (resp. ALG1). Table 3 allows us to: (i) examine
+most uncertain predictions are selected for retraining, under                 the effectiveness of the training ratios F1 and ^ ; (ii) analyze
+the intuition that they are the most relevant to adjust decision              the AUT performance improvement and the corresponding
+boundaries. Figure 8 reports the active learning results ob-                  costs for delaying time decay; (iii) compare the performance
+tained with uncertainty sampling, for different percentages of                of ALG1 and ALG2 in different settings.
+objects labeled per month. We observe that even with 1% AL,
+the performance already improves significantly.                                  First, let us compare F1 with ^ . The first row of Table 3
+                                                                              represents the scenario in which the model is trained only
+                                                                              once at the beginning--the scenario for which we originally
+
+                                                                          11
+1.0                     Alg1                        1.0                     Alg2                                  1.0                     Alg1                                                    1.0                     Alg2         1.0                     Alg1         1.0                     Alg2
+0.9                                                 0.9                                                           0.9                                                                             0.9                                  0.9                                  0.9
+0.8         25%                                     0.8         4 7 10 13 16 19 22                                0.8         25%                                                                 0.8         4 7 10 13 16 19 22       0.8         25%                      0.8         4 7 10 13 16 19 22
+0.7         10%                                     0.7                                                           0.7         10%                                                                 0.7                                  0.7         10%                      0.7
+0.6         5%                                      0.6          Testing period (month)                           0.6         5%                                                                  0.6          Testing period (month)  0.6         5%                       0.6          Testing period (month)
+0.5         1%                                      0.5                                                           0.5         1%                                                                  0.5                                  0.5         1%                       0.5
+0.4         0%                                      0.4                                                           0.4         0%                                                                  0.4                                  0.4         0%                       0.4
+0.3         4 7 10 13 16 19 22                      0.3                                                           0.3         4 7 10 13 16 19 22                                                  0.3                                  0.3         4 7 10 13 16 19 22       0.3
+0.2                                                 0.2                                                           0.2                                                                             0.2                                  0.2                                  0.2
+0.1          Testing period (month)                 0.1                                                           0.1          Testing period (month)                                             0.1                                  0.1          Testing period (month)  0.1
+0.0                                                 0.0                                                           0.0                                                                             0.0                                  0.0                                  0.0
+
+         1                                                   1                                                             1                                                                               1                                    1                                    1
+
+                                 (a) F1-Score                                                                                             (b) Precision                                                                                            (c) Recall
+
+                                                    Figure 8: Delay time decay: performance with active learning based on uncertainty sampling.
+
+            1.0                               Alg1              2600                                   1.0        Alg2                    2600                                                                the trend seen in the realistic settings of Table 1.
+                                                                                                                                                                                                                 This section shows that TESSERACT is helpful to both
+            0.9                                                 2400                                   0.9                                2400
+                                                                                                                                                                                                              researchers and industrial practitioners. Practitioners need to
+                                                                2200                                                                      2200                                                                estimate the performance of a classifier in the wild, compare
+                                                                                                                                                                                                              different algorithms, and determine resources required for
+            0.8                                                                                        0.8                                                                                                    L and Q. For researchers, it is useful to understand how to
+                                                                                                 2000                                                                                       2000              reduce costs L and Q while improving classifiers performance
+                                                                                                                                                                                                              P through comparable, unbiased evaluations. The problem is
+            0.7                                                 1800                                   0.7                                1800                                                                challenging, but we hope that releasing TESSERACT's code
+                                                                                                                                                                                                              fosters further research and widespread adoption.
+            0.6     F1 (no rejection)                           1600                                                                                                        # Quarantined0.61600
+                                                                1400                                   # Quarantined                                                                                          6 Discussion
+                              Recall (gw)                       1200                                                                                                                        1400
+            0.5                                                 1000                                   0.5                                                                                                    We now discuss guidelines, our assumptions, and how we
+                                                                800                                                                                                                                           address limitations of our work.
+                              Precision (gw)                    600                                                                                                                         1200
+                                                                400                                                                                                                                              Actionable points on TESSERACT. It is relevant to dis-
+            0.4     F1 (gw)                                     200                                    0.4                                1000                                                                cuss how both researchers and practitioners can benefit from
+                                                                                                                                                                                                              TESSERACT and our findings. A baseline AUT performance
+                    Recall (mw)                                                                                                           800                                                                 (without classifier retraining) allows users to evaluate the
+                                                                                                                                                                                                              general robustness of an algorithm to performance decay
+            0.3     Precision (mw)                                                                     0.3                                                                                                    (§4.2). We demonstrate how TESSERACT can reveal true
+                                                                                                                                                                                                              performance and provide counter-intuitive results (§4.4). Ro-
+            0.2     F1 (mw)                                                                                                                                                                 600               bustness over extended time periods is practically relevant for
+                                                                                                       0.2                                                                                                    deployment scenarios without the financial or computational
+                                                                                                                                                                                                              resources to label and retrain often. Even with retraining
+                                                                                                                                                                                            400               strategies (§5), classifiers may not perform consistently over
+                                                                                                                                                                                                              time. Manual labeling is costly, and the ML community has
+            0.1                                                                                        0.1                                200                                                                 worked on mitigation strategies to identify a limited number of
+                                                                                                                                                                                                              best objects to label (e.g., active learning [46]). TESSERACT
+            0.0                                                 0                                      0.0                                0                                                                   takes care of removing spatio-temporal bias from evaluations,
+                                                                                                                                                                                                              so that researchers can focus on the proposal of more robust
+                 1  4  7 10 13 16 19 22                                                                     1  4  7 10 13 16 19 22                                                                            algorithms (§5). In this context, TESSERACT allows for the
+                                                                                                                                                                                                              creation of comparable baselines for algorithms in a time-
+                       Testing period (month)                                                                     Testing period (month)                                                                      aware setting. Moreover, TESSERACT can be used with dif-
+                                                                                                                                                                                                              ferent time granularity, provided each period has a significant
+            Figure 9: Delay time decay: classification with rejection.                                                                                                                                        number of samples. For example, if researchers are interested
+                                                                                                                                                                                                              in increasing robustness to decay for the upcoming 3 months,
+            designed Algorithm 1 (§4.3 and Figure 6). Without methods                                                                                                                                         they can use TESSERACT to produce bias-free comparisons
+                                                                                                                                                                                                              of their approach with prior research, while considering time
+            to delay time decay, F1 achieves better performance than                                                                                                                                          decay.
+            ^ for both ALG1 and ALG2 at no cost. In all other config-
+                                                                                                                                                                                                                 Generalization to other security domains. Although we
+            urations, we observe that training  = F1 always improves                                                                                                                                          used TESSERACT in the Android domain, our methodology
+            performance for ALG2, whereas for ALG1 it is slightly ad-
+
+vantageous in most cases except for rejection and AL 1%--in
+
+            general, the                      performance of ALG1 trained with F1                                                         and   ^ is
+            consistently                      close. The intuition for this outcome is                                                    that  F1
+
+            and ^ are also close for ALG1: when applying the AL strat-
+
+            egy, we re-apply Algorithm 1 at each step and find that the
+
+            average F1  15%                         for         ALG1, which is close                                          to 10% (i.e., ^ ).
+            On the other hand,                      for         ALG2 the average F1                                            50%, which
+
+            is far from ^ and improves all results significantly. We can
+
+            conclude that our tuning algorithm is most effective when it
+            finds a P that differs from the estimated ^ .
+
+               Then, we analyze the performance improvement and related
+
+            cost of using delay methods. The improvement in F1-Score
+            granted by our algorithm comes at no labeling or quarantine
+
+            cost. We can observe that one can improve the in-the-wild
+
+            performance of the algorithms at some cost L or Q. It is
+
+            important to observe that objects discarded or to be labeled
+
+            are not necessarily malware; they are just the objects most
+
+            uncertain according to the algorithm, which the classifier may
+
+            have likely misclassified. The labeling costs L for ALG1 and
+
+ALG2 are identical (same dataset); in AL, the percentage of
+
+            retrained objects is user-specified and fixed.
+
+                 Finally, Table 3 shows that ALG1 consistently outperforms
+
+ALG2 on F1 for all performance-cost trade-offs. This confirms
+
+                                                                                                                                                                                                  12
+generalizes and can be immediately applied to any machine                  was released [29]. We encourage the community to promptly
+learning-driven security domain to achieve an evaluation with-             notify dataset maintainers of any date inconsistencies. In the
+out spatio-temporal bias. Our methodology, although general,               TESSERACT's project website (§8), we will maintain an up-
+requires some domain-specific parameters that reflect realis-              dated list of timestamped datasets publicly available for the
+tic conditions (e.g., time granularity  and test time length).             security community.
+This is not a weakness of our work, but rather an expected
+requirement. In general, it is reasonable to expect that spatio-              Choosing time granularity (). Choosing the length of
+temporal bias may afflict other security domains when af-                  the time slots (i.e., time granularity) largely depends on the
+fected by concept drift and i.i.d. does not hold--however,                 sparseness of the available dataset: in general, the granularity
+further experiments in other domains (e.g., Windows mal-                   should be chosen to be as small as possible, while containing
+ware, code vulnerabilities) are required to make any scientific            a statistically significant number of samples--as a rule of
+conclusion. TESSERACT can be used to understand the extent                 thumb, we keep the buckets large enough to have at least
+to which spatio-temporal bias affects such security domains;               1000 objects, which in our case leads to a monthly granularity.
+however, the ability to generalize requires access to large                If there are restrictions on the number of time slots that can
+timestamped datasets, knowledge of realistic class ratios, and             be considered (perhaps due to limited processing power), a
+code or sufficient details to reproduce baselines.                         coarser granularity can be used; however if the granularity
+                                                                           becomes too large then the true trend might not be captured.
+   Domain-specific in-the-wild malware percentage ^ . In
+the Android landscape, we assume that ^ is around 10%                         Resilience of malware classifiers. In our study, we ana-
+(§2.2). Correctly estimating the malware percentage in the                 lyze three recent high-profile classifiers. One could argue
+testing dataset is a challenging task and we encourage further             that other classifiers may show consistently high performance
+representative measurement studies [30, 53] and data sharing               even with space-time bias eliminated. And this should indeed
+to obtain realistic experimental settings.                                 be the goal of research on malware classification. TESSER-
+                                                                           ACT provides a mechanism for an unbiased evaluation that
+   Correct observation labels. We assume goodware and                      we hope will support this kind of work.
+malware labels in the dataset are correct (§2.3). Miller et
+al. [36] found that AVs sometimes change their outcome over                   Adversarial ML. Adversarial ML focuses on perturbing
+time: some goodware may eventually be tagged as malware.                   training or testing observations to compel a classifier to make
+However, they also found that VirusTotal detections stabilize              incorrect predictions [7]. Both relate to concepts of robust-
+after one year; since we are using observations up to Dec                  ness and one can characterize adversarial ML as an artifi-
+2016, we consider VirusTotal's labels as reliable. In the future,          cially induced worst-case concept drift scenario. While the
+we may integrate approaches for noisy oracles [15], which                  adversarial setting remains an open problem, the experimental
+assume some observations are mislabeled.                                   bias we describe in this work--endemic in Android malware
+                                                                           classification--must be addressed prior to realistic evaluations
+   Timestamps in the dataset. It is important to consider                  of adversarial mitigations.
+that some timestamps in a public dataset could be incorrect or
+invalid. In this paper, we rely on the public AndroZoo dataset             7 Related Work
+maintained at the University of Luxembourg, and we rely on
+the dex_date attribute as the approximation of an observa-                 A common experimental bias in security is the base rate fal-
+tion timestamp, as recommended by the dataset creators [3].                lacy [5], which states that in highly-imbalanced datasets (e.g.,
+We further verified the reliability of the dex_date attribute              network intrusion detection, where most traffic is benign),
+by re-downloading VirusTotal [20] reports for 25K apps3 and                TPR and FPR are misleading performance metrics, because
+verifying that the first_seen attribute always matched the                 even FPR = 1% may correspond to millions of FPs and only
+dex_date within our time span. In general, we recommend                    thousands of TPs. In contrast, our work identifies experi-
+performing some sanitization of a timestamped dataset be-                  mental settings that are misleading regardless of the adopted
+fore performing any analysis on it: if multiple timestamps                 metrics, and that remain incorrect even if the right metrics
+are available for each object, consider the most reliable times-           are used (§4.4). Sommer and Paxson [47] discuss challenges
+tamp you have access to (e.g., the timestamp recommended                   and guidelines in ML-based intrusion detection; Rossow et
+by the dataset creators, or the VirusTotal's first_seen at-                al. [44] discuss best practices for conducting malware ex-
+tribute) and discard objects with "impossible" timestamps                  periments; van der Kouwe et al. [54] identify 22 common
+(e.g., with dates which are either too old or in the future),              errors in system security evaluations. While helpful, these
+which may be caused by incorrect parsing or invalid values                 works [44,47,54] do not identify temporal and spatial bias, do
+of some timestamps. To improve trustworthiness of the times-               not focus on Android, and do not quantify the impact of errors
+tamps, one could verify whether a given object contains time               on classifiers performance, and their guidelines would not
+inconsistencies or features not yet available when the app                 prevent all sources of temporal and spatial bias we identify.
+                                                                           To be precise, Rossow et al. [44] evaluate the percentage of
+    3We downloaded only 25K VT reports (corresponding to about 20% of      objects--in previously adopted datasets--that are "incorrect"
+our dataset) due to restrictions on our VirusTotal API usage quota.        (e.g., goodware labeled as malware, malfunctioning malware),
+
+                                                                       13
+but without evaluating impact on classifier performance. Zhou            ate performance metrics to avoid an incorrect interpretation
+et al. [58] have recently shown that Hardware Performance                of the results (e.g., ROC curves are misleading in an imbal-
+Counters (HPCs) are not really effective for malware classi-             anced dataset [14, 24]). In this paper, we take imbalance into
+fication; while interesting and in line with the spirit of our           account, and we propose actionable constraints and metrics
+work, their focus is very narrow, and they rely on 10-fold CV            with tool support to evaluate performance decay of classifiers
+in the evaluation.                                                       over time.
+
+   Allix et al. [2] broke new ground by evaluating malware                  Summary. Several studies of bias exist and have motivated
+classifiers in relation to time and showing how future knowl-            our research. However, none of them address the entire prob-
+edge can inflate performance, but do not propose any solution            lem in the context of evolving data (where the i.i.d. assump-
+for comparable evaluations and only identify C1. As a sepa-              tion does not hold anymore). Constraint C1, introduced by
+rate issue, Allix et al. [1] investigated the difference between         Miller et al. [36], is by itself insufficient to eliminate bias. This
+in-the-lab and in-the-wild scenarios and found that the greater          is evident from the original evaluation in MAMADROID [33],
+presence of goodware leads to lower performance. We sys-                 which enforces only C1. The evaluation in §4.4 clarifies why
+tematically analyze and explain these issues and help address            our novel constraints C2 and C3 are fundamental, and shows
+them by formalizing a set of constraints (jointly considering            how our AUT metric can effectively reveal the true perfor-
+the impact of temporal and spatial bias), introducing AUT                mance of algorithms, providing counter-intuitive results.
+as a unified performance metric for fair time-aware compar-
+isons of different solutions, and offering a tuning algorithm            8 Availability
+to leverage the effects of training data distribution. Miller et
+al. [36] identified temporal sample consistency (equivalent to           We make TESSERACT's code and data available to the
+our constraint C1), but not C2 or C3--which are fundamen-                research community to promote the adoption of a sound
+tal (§4.4); moreover, they considered the test period to be a            and unbiased evaluation of classifiers. The TESSERACT
+uniform time slot, whereas we take time decay into account.              project website with instructions to request access is at
+Roy et al. [45] questioned the use of recent or older malware            https://s2lab.kcl.ac.uk/projects/tesseract/. We will also main-
+as training objects and the performance degradation in test-             tain an updated list of publicly available security-related
+ing real-world object ratios; however, most experiments were             datasets with timestamped objects.
+designed without considering time, reducing the reliability of
+their conclusions. While past work highlighted some sources              9 Conclusions
+of experimental bias [1, 2, 36, 45], it also gave little considera-
+tion to classifiers' aims: different scenarios may have different        We have identified novel temporal and spatial bias in the An-
+goals (not necessarily maximizing F1), hence in our work we              droid domain and proposed novel constraints, metrics and
+show the effects of different training settings on performance           tuning to address such issues. We have built and released
+goals and propose an algorithm to properly tune a classifier             TESSERACT as an open-source tool that integrates our meth-
+accordingly (§4.3).                                                      ods. We have shown how TESSERACT can reveal the real per-
+                                                                         formance of malware classifiers that remain hidden in wrong
+   Other works from the ML literature investigate imbalanced             experimental settings in a non-stationary context. TESSER-
+datasets and highlighted how training and testing ratios can             ACT is fundamental for the correct evaluation and comparison
+influence the results of an algorithm [9, 25, 55]. However, not          of different solutions, in particular when considering miti-
+coming from the security domain, these studies [9, 25, 55]               gation strategies for time decay. We are currently working
+focus only on some aspects of spatial bias and do not consider           on integrating a time-varying percentage of malware in our
+temporal bias. Indeed, concept drift is less problematic in              framework to model still more realistic scenarios, and on how
+some applications (e.g., image and text classification) than in          to use the slope of the performance decay curve to better
+Android malware [26]. Fawcett [16] focuses on challenges                 differentiate algorithms with similar AUT.
+in spam detection, one of which resembles spatial bias; no
+solution is provided, whereas we introduce C3 to this end                   We envision that future work on Android malware classifi-
+and demonstrate how its violation inflates performance (§4.4).           cation will use TESSERACT to produce realistic, comparable
+Torralba and Efros [52] discuss the problem of dataset bias              and unbiased results. Moreover, we also encourage the secu-
+in computer vision, distinct from our security setting where             rity community to adopt TESSERACT to evaluate the impact
+there are fewer benchmarks; moreover in images the nega-                 of temporal and spatial bias in other security domains where
+tive class (e.g., "not cat") can grow arbitrarily, which is less         concept drift still needs to be quantified.
+likely in the malware context. Moreno-Torres et al. [38] sys-
+tematize different drifts, and mention sample-selection bias;            Acknowledgements
+while this resembles spatial bias, they do not propose any so-
+lution/experiments for its impact on ML performance. Other               We thank the anonymous reviewers and our shepherd, Roya
+related work underlines the importance of choosing appropri-             Ensafi, for their constructive feedback, which has improved
+                                                                         the overall quality of this work. This research has been par-
+                                                                         tially sponsored by the UK EP/L022710/1 and EP/P009301/1
+                                                                         EPSRC research grants.
+
+                                                                     14
+References                                                                  [19] Ian Goodfellow, Yoshua Bengio, Aaron Courville, and Yoshua
+                                                                                  Bengio. Deep learning. MIT press Cambridge, 2016.
+ [1] Kevin Allix, Tegawendé F. Bissyandé, Quentin Jérome, Jacques
+      Klein, Radu State, and Yves Le Traon. Empirical Assessment            [20] Google. VirusTotal, 2004.
+      of Machine Learning-Based Malware Detectors for Android.
+      Empirical Software Engineering, 2016.                                 [21] Google. Android Security 2017 Year In Review.
+                                                                                  https://source.android.com/security/reports/
+ [2] Kevin Allix, Tegawendé F Bissyandé, Jacques Klein, and Yves                  Google_Android_Security_2017_Report_Final.pdf,
+      Le Traon. Are Your Training Datasets Yet Relevant? In ESSoS.                March 2018.
+      Springer, 2015.
+                                                                            [22] Kathrin Grosse, Nicolas Papernot, Praveen Manoharan,
+ [3] Kevin Allix, Tegawendé F Bissyandé, Jacques Klein, and Yves                  Michael Backes, and Patrick McDaniel. Adversarial exam-
+      Le Traon. Androzoo: Collecting Millions of Android Apps for                 ples for malware detection. In ESORICS. Springer, 2017.
+      the Research Community. In Mining Software Repositories.
+      ACM, 2016.                                                            [23] Wenbo Guo, Dongliang Mu, Jun Xu, Purui Su, Gang Wang,
+                                                                                  and Xinyu Xing. LEMNA: Explaining Deep Learning based
+ [4] Daniel Arp, Michael Spreitzenbarth, Malte Hubner, Hugo Gas-                  Security Applications. In CCS. ACM, 2018.
+      con, and Konrad Rieck. DREBIN: Effective and Explainable
+      Detection of Android Malware in Your Pocket. In NDSS, 2014.           [24] David J Hand. Measuring Classifier Performance: a Coher-
+                                                                                  ent Alternative to the Area Under the ROC Curve. Machine
+ [5] Stefan Axelsson. The Base-Rate Fallacy and the Difficulty of                 Learning, 2009.
+      Intrusion Detection. ACM TISSEC, 2000.
+                                                                            [25] Haibo He and Edwardo A Garcia. Learning From Imbalanced
+ [6] Peter L Bartlett and Marten H Wegkamp. Classification with a                 Data. IEEE TKDE, 2009.
+      reject option using a hinge loss. JMLR, 2008.
+                                                                            [26] Roberto Jordaney, Kumar Sharad, Santanu Kumar Dash, Zhi
+ [7] Battista Biggio and Fabio Roli. Wild patterns: Ten years after               Wang, Davide Papini, Ilia Nouretdinov, and Lorenzo Cavallaro.
+      the rise of adversarial machine learning. Pattern Recognition,              Transcend: Detecting Concept Drift in Malware Classification
+      2018.                                                                       Models. In USENIX Security, 2017.
+
+ [8] Christopher M Bishop. Pattern Recognition and Machine                  [27] Pavel Laskov and Nedim Srndic´. Static Detection of Malicious
+      Learning. 2006.                                                             JavaScript-Bearing PDF Documents. In ACSAC. ACM, 2011.
+
+ [9] Nitesh V Chawla, Nathalie Japkowicz, and Aleksander Kotcz.             [28] Sangho Lee and Jong Kim. WarningBird: Detecting Suspicious
+      Special Issue on Learning From Imbalanced Data Sets. ACM                    URLs in Twitter Stream. In NDSS, 2012.
+      SIGKDD Explorations Newsletter, 2004.
+                                                                            [29] Li Li, Tegawendé Bissyandé, and Jacques Klein. Moonlight-
+[10] François Chollet et al. Keras. https://github.com/                           Box: Mining Android API Histories for Uncovering Release-
+      fchollet/keras, 2015.                                                       time Inconsistencies. In Symp. on Software Reliability Engi-
+                                                                                  neering. IEEE, 2018.
+[11] Charlie Curtsinger, Benjamin Livshits, Benjamin G Zorn, and
+      Christian Seifert. ZOZZLE: Fast and Precise In-Browser                [30] Martina Lindorfer, Stamatis Volanis, Alessandro Sisto,
+      JavaScript Malware Detection. In USENIX Security, 2011.                     Matthias Neugschwandtner, Elias Athanasopoulos, Federico
+                                                                                  Maggi, Christian Platzer, Stefano Zanero, and Sotiris Ioanni-
+[12] George E Dahl, Jack W Stokes, Li Deng, and Dong Yu. Large-                   dis. AndRadar: Fast Discovery of Android Applications in
+      Scale Malware Classification Using Random Projections and                   Alternative Markets. In DIMVA. Springer, 2014.
+      Neural Networks. In Int. Conf. Acoustics, Speech and Signal
+      Processing (ICASSP). IEEE, 2013.                                      [31] Federico Maggi, Alessandro Frossi, Stefano Zanero, Gianluca
+                                                                                  Stringhini, Brett Stone-Gross, Christopher Kruegel, and Gio-
+[13] Santanu Kumar Dash, Guillermo Suarez-Tangil, Salahuddin                      vanni Vigna. Two Years of Short URLs Internet Measurement:
+      Khan, Kimberly Tam, Mansour Ahmadi, Johannes Kinder, and                    Security Threats and Countermeasures. In WWW. ACM, 2013.
+      Lorenzo Cavallaro. Droidscribe: Classifying Android Malware
+      Based on Runtime Behavior. In MoST-SPW. IEEE, 2016.                   [32] Davide Maiorca, Giorgio Giacinto, and Igino Corona. A Pattern
+                                                                                  Recognition System for Malicious PDF Files Detection. In Intl.
+[14] Jesse Davis and Mark Goadrich. The Relationship Between                      Workshop on Machine Learning and Data Mining in Pattern
+      Precision-Recall and ROC Curves. In Proceedings of the 23rd                 Recognition. Springer, 2012.
+      international conference on Machine learning, pages 233­240.
+      ACM, 2006.                                                            [33] Enrico Mariconti, Lucky Onwuzurike, Panagiotis Andriotis,
+                                                                                  Emiliano De Cristofaro, Gordon Ross, and Gianluca Stringhini.
+[15] Jun Du and Charles X Ling. Active Learning with Human-Like                   MaMaDroid: Detecting Android Malware by Building Markov
+      Noisy Oracle. In ICDM. IEEE, 2010.                                          Chains of Behavioral Models. In NDSS, 2017.
+
+[16] Tom Fawcett. In vivo spam filtering: a challenge problem for           [34] Zane Markel and Michael Bilzor. Building a Machine Learning
+      kdd. ACM SIGKDD Explorations Newsletter, 2003.                              Classifier for Malware Detection. In Anti-malware Testing
+                                                                                  Research Workshop. IEEE, 2014.
+[17] Giorgio Fumera, Ignazio Pillai, and Fabio Roli. Classification
+      with reject option in text categorisation systems. In Int. Conf.      [35] Marco Melis, Davide Maiorca, Battista Biggio, Giorgio Giac-
+      Image Analysis and Processing. IEEE, 2003.                                  into, and Fabio Roli. Explaining Black-box Android Malware
+                                                                                  Detection. EUSIPCO, 2018.
+[18] Hugo Gascon, Fabian Yamaguchi, Daniel Arp, and Konrad
+      Rieck. Structural Detection of Android Malware using Embed-
+      ded Call Graphs. In AISec. ACM, 2013.
+
+                                                                        15
+[36] Brad Miller, Alex Kantchelian, Michael Carl Tschantz, Sa-            [51] Gil Tahan, Lior Rokach, and Yuval Shahar. Mal-id: Automatic
+      dia Afroz, Rekha Bachwani, Riyaz Faizullabhoy, Ling Huang,                malware detection using common segment analysis and meta-
+      Vaishaal Shankar, Tony Wu, George Yiu, et al. Reviewer Inte-              features. JMLR, 2012.
+      gration and Performance Measurement for Malware Detection.
+      In DIMVA. Springer, 2016.                                           [52] Antonio Torralba and Alexei A Efros. Unbiased look at dataset
+                                                                                bias. In CVPR. IEEE, 2011.
+[37] Bradley Austin Miller. Scalable Platform for Malicious Con-
+      tent Detection Integrating Machine Learning and Manual Re-          [53] Phani Vadrevu, Babak Rahbarinia, Roberto Perdisci, Kang Li,
+      view. University of California, Berkeley, 2015.                           and Manos Antonakakis. Measuring and Detecting Malware
+                                                                                Downloads in Live Network Traffic. In ESORICS. Springer,
+[38] Jose G Moreno-Torres, Troy Raeder, RocíO Alaiz-RodríGuez,                  2013.
+      Nitesh V Chawla, and Francisco Herrera. A unifying view on
+      dataset shift in classification. Pattern Recognition, 2012.         [54] Erik van der Kouwe, Dennis Andriesse, Herbert Bos, Cris-
+                                                                                tiano Giuffrida, and Gernot Heiser. Benchmarking Crimes: An
+[39] F. Pedregosa, G. Varoquaux, A. Gramfort, V. Michel,                        Emerging Threat in Systems Security. arXiv preprint, 2018.
+      B. Thirion, O. Grisel, M. Blondel, P. Prettenhofer, R. Weiss,
+      V. Dubourg, J. Vanderplas, A. Passos, D. Cournapeau,                [55] Gary M Weiss and Foster Provost. Learning when Training
+      M. Brucher, M. Perrot, and E. Duchesnay. Scikit-Learn: Ma-                Data Are Costly: The Effect of Class Distribution on Tree
+      chine Learning in Python. JMLR, 2011.                                     Induction. Journal of Artificial Intelligence Research, 2003.
+
+[40] Feargus Pendlebury, Fabio Pierazzi, Roberto Jordaney, Jo-            [56] Zhenlong Yuan, Yongqiang Lu, Zhaoguo Wang, and Yibo Xue.
+      hannes Kinder, and Lorenzo Cavallaro. POSTER: Enabling                    Droid-sec: Deep learning in android malware detection. In
+      Fair ML Evaluations for Security. In CCS. ACM, 2018.                      SIGCOMM Computer Communication Review. ACM, 2014.
+
+[41] Babak Rahbarinia, Marco Balduzzi, and Roberto Perdisci. Ex-          [57] Mu Zhang, Yue Duan, Heng Yin, and Zhiruo Zhao. Semantics-
+      ploring the Long Tail of (Malicious) Software Downloads. In               Aware Android Malware Classification Using Weighted Con-
+      DSN. IEEE, 2017.                                                          textual Api Dependency Graphs. In CCS. ACM, 2014.
+
+[42] Marco Tulio Ribeiro, Sameer Singh, and Carlos Guestrin. Why          [58] Boyou Zhou, Anmol Gupta, Rasoul Jahanshahi, Manuel Egele,
+      Should I Trust You?: Explaining the Predictions of Any Classi-            and Ajay Joshi. Hardware Performance Counters Can Detect
+      fier. In KDD. ACM, 2016.                                                  Malware: Myth or Fact? In ASIACCS. ACM, 2018.
+
+[43] Konrad Rieck, Tammo Krueger, and Andreas Dewald. Cujo:               A Appendix
+      Efficient Detection and Prevention of Drive-By-Download At-
+      tacks. In ACSAC. ACM, 2010.                                         A.1 Algorithm Hyperparameters
+
+[44] Christian Rossow, Christian J Dietrich, Chris Grier, Christian       We hereby report the details of the hyperparameters used to
+      Kreibich, Vern Paxson, Norbert Pohlmann, Herbert Bos, and           replicate ALG1, ALG2 and DL.
+      Maarten Van Steen. Prudent Practices for Designing Malware
+      Experiments: Status Quo and Outlook. In Symp. S&P. IEEE,               We replicate the settings and experiments of ALG1 [4]
+      2012.                                                               (linear SVM with C=1) and ALG2 [33] (package mode and
+                                                                          RF with 101 trees and max depth of 64) as described in the
+[45] Sankardas Roy, Jordan DeLoach, Yuping Li, Nic Herndon,               respective papers [4, 33], successfully reproducing the pub-
+      Doina Caragea, Xinming Ou, Venkatesh Prasad Ranganath,              lished results. Since on our dataset the ALG1 performance
+      Hongmin Li, and Nicolais Guevara. Experimental Study with           is slightly lower (around 0.91 10-fold F1), we also reproduce
+      Real-World Data for Android App Security Analysis Using             the experiment on their same dataset [4], achieving their orig-
+      Machine Learning. In ACSAC. ACM, 2015.                              inal performance of about 0.94 10-fold F1. We have used
+                                                                          SCIKIT-LEARN, with sklearn.svm.LinearSVC for ALG1 and
+[46] Burr Settles. Active Learning Literature Survey. Synthesis Lec-      sklearn.ensemble.RandomForestClassifier for ALG2.
+      tures on Artificial Intelligence and Machine Learning, 2012.
+                                                                             We then follow the guidelines in [22] to re-implement
+[47] Robin Sommer and Vern Paxson. Outside the Closed World:              DL with KERAS. The features given as initial input to the
+      On Using Machine Learning for Network Intrusion Detection.          neural network are the same as ALG1. We replicated the best-
+      In Symp. S&P. IEEE, 2010.                                           performing neural network architecture of [22], by training
+                                                                          with 10 epochs and batch size equal to 1,000. To perform
+[48] Gianluca Stringhini, Christopher Kruegel, and Giovanni Vigna.        the training optimization, we used the stochastic gradient
+      Shady Paths: Leveraging Surfing Crowds to Detect Malicious          descent class keras.optimizers.SGD with the following pa-
+      Web Pages. In CCS. ACM, 2013.                                       rameters: lr=0.1, momentum=0.0, decay=0.0, nesterov=False.
+                                                                          Some low-level details of the hyperparameter optimization
+[49] Guillermo Suarez-Tangil, Santanu Kumar Dash, Mansour Ah-             were missing from the original paper [22]; we managed to
+      madi, Johannes Kinder, Giorgio Giacinto, and Lorenzo Caval-         obtain slightly higher F1 performance in 10-fold setting (§4.4)
+      laro. DroidSieve: Fast and Accurate Classification of Obfus-        likely because they have performed hyperparameter optimiza-
+      cated Android Malware. In CODASPY. ACM, 2017.                       tion on the Accuracy metric [8]--which is misleading in im-
+                                                                          balanced datasets [5] where one class is prevalent (goodware,
+[50] Masashi Sugiyama, Neil D Lawrence, Anton Schwaighofer,               in Android).
+      et al. Dataset Shift in Machine Learning. The MIT Press,
+      2009.
+
+                                                                      16
+A.2 Symbol table                                                                testing points close to the decision boundaries, that, if in-
+                                                                                cluded in the training set, are the most relevant for updating
+Table 4 is a legend of the main symbols used throughout this                    the classifier. For example, in a linear SVM the slope of the
+paper to improve readability.                                                   decision boundary greatly depends on the points that are clos-
+                                                                                est to it, the support vectors [8]; all the points further from the
+Symbol Description                                                              SVM decision boundary are classified with higher confidence,
+                                                                                hence have limited effect on the slope of the hyperplane.
+gw          Short version of goodware.
+mw          Short version of malware.                                              We evaluate the impact of one of the most popular active
+ML          Short version of Machine Learning.                                  learning strategies: uncertainty sampling [36, 46]. This query
+D           Labeled dataset with malware (mw) and goodware (gw).                strategy selects the most points the classifier is least certain
+Tr          Training dataset.                                                   about, and uses them for retraining; we apply it in a time-
+W           Size of the time window of the training set (e.g., 1 year).         aware scenario, and choose a percentage of objects to retrain
+Ts          Testing dataset.                                                    per month. The intuition is that the most uncertain elements
+S           Size of the time window of the testing set (e.g., 2 years).         are the ones that may be indicative of concept drift, and new,
+            Size of the test time-slots for time-aware evaluations (e.g.,       correct knowledge about them may better inform the decision
+            months).                                                            boundaries. The number of objects to label depends on the
+            Area Under Time, a new metric we define to measure perfor-          user's available resources for labeling.
+AUT( f ,N)  mance over time decay and compare different solutions (§4.2).
+            It is always computed with respect to a performance function f         More formally, in binary classification uncertainty sam-
+^           (e.g., F1-Score) and N is the number of time units considered       pling gives a score xLC (where LC stands for Least Confident)
+            (e.g., 24 months)                                                   to each sample [46]; this score is defined as follows4:
+            Estimated percentage of malware (mw) in the wild.
+            Percentage of malware (mw) in the training set.                     xLC := argmaxx{1 - P(y^|x)}  (6)
+P           Percentage of malware (mw) in the testing set.
+            Performance target of the tuning algorithm in §4.3; it can be       where y^ := argmaxyP(y|x) is the class label with the highest
+P           F1-Score, Precision (Pr) or Recall (Rec).                           posterior probability according to classifier . In a binary
+E           Percentage of malware (mw) in the training set, to improve          classification task, the maximum uncertainty for an object is
+Emax        performance P on the malware (mw) class (§4.3).                     achieved when its prediction probability equal to 0.5 for both
+            Error rate (§4.3).                                                  classes (i.e., equal probability of being goodware or malware).
+L           Maximum error rate when searching P (§4.3).                         The test objects are sorted by descending order of uncertainty
+Q           Model learned after training a classifier.                          xLC, and the top-n most uncertain are selected to be labeled
+P           Labeling cost.                                                      for retraining the classifier.
+            Quarantine cost.
+            Performance; depending on the context, it will refer to AUT            Depending on the percentage of manually labeled points,
+            with F1 or Pr or Rec.                                               each scenario corresponds to a different labeling cost L. The
+                                                                                labeling cost L is known a priori since it is user specified.
+            Table 4: Symbol table.
+                                                                                   Classification with rejection. Malware evolves rapidly
+A.3 Cumulative Plots for Time Decay                                             over time, so if the classifier is not up to date, the decision
+                                                                                region may no longer be representative of new objects. An-
+Figure 10 shows the cumulative performance plot defined                         other approach, orthogonal to active learning, is to include a
+in §4.2. This is the cumulative version of Figure 5.                            reject option as a possible classifier outcome [17, 26]. This
+                                                                                discards the most uncertain predictions to a quarantine area
+A.4 Delay Strategies                                                            for manual inspection at a future date. At the cost of rejecting
+                                                                                some objects, the overall performance of the classifier (on the
+We discuss more background details on the mitigation strate-                    remaining objects) increases. The intuition is that in this way
+gies adopted in Section 5.                                                      only high confidence decisions are taken into account. Again,
+                                                                                although performance P improves, there is a quarantine cost
+   Incremental retraining. Incremental retraining is an ap-                     Q associated with it; in this case, unlike active learning, the
+proach that tends towards an "ideal" performance P: all test                    cost is not known a priori because, in traditional classifica-
+objects are periodically labeled manually, and the new knowl-                   tion with rejection, a threshold on the classifier confidence is
+edge introduced to the classifier via retraining. More formally,                applied [17, 26].
+the performance of month mi is determined from the predic-
+tions of a model  trained on: Tr  {m0, m1, ..., mi-1}, where                        4In multi-class classification, there is a query strategy based on the entropy
+{m0, m1, ..., mi-1} are testing objects, which are manually la-                 of the prediction scores array; in binary classification, the entropy-based
+beled. The dashed gray line represents the F1-Score without                     query strategy is proven to be equivalent to the "least confident" [46].
+incremental retraining (i.e., stationary training). Although in-
+cremental retraining generally achieves optimal performance
+throughout the whole test period, it also incurs the highest
+labeling cost L.
+
+   Active learning. Active learning is a field of machine learn-
+ing that studies query strategies to select a small number of
+
+                                                                            17
+1.0                       Alg1  1.0                              Alg2             1.0                             DL
+
+0.9                             0.9                                               0.9
+
+0.8                             0.8                                               0.8
+
+0.7                             0.7                                               0.7
+
+0.6                             0.6                                               0.6
+
+0.5                             0.5                                               0.5
+
+0.4 Recall (gw)                 0.4                                               0.4
+     Precision (gw)
+0.3  F1 (gw)                    0.3                                               0.3
+     Recall (mw)
+0.2  Precision (mw)             0.2                                               0.2
+     F1 (mw)
+0.1  F1 (10-fold, our dataset)  0.1                                               0.1
+     F1 (original paper)
+0.0                             0.0                                               0.0
+     1 4 7 10 13 16 19 22             1 4 7 10 13 16 19 22                              1 4 7 10 13 16 19 22
+
+     Testing period (month)          Testing period (month)                                  Testing period (month)
+
+Figure 10: Performance time decay with cumulative estimate for ALG1, ALG2 and DL. Testing distribution has  = 10%
+malware, and training distribution has  = 10% malware.
+
+A.5 TESSERACT Implementation                                         dataset and set of parameters (as defined in §4.1) and return
+                                                                     the results of a time-aware evaluation performed across the
+We have implemented our constraints, metrics, and algorithms         chosen periods.
+as a Python library named TESSERACT, designed to integrate
+easily with common workflows. In particular, the API design             selection.py and rejection.py For extending the evalua-
+of TESSERACT is heavily inspired by and fully compatible             tion to testing model update strategies, these modules pro-
+with SCIKIT-LEARN [39] and KERAS [10]; as a result, many of          vide hooks for novel query and reject strategies to be easily
+the conventions and workflows in TESSERACT will be famil-            plugged into the evaluation cycle. We already implement
+iar to users of these libraries. Here we present an overview of      many of the methods discussed in §5 and include them with
+the library's core modules while further details of the design       our release. We hope this modular approach lowers the bar
+can be found in [40].                                                for follow-up research in these areas.
+
+   temporal.py While machine learning libraries com-                 A.6 Summary of Datasets Evaluated by Prior Work
+monly involve working with a set of predictors X and
+a set of output variables y, TESSERACT extends this                  As a reference, Table 5 reports the composition of the dataset
+concept to include an array of datetime objects t.                   used in our paper (1st row) and of the datasets used for
+This allows for operations such as the time-aware parti-             experimentally biased evaluations in prior work ALG1 [4],
+tioning of datasets (e.g., time_aware_partition() and                ALG2 [33], and DL [22] (2nd and 3rd row). In this paper, we
+time_aware_train_test_split()) while respecting tem-                 always evaluate ALG1, ALG2 and DL with the dataset in the
+poral constraints C1 and C2.                                         first row (more details in §2.3 and Figure 1), because we have
+                                                                     built it to allow experiments without spatio-temporal bias by
+   spatial.py This module allows the user to alter the               enforcing constraints C1, C2 and C3. Details on experimental
+proportion of the positive class in a given dataset.                 settings that caused spatio-temporal bias in prior work are
+downsample_set() can be used to simulate the natural class           described in §3 and §4. We never use the datasets of prior
+distribution ^ expected during deployment or to tune the             work [4, 22, 33] in our experiments.
+performance of the model by over-representing a class dur-
+ing training. To this end we provide an implementation of            Work         Apps            Date Range      # Objects    Total    Violations
+Algorithm 1 for finding the optimal training proportion              TESSERACT    Benign                                      116,993         -
+(search_optimal_train_ratio()). This module can also                 (this work)  Malicious  Jan 2014 - Dec 2016    116,993    12,735
+assert that constraint C3 (§4.1) has not been violated.              [4], [22]    Benign                             12,735   123,453       C1
+                                                                                  Malicious  Aug 2010 - Oct 2012
+   metrics.py As TESSERACT aims to encourage compara-                [33]         Benign                            123,453      5,560     (C1)
+ble and reproducible evaluations, we include functions for                                   Apr 2013 - Nov 2013       5,560     8,447      C2
+visualizing classifier assessments and deriving metrics such                      Malicious         Mar 2016                                C3
+as the accuracy or total errors from slices of a time-aware                                                            5,879   35,493
+evaluation. Importantly we also include aut() for computing                                  Oct 2010 - Aug 2012       2,568
+the AUT for a given metric (F1, Precision, AUC, etc.) over a                                 Jan 2013 - Jun 2013       5,560
+given time period.                                                                           Jun 2013 - Mar 2014       6,228
+                                                                                             Jan 2015 - Jun 2015     15,417
+   evaluation.py Here we include the predict() and                                           Jan 2016 - May 2016       5,314
+fit_predict_update() functions that accept a classifier,                                                               2,974
+
+                                                                     Table 5: Summary of datasets composition used by our paper
+                                                                     (1st row) and by prior work [4, 22, 33] (2nd and 3rd row).
+
+                                                                 18
+

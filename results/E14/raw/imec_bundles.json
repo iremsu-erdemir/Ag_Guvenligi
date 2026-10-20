@@ -1,0 +1,312 @@
+{
+  "_links" : {
+    "self" : {
+      "href" : "https://imec-publications.be/server/api/core/items/ea02825c-bdbd-4896-a8db-50ee7acf4a21/bundles?embed=bitstreams"
+    }
+  },
+  "_embedded" : {
+    "bundles" : [ {
+      "uuid" : "3c1addfb-4001-45d3-a037-76b7d4b38c80",
+      "name" : "ORIGINAL",
+      "handle" : null,
+      "metadata" : {
+        "dc.title" : [ {
+          "value" : "ORIGINAL",
+          "language" : null,
+          "authority" : null,
+          "confidence" : -1,
+          "place" : 0
+        } ]
+      },
+      "type" : "bundle",
+      "uniqueType" : "core.bundle",
+      "_links" : {
+        "item" : {
+          "href" : "https://imec-publications.be/server/api/core/bundles/3c1addfb-4001-45d3-a037-76b7d4b38c80/item"
+        },
+        "bitstreams" : {
+          "href" : "https://imec-publications.be/server/api/core/bundles/3c1addfb-4001-45d3-a037-76b7d4b38c80/bitstreams"
+        },
+        "primaryBitstream" : {
+          "href" : "https://imec-publications.be/server/api/core/bundles/3c1addfb-4001-45d3-a037-76b7d4b38c80/primaryBitstream"
+        },
+        "self" : {
+          "href" : "https://imec-publications.be/server/api/core/bundles/3c1addfb-4001-45d3-a037-76b7d4b38c80"
+        }
+      },
+      "_embedded" : {
+        "bitstreams" : {
+          "_links" : {
+            "self" : {
+              "href" : "https://imec-publications.be/server/api/core/bundles/3c1addfb-4001-45d3-a037-76b7d4b38c80/bitstreams"
+            }
+          },
+          "_embedded" : {
+            "bitstreams" : [ {
+              "id" : "ede0e435-09d8-49a0-80c1-99713af81f87",
+              "uuid" : "ede0e435-09d8-49a0-80c1-99713af81f87",
+              "name" : "8192.pdf",
+              "handle" : null,
+              "metadata" : {
+                "dc.description" : [ {
+                  "value" : "Accepted version",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.source" : [ {
+                  "value" : "8192.pdf",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.title" : [ {
+                  "value" : "8192.pdf",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ]
+              },
+              "bundleName" : "ORIGINAL",
+              "sizeBytes" : 295541,
+              "checkSum" : {
+                "checkSumAlgorithm" : "MD5",
+                "value" : "60a34db7b56e6114ddbee934e84cc147"
+              },
+              "sequenceId" : 2,
+              "type" : "bitstream",
+              "uniqueType" : "core.bitstream",
+              "_links" : {
+                "content" : {
+                  "href" : "https://imec-publications.be/server/api/core/bitstreams/ede0e435-09d8-49a0-80c1-99713af81f87/content"
+                },
+                "bundle" : {
+                  "href" : "https://imec-publications.be/server/api/core/bitstreams/ede0e435-09d8-49a0-80c1-99713af81f87/bundle"
+                },
+                "format" : {
+                  "href" : "https://imec-publications.be/server/api/core/bitstreams/ede0e435-09d8-49a0-80c1-99713af81f87/format"
+                },
+                "thumbnail" : {
+                  "href" : "https://imec-publications.be/server/api/core/bitstreams/ede0e435-09d8-49a0-80c1-99713af81f87/thumbnail"
+                },
+                "self" : {
+                  "href" : "https://imec-publications.be/server/api/core/bitstreams/ede0e435-09d8-49a0-80c1-99713af81f87"
+                }
+              }
+            } ]
+          },
+          "page" : {
+            "number" : 0,
+            "size" : 20,
+            "totalPages" : 1,
+            "totalElements" : 1
+          }
+        }
+      }
+    }, {
+      "uuid" : "29354650-5b7f-498a-b17a-76812d0269a0",
+      "name" : "THUMBNAIL",
+      "handle" : null,
+      "metadata" : {
+        "dc.title" : [ {
+          "value" : "THUMBNAIL",
+          "language" : null,
+          "authority" : null,
+          "confidence" : -1,
+          "place" : 0
+        } ]
+      },
+      "type" : "bundle",
+      "uniqueType" : "core.bundle",
+      "_links" : {
+        "item" : {
+          "href" : "https://imec-publications.be/server/api/core/bundles/29354650-5b7f-498a-b17a-76812d0269a0/item"
+        },
+        "bitstreams" : {
+          "href" : "https://imec-publications.be/server/api/core/bundles/29354650-5b7f-498a-b17a-76812d0269a0/bitstreams"
+        },
+        "primaryBitstream" : {
+          "href" : "https://imec-publications.be/server/api/core/bundles/29354650-5b7f-498a-b17a-76812d0269a0/primaryBitstream"
+        },
+        "self" : {
+          "href" : "https://imec-publications.be/server/api/core/bundles/29354650-5b7f-498a-b17a-76812d0269a0"
+        }
+      },
+      "_embedded" : {
+        "bitstreams" : {
+          "_links" : {
+            "self" : {
+              "href" : "https://imec-publications.be/server/api/core/bundles/29354650-5b7f-498a-b17a-76812d0269a0/bitstreams"
+            }
+          },
+          "_embedded" : {
+            "bitstreams" : [ {
+              "id" : "ae4010b2-5571-4461-914f-a963e1ae082c",
+              "uuid" : "ae4010b2-5571-4461-914f-a963e1ae082c",
+              "name" : "Pages from 8192.pdf.jpg",
+              "handle" : null,
+              "metadata" : {
+                "dc.description" : [ {
+                  "value" : "",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.source" : [ {
+                  "value" : "Pages from 8192.pdf.jpg",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.title" : [ {
+                  "value" : "Pages from 8192.pdf.jpg",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ]
+              },
+              "bundleName" : "THUMBNAIL",
+              "sizeBytes" : 6234,
+              "checkSum" : {
+                "checkSumAlgorithm" : "MD5",
+                "value" : "ae3da4cfbcf659d0cdf408c5394d816d"
+              },
+              "sequenceId" : 4,
+              "type" : "bitstream",
+              "uniqueType" : "core.bitstream",
+              "_links" : {
+                "content" : {
+                  "href" : "https://imec-publications.be/server/api/core/bitstreams/ae4010b2-5571-4461-914f-a963e1ae082c/content"
+                },
+                "bundle" : {
+                  "href" : "https://imec-publications.be/server/api/core/bitstreams/ae4010b2-5571-4461-914f-a963e1ae082c/bundle"
+                },
+                "format" : {
+                  "href" : "https://imec-publications.be/server/api/core/bitstreams/ae4010b2-5571-4461-914f-a963e1ae082c/format"
+                },
+                "thumbnail" : {
+                  "href" : "https://imec-publications.be/server/api/core/bitstreams/ae4010b2-5571-4461-914f-a963e1ae082c/thumbnail"
+                },
+                "self" : {
+                  "href" : "https://imec-publications.be/server/api/core/bitstreams/ae4010b2-5571-4461-914f-a963e1ae082c"
+                }
+              }
+            } ]
+          },
+          "page" : {
+            "number" : 0,
+            "size" : 20,
+            "totalPages" : 1,
+            "totalElements" : 1
+          }
+        }
+      }
+    }, {
+      "uuid" : "992e865e-b2e3-4ce2-870b-5e4491c7a80a",
+      "name" : "LICENSE",
+      "handle" : null,
+      "metadata" : {
+        "dc.title" : [ {
+          "value" : "LICENSE",
+          "language" : null,
+          "authority" : null,
+          "confidence" : -1,
+          "place" : 0
+        } ]
+      },
+      "type" : "bundle",
+      "uniqueType" : "core.bundle",
+      "_links" : {
+        "item" : {
+          "href" : "https://imec-publications.be/server/api/core/bundles/992e865e-b2e3-4ce2-870b-5e4491c7a80a/item"
+        },
+        "bitstreams" : {
+          "href" : "https://imec-publications.be/server/api/core/bundles/992e865e-b2e3-4ce2-870b-5e4491c7a80a/bitstreams"
+        },
+        "primaryBitstream" : {
+          "href" : "https://imec-publications.be/server/api/core/bundles/992e865e-b2e3-4ce2-870b-5e4491c7a80a/primaryBitstream"
+        },
+        "self" : {
+          "href" : "https://imec-publications.be/server/api/core/bundles/992e865e-b2e3-4ce2-870b-5e4491c7a80a"
+        }
+      },
+      "_embedded" : {
+        "bitstreams" : {
+          "_links" : {
+            "self" : {
+              "href" : "https://imec-publications.be/server/api/core/bundles/992e865e-b2e3-4ce2-870b-5e4491c7a80a/bitstreams"
+            }
+          },
+          "_embedded" : {
+            "bitstreams" : [ {
+              "id" : "13ab9497-e3a9-411a-a06e-2855a2f926ad",
+              "uuid" : "13ab9497-e3a9-411a-a06e-2855a2f926ad",
+              "name" : "license.txt",
+              "handle" : null,
+              "metadata" : {
+                "dc.source" : [ {
+                  "value" : "Written by org.dspace.content.LicenseUtils",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ],
+                "dc.title" : [ {
+                  "value" : "license.txt",
+                  "language" : null,
+                  "authority" : null,
+                  "confidence" : -1,
+                  "place" : 0
+                } ]
+              },
+              "bundleName" : "LICENSE",
+              "sizeBytes" : 858,
+              "checkSum" : {
+                "checkSumAlgorithm" : "MD5",
+                "value" : "0c448a621595933823b5926d322085a5"
+              },
+              "sequenceId" : 3,
+              "type" : "bitstream",
+              "uniqueType" : "core.bitstream",
+              "_links" : {
+                "content" : {
+                  "href" : "https://imec-publications.be/server/api/core/bitstreams/13ab9497-e3a9-411a-a06e-2855a2f926ad/content"
+                },
+                "bundle" : {
+                  "href" : "https://imec-publications.be/server/api/core/bitstreams/13ab9497-e3a9-411a-a06e-2855a2f926ad/bundle"
+                },
+                "format" : {
+                  "href" : "https://imec-publications.be/server/api/core/bitstreams/13ab9497-e3a9-411a-a06e-2855a2f926ad/format"
+                },
+                "thumbnail" : {
+                  "href" : "https://imec-publications.be/server/api/core/bitstreams/13ab9497-e3a9-411a-a06e-2855a2f926ad/thumbnail"
+                },
+                "self" : {
+                  "href" : "https://imec-publications.be/server/api/core/bitstreams/13ab9497-e3a9-411a-a06e-2855a2f926ad"
+                }
+              }
+            } ]
+          },
+          "page" : {
+            "number" : 0,
+            "size" : 20,
+            "totalPages" : 1,
+            "totalElements" : 1
+          }
+        }
+      }
+    } ]
+  },
+  "page" : {
+    "number" : 0,
+    "size" : 20,
+    "totalPages" : 1,
+    "totalElements" : 3
+  }
+}

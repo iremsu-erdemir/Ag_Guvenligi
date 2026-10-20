@@ -1,0 +1,7 @@
+files: 19
+dup-mask length == recorded rows per file: 19 / 19
+dup-mask true count == recorded duplicates per file: 19 / 19
+dedup sample == 5% sample minus flagged rows (same ROW_IDX sequence): 19 / 19
+total rows (sum mask lengths): 30147687 | recorded total: 30147687
+total duplicates recorded: 5789190
+1% sample before dedup: 301472 (E0 report: 301,472) | after dedup: 243743 (E1 log: 243,743)

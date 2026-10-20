@@ -1,0 +1,7 @@
+loaded 243,743 rows; groups ['03-15', '03-16', '03-17', '03-18', '03-19', '03-20']; config 9acae3aad181c20e
+DRY RUN: 120 cell(s) would run
+   ('03-15', 'RF', 'ALL26_M5_SRC', 0)
+   ('03-15', 'LGBM', 'ALL26_M5_SRC', 0)
+   ('03-15', 'RF', 'ALL26_M5_DST', 0)
+   ('03-15', 'LGBM', 'ALL26_M5_DST', 0)
+   ('03-15', 'RF', 'ALL26_M5_SRC', 1)

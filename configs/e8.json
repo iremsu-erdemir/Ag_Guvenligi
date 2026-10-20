@@ -1,0 +1,65 @@
+{
+ "_comment": "E8 individual port ablation (18 Oct 2026). data/seeds/noise_seed/min_test_support copied from configs/e7.json. Only the two NEW conditions are run; references ALL26_M4 and ALL26_M6 are taken from results/E7 (verified there to reproduce E1/E5).",
+ "data": {
+  "sample_dir": "data/interim/simargl2022_sample_u0.05_seed20261018_dedup_v1",
+  "sample_frac": 0.01
+ },
+ "noise_seed": 12345,
+ "seeds": [
+  0,
+  1,
+  2,
+  3,
+  4
+ ],
+ "min_test_support_for_main_summary": 100,
+ "reference_conditions_from": "results/E7 (ALL26_M4, ALL26_M6)",
+ "feature_sets": {
+  "ALL26_M5_SRC": [
+   "FLOW_DURATION_MILLISECONDS",
+   "TCP_WIN_MSS_IN",
+   "TCP_WIN_MAX_IN",
+   "TCP_WIN_MIN_IN",
+   "TCP_WIN_MIN_OUT",
+   "PROTOCOL",
+   "TCP_WIN_MAX_OUT",
+   "TCP_FLAGS",
+   "TCP_WIN_SCALE_OUT",
+   "TCP_WIN_SCALE_IN",
+   "SRC_TOS",
+   "DST_TOS",
+   "L4_DST_PORT",
+   "MIN_IP_PKT_LEN",
+   "MAX_IP_PKT_LEN",
+   "TOTAL_PKTS_EXP",
+   "TOTAL_BYTES_EXP",
+   "IN_BYTES",
+   "IN_PKTS",
+   "OUT_BYTES",
+   "OUT_PKTS"
+  ],
+  "ALL26_M5_DST": [
+   "FLOW_DURATION_MILLISECONDS",
+   "TCP_WIN_MSS_IN",
+   "TCP_WIN_MAX_IN",
+   "TCP_WIN_MIN_IN",
+   "TCP_WIN_MIN_OUT",
+   "PROTOCOL",
+   "TCP_WIN_MAX_OUT",
+   "TCP_FLAGS",
+   "TCP_WIN_SCALE_OUT",
+   "TCP_WIN_SCALE_IN",
+   "SRC_TOS",
+   "DST_TOS",
+   "L4_SRC_PORT",
+   "MIN_IP_PKT_LEN",
+   "MAX_IP_PKT_LEN",
+   "TOTAL_PKTS_EXP",
+   "TOTAL_BYTES_EXP",
+   "IN_BYTES",
+   "IN_PKTS",
+   "OUT_BYTES",
+   "OUT_PKTS"
+  ]
+ }
+}

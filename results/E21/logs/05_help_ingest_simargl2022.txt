@@ -1,0 +1,8 @@
+usage: ingest_simargl2022.py [-h] [--seed SEED] [--store-frac STORE_FRAC]
+                             [--only [ONLY ...]]
+
+options:
+  -h, --help            show this help message and exit
+  --seed SEED
+  --store-frac STORE_FRAC
+  --only [ONLY ...]     subset of file names (debug)

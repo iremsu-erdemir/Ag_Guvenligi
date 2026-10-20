@@ -1,0 +1,2 @@
+refusing: <SESSION_SCRATCHPAD>\E22_summ2\e1_summarize is not empty (existing files are never overwritten)
+second run exit=1 msg=refusing

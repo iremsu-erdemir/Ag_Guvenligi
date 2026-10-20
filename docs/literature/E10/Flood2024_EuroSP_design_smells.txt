@@ -1,0 +1,1376 @@
+Bad Design Smells in Benchmark NIDS Datasets
+
+        Robert Flood       Gints Engelen                           David Aspinall                  Lieven Desmet
+  University of Edinburgh                                                                              KU Leuven
+Edinburgh, United Kingdom  KU Leuven                               University of Edinburgh
+                                                                                                   Leuven, Belgium
+       r.flood@ed.ac.uk    Leuven, Belgium                         Edinburgh, United Kingdom  lieven.desmet@kuleuven.be
+
+                           gints.engelen@kuleuven.be               da@ed.ac.uk
+
+Abstract--Synthetically generated benchmark datasets are           across a testbed of virtual machines which are recorded
+vitally important for machine learning and network intrusion       and converted into summary network flow statistics. The
+research. When producing intrusion datasets for research,          research community should be grateful for these datasets;
+providers make complex, subtle and sometimes unwary                publicly available network data is precious and these issues
+decisions that can affect data utility. Unfortunately, examining   do not make these datasets unsuitable for all purposes.
+network data is difficult, so these decisions are rarely audited.  However, properly understanding their suitability for a
+We perform an in-depth manual analysis of seven highly-cited       given task is critical.
+benchmark datasets, discovering six suspect design patterns,
+which we term `data design smells'. We formulate six heuris-           We are not the first to highlight this: research discussing
+tics to measure the prevalence of these issues. These design       issues with NIDS datasets is a well-established topic [12],
+choices, if not properly accounted for, can introduce severe       [23], [24], [52], [53], [97] alongside critiques of specific
+experimental bias, which we demonstrate with four concrete         datasets [39], [66]. In contrast to prior work, we aim to
+examples. We then conduct a systematic impact analysis of          assess the potential impact of data design of NIDS datasets
+the wider literature that relies on these datasets. Our results    on downstream research. When creating an image dataset,
+suggest that bad design smells correlate with poor data            many choices are ultimately arbitrary such as the contents
+diversity, murky labelling and poorly-defined generalisation       or size of each class -- there is little reason for CIFAR-10
+criteria. Worryingly, we find that improper usage of these         to contain frogs over, say, turtles. In image recognition, the
+datasets can weaken their utility as benchmarks which, in          feature space and problem space are also closely aligned.
+turn, biases downstream intrusion detection research. We           In contrast, NIDS datasets rely heavily on domain-specific
+conclude with some recommendations for using and creating          choices: dataset providers must decide how the network is
+NIDS datasets to help alleviate these issues.                      configured, what attack classes to include, how attacks are
+                                                                   launched, what features to extract, how to imitate benign
+1. Introduction                                                    traffic, and so on, which are typically obfuscated in the
+                                                                   feature space. These choices provide a contextual backdrop
+    Benchmark datasets are vitally important in machine            that significantly alters threat models, attacker behaviour
+learning research. Datasets such as MNIST [60] and                 and implicitly defines generalisation standards. We describe
+CIFAR-10 [57] allow researchers to compare method-                 these choices, conscious or unconscious, as data design.
+ologies on a fixed playing field, helping drive forward            Questionable data design choices are difficult to correct,
+innovation. Unfortunately, datasets are rarely perfect real-       potentially introducing serious bias.
+world representations. It is well known that statistical
+properties of datasets may be considerably simplified when             In this work, we analyse seven well-cited NIDS
+compared to that of real-world data. The ML pipeline is            datasets, each with varying levels of documentation. To
+delicate; improper data may introduce experimental bias,           abstract away from the available documentation in our
+weakening research findings. Even established benchmark            analysis, we distilled six indicators of potential design
+datasets can contain defects, such as mislabeling in CIFAR-        violations. Analogous to the term design smell [16], [99]
+10 [76], arbitrary class distinctions in ImageNet [17] or          in software engineering -- signals of questionable design
+run-to-failure bias in the Yahoo S5 dataset [110]. In the          practises -- we observe data design smells. We find
+absence of high-quality datasets and critical examination,         dubious practises in all datasets: attacks launched against
+experimental bias may be endemic to an entire research             closed ports, labels leaked via features and millions of
+field. To maximise the utility of datasets, identifying            near-duplicate flows, to name a few. Altogether, our work
+mistaken assumptions and eliminating their downstream              shows that smells are ubiquitous in modern NIDS datasets.
+effects are vital.
+                                                                       For all seven datasets we analyse, we identify six data
+    Our work shows that widely-used network intrusion              design smells -- poor data diversity, highly dependent
+detection system (NIDS) datasets could suffer similar              features, unclear ground truth, traffic collapse, artificial
+issues when used for benchmarking ML methods. Unlike               diversity and wrong labels.
+fields such as image or voice recognition, popular NIDS
+datasets can consist of synthetically generated data. Often,           In Section 2, we introduce these seven datasets. Then,
+this data is generated via a series of scripted interactions       in Section 3, we examine 38 papers that use these datasets,
+                                                                   seeded from top conferences and their citations. We
+                                                                   investigate four papers in detail, recreating their work when
+                                                                   necessary, and demonstrate how NIDS dataset design could
+                                                                   undermine their results. We find that the performance of
+CADE [113], a state-of-the-art concept drift detector, could        when necessary, and demonstrate how bad data
+rely on dataset artefacts, presenting worse performance             design smells impact their experimental results.
+on fixed data. We also can outperform AJSMA [91],               · Recommendations: We propose guidelines for
+an adversarial perturbation method, with a trivial attack,          using/developing NIDS datasets to minimise the
+suggesting that "smelly" data must be used with caution             impact of these design smells, providing insights
+when benchmarking adversarial attacks on NIDS. These                into how to improve data usage such that we
+examples and two more are covered in Sections 3.1­                  as a community ensure higher quality intrusion
+3.4. Looking at the remaining papers more generally, we             detection research.
+assess authors' assumptions about NIDS data design, either
+explicitly stated or implied via their methodologies. We        2. Background
+find that questionable assumptions are common and that
+examination of raw network data is rare, possibly leading           Releasing real-world data has severe privacy drawbacks
+to experimental bias. We discuss this in Section 3.5.           and establishing the ground truth of real-world traffic
+                                                                is notoriously difficult [22]. Thus, synthetic datasets are
+    In order to fully understand the scope of these issues,     commonly used in IDS research, generated using data
+we then undertake a thorough manual and automated               collection testbeds.
+analysis of these datasets. We discuss the design of our
+manual analysis in Section 4.1 and we comprehensively               We examine NIDS datasets that consist of two parts: the
+analyse 65+ attacks. In Section 4.2, we develop six             original traffic, in PCAP format, and a set of preprocessed
+heuristic measures to assess the severity of these issues       statistics summarising each flow. This is a limitation
+automatically, which can be used on future datasets. Both       of our approach as we require traffic captures that we
+stages of our analysis uncover suspect design choices in        can manually audit and assume there is an accompa-
+all datasets, covered in Section 5. We catalogue these so       nying feature set for our automated analysis. Despite
+researchers using these datasets can avoid experimental         this commonality between our chosen datasets, there are
+pitfalls. For instance, we show that it is often trivial to     fundamental differences that complicate comparisons. For
+get perfect classification accuracy using a single feature      instance, despite attempts to standardise feature sets [11],
+that is unrelated to the underlying mechanism of an attack.     [85], researchers often use the bespoke flow statistics that
+Moreover, our automated heuristics score far better on          accompany a dataset.
+general tabular anomaly datasets [82], suggesting that the
+impact of these design choices are particular to NIDS               In this section, we provide a brief overview of each
+datasets. Our results enable a deeper understanding of the      dataset examined and the documented design choices of
+implications that questionable data design may have on          their authors. We omit the popular datasets KDD Cup [3]
+downstream NIDS research.                                       and NSL-KDD [101], as these are both derivatives of
+                                                                DARPA 1999 [65], which has long known to be faulty [69].
+    In Section 6, we discuss some potential recommenda-
+tions to account for NIDS dataset design choices and to             There are some modified versions of these datasets [39],
+improve the standard of intrusion detection research. We        [66], [85], which either fix some labelling issues or alter
+conclude with related work in Section 7, limitations in         feature sets, however, we examine the underlying dataset
+Section 8 and discussion in Section 9. To summarise, our        design, which cannot be changed by modifying feature sets.
+contributions include:                                          We use the original versions -- unless where otherwise
+                                                                stated -- as we aim to evaluate existing research, which
+    · Dataset Analysis: We devise a novel, compre-              predominately uses these original datasets.
+         hensive methodology for analysing network data
+         design, identifying potential research pitfalls stem-  TABLE 1: Dataset Summary
+         ming from data design. We apply this to seven
+         popular synthetic NIDS datasets and 65+ indi-          Dataset        Year  Class  Feat.  Hosts  Cit.1
+         vidual attack classes. We find that dubious data       CIC IDS 2017   2017   14     80     14    3264
+         design practises are ubiquitous across popular         CIC IDS 2018   2018   16     80     500   3264
+         NIDS datasets, necessitating their careful treatment   ICSX 2012      2012  2/52    20     25    1365
+         as benchmarks.                                         UNSW-NB15      2015   10     49     45    2817
+                                                                Ton IoT        2019   10     44     12    254
+    · Design: Analogous to code smells in computer pro-         Bot-IoT        2021    5     45     10    1217
+         gramming, we identify six indicators of potentially    CTU-13         2014   13     15      -    866
+         bad data design choices that we call data design
+         smells.                                                CIC IDS 2017/18 [89] ­ Developed by the Canadian
+                                                                Institute of Cybersecurity, CIC IDS 2017 (CIC 17) and
+    · Prevalence: For each smell, we distill a heuristic        CSE-CIC IDS 2018 (CIC 18) share a similar design, the
+         measure to evaluate its severity. These heuristics     latter being an expanded version of the former. CIC 17
+         are designed to be lightweight, allowing us to         comprises 14 hosts and CIC 18 comprises of 500 hosts.
+         measure 65+ attack classes. Our results show that
+         negligible data diversity, severe mislabelling and          Flow statistics were calculated using the CICFlowMeter
+         trivial classification complexity are common in        tool [1], which measures 80 features. The authors of these
+         NIDS datasets.                                         datasets emphasize their role as `benchmark' datasets and
+                                                                prioritize the `realism' of the background traffic and the
+    · Impact: We study 38 papers, seeded from top con-          `diversity' of attacks.
+         ferences, that rely on these datasets, summarising
+         their questionable assumptions. We also investigate       1. Number of citations according to Google Scholar, 21/03/2024
+         four papers in detail, recreating their methodologies
+                                                                   2. We split ISCX's attack class into 5 based on destination port
+                                                                information, corresponding with each unique stage. Splitting the attack
+                                                                traffic is common in the wider research [32], [40].
+ISCX 2012 [94] ­ The ISCX 2012 dataset is the predecessor           To evaluate the usage of these datasets in research, we
+to the above-mentioned CIC 17 and 18 datasets, with             systematically review a subset of well-regarded papers that
+some differences. First, the authors used the IBM QRadar        rely on these datasets. For our selection criteria, we began
+tool [2] tool to extract a unique set of statistical features.  with works published between 2015 and 2023, inclusive, at
+Second, attacks were launched as four overlapping, multi-       the seven top-ranked non-cryptography computer security
+stage `scenarios'. We consider each unique stage of these       conferences -- according to [116] -- which cite at least
+scenarios to be a distinct attack and label them accordingly.   one of these datasets. As we could not find many papers
+UNSW NB15 [74] ­ Unlike the other datasets examined,            citing ISCX 2012, Ton-IoT, Bot-IoT or CTU-13 via this list,
+UNSW NB15 contains data created using a hardware traffic        we expanded our criteria to include a greater number of
+generator, combined with benign traffic from a cyber            security conferences, including CNS, RAID and DIMVA,
+range. The feature set is divided into four categories: basic,  as well as networking and data mining conferences, in-
+content, time and additional features, consisting of protocol   cluding KDD, WWW, CIKM and InfoCOM. Thus, we
+specific flags and connection rate-based features.              source papers from USENIX Security, S&P, EuroS&P,
+                                                                CCS, AsiaCCS, CNS, RAID, DIMVA, KDD, InfoCOM,
+     The dataset's design emphasises its recency; the authors   WWW, SAC, ACSAC and CIKM. We collate a list of
+say that it contains `contemporary synthesized attack           38 papers via this process, excluding systematisation of
+activities' and they claim that the dataset is more complex     knowledge papers and papers whose main aim is to point
+than KDD Cup [3], [75].                                         out issues in other areas of NIDS dataset usage (for more
+TON IoT [73] ­ TON IoT is a collection of datasets,             details on our paper selection criteria, see Appendix B).
+including sizeable network traffic. The feature set contains
+few continuous features; instead, most are protocol specific        We look more closely at four example papers -- two
+flags, relating to DNS, SSL and HTTP connections, such as       directly from the above overview and two cited by papers
+the domain name of a DNS query. Design claims emphasise         in the overview -- and demonstrate how questionable data
+the `heterogeneity' and `complexity' of the data, with the      design may have impacted their results. In doing do, we
+authors publishing work quantifying this [21].                  observe that these complications stem from data patterns
+Bot-IoT [56] ­ The paper describing Bot-IoT stresses            which we explicitly highlight. These observations lead
+realism as a design goal, stating that it is a `realistic . .   directly to our bad data design smells, which we emphasise
+. dataset' with a `massive amount' of `realistic benign         in the text. Altogether, our aim is to demonstrate that these
+traffic'. The authors provide two variants of Bot-IoT: a        datasets are being used at top-level conferences with little
+full version with a truncated feature set and a condensed       auditing or examination of the underlying data, whilst
+version with an additional 16 aggregate features, such as       referencing similarly unsuspecting work.
+the number of packets per IP. We evaluate the condensed
+version as it is more commonly used in the papers discussed         We stress that we choose the phrase `data design smell'
+in Section 3.                                                   because, just like bad smells in software design, they are
+CTU-13 [41] ­ CTU-13 is a botnet dataset consisting of 13       merely indicators of potentially bad practises, and using
+`scenarios'. It differs from the other datasets we analyse in   "smelly" data does not immediately invalidate research
+two major ways: first, data from the infected host is labelled  results. In the following examples, we do not claim to
+in a highly granular manner and, second, it contains both       negate the methodologies of the examined work. Instead,
+Background and Normal traffic. In Section 5, we use the         we wish to demonstrate how assumptions about NIDS data
+normal traffic for our comparative measures, as this was        design can produce misleading conclusions.
+used as the benign traffic in the original accompanying
+paper. Due to the highly granular nature of the labels, we      3.1. Example 1 - LUCID
+combine similar labels to form our classes, providing more
+detail in the Appendix.                                                  Original Paper. LUCID [36] is a highly-cited,
+                                                                state of the art DDoS classifier, evaluated using the DDoS
+3. Bad Smells and their Downstream Impact                       traffic in ISCX 2012, CIC 17 and CIC 18. The authors'
+                                                                code has been made open-source [35].
+     As ML-based NIDS in research often use flow statistics
+rather than raw network data, the underlying traffic is             At LUCID's core is a traffic preprocessing algorithm.
+obfuscated, such as the services within or low-level choices    Ten features are extracted from the first n packets of a flow,
+about the attacks. The papers accompanying these datasets       zero padding when necessary, combining packet-level and
+sometimes provide limited descriptions of the generation        flow-level information. This produces a 2-dimensional data
+process [21], [74], [88] and there is no comprehensive          structure of size 10 × n which feeds into a Convolutional
+account of what specific traffic is in these datasets. As       Neural Network to discriminate DoS flows from benign.
+a result, a naive security researcher could be unaware of
+what they are detecting beyond high-level labels, such                   Data Design. Upon examining CIC 17, we find
+as `Exploits'. Although researchers could produce such          that a single webpage is attacked across all DoS classes,
+an account themselves, in Section 3.5, we argue that            namely, the default Apache page. As a result, the packet
+assuming that datasets can be used `off-the-shelf' with         size features are extremely narrowly distributed, with 97%
+limited analysis has become the default in the research         of total backwards packet size features approximately
+community. Thus, there has been little auditing to uncover      equal to 11595 ± 1% bytes (discounting flow calculation
+potential complications in these datasets. We aim to bridge     artefacts [39]). Moreover, flows with this value do not
+this gap in knowledge.                                          appear in the benign data.
+
+                                                                         Experiment. Fixing n = 10, we repeat LUCID's
+                                                                feature extraction process on CIC 17. The authors consider
+                                                                a number of values for n and also truncate flows according
+to timing parameters. We found these modifications negli-               Data Design. As a result of UNSW NB15's testbed,
+gible and use the default values from [35]. We compare         a subset of features are highly performant across multiple
+this to a simpler feature extraction process as a baseline     attack categories, despite being apparently unrelated to the
+experiment. Whilst we still consider just the first n packets  attacks' underlying mechanisms. In particular, the Protocol
+of a flow, we extract only 3 features: total TCP size, total   and TTL features overlap minimally between the benign
+packet size and flow duration. Note that we've discarded the   and malicious classes and it is possible to separate these
+granular packet-level information, resulting in a massive      classes with 98% accuracy using these features alone. We
+reduction of LUCID's 100 features. We use a random             provide more insight into why this is the case in Section 5.1
+forest as our classifier.
+                                                                        Experiment. As a baseline comparison to AJSMA
+TABLE 2: Results of LUCID, Baseline and Baseline               on UNSW NB15, we consider a simple feature perturbation
+(Corrected) on CIC 17                                          attack: by modifying features, we `convert' all attack flows
+                                                               to UDP (by altering the `Protocol' and `RTT' features),
+Classifier  ACC    F1     TPR     TNR                          and TTL values to match those of benign traffic. These
+  LUCID     0.997  0.997  0.9988  0.9953                       modifications are considered valid under the constraints
+  BL        0.997  0.997  0.9985  0.996                        that AJSMA adheres to; the original paper assumes that
+  BL (C)    1.000  1.000  1.000   1.000                        sound attack traffic can be created by converting TCP
+                                                               traffic to UDP and vice versa, provided constraint sat-
+         Results & Analysis. Table 2 shows that we achieve     isfaction. Unlike AJSMA, we do not assume access to
+comparable results to LUCID, despite using a much smaller      the model's gradients or parameters. Because of this, we
+feature set. For both LUCID and our baseline model, most       cannot replicate Sheatsley et al.'s evaluation process exactly.
+misclassified flows were failed TCP handshakes. Filtering      However, we do consider the performance of our attack
+these flows, we produce a corrected version of the DoS         across multiple models.
+dataset used by LUCID. On this dataset, a random forest
+achieves perfect accuracy and recall (BL (C)).                 TABLE 3: Results of AJSMA and our Heuristic Attack
+                                                               on UNSW NB15. We consider the average accuracy across
+    The design of LUCID implicitly assumes that predictive     the tests presented by Sheatsley et al., using the notation
+power can be gained by combining packet-level and              Mi  Mj to denote an attack on model Mj using the
+flow-level information. However, given the severe lack         gradients of Mi where i, j  A, B, C, D, E and i = j.
+of variation in CIC 17, this is not true. The paucity of
+variation in CIC 17's DoS traffic stems from two data          Attack  (Mi )Mi    (Mi )Mj    (Mi ) DT
+design choices made by the dataset authors: only launching     AJSMA       1.000      0.790     0.166
+DoS attacks against a single webpage and using fixed                       1.000      1.000     1.000
+network conditions. Our analysis of ICSX 2012 and CIC 18         HA
+suggests that similar results would hold for those datasets.
+                                                                        Results & Analysis. Table 3 shows our attack
+    Note that we cannot pass judgement on the effective-       achieves identical performance to AJSMA on UNSW NB15.
+ness of LUCID in other, more realistic settings, where a       However, we note that AJSMA's performance degrades
+more complex architecture might be justified. However,         when generalising across models. As our attack does not
+due to the design of the chosen test datasets, LUCID's         rely on the gradients of a specific model, we maintain
+complexity is not justified by the experiments performed       perfect adversarial accuracy across all models tested.
+by Doriguzzi et al.
+                                                                   We note that the performance of our attack is not due
+Bad Smell 1. Many NIDS datasets contain data                   to any inherent qualities of malicious traffic. Instead, the
+generated via automated tooling with fixed con-                large disparity between the benign and attack traffic is the
+figurations or limited exploration of an attack's              result of data design choices, in the form of protocol
+capabilities. This homogeneity causes poor data                and TTL choice in UNSW NB15. As a result, whilst
+diversity, inadequately testing a model's generali-            AJSMA may be a superior attack in the general setting of
+sation capabilities and rewarding overfitting.                 constrained adversarial examples, the presented accuracy
+                                                               on UNSW NB15 is not a meaningful measure of the attack's
+3.2. Example 2 - AJSMA                                         effectiveness. Moreover, as producing perfect adversarial
+                                                               perturbations is trivial, worthwhile comparisons between
+         Original Paper. Considering adversarial attacks       AJSMA and alternative attack methodologies using UNSW
+in constrained domains, Sheatsley et al. [92] present the      NB15 are impossible.
+Augmented Jacobian Saliency Map Attack (AJSMA), a
+white-box attack evaluated on NSL-KDD and UNSW NB15.           Bad Smell 2. Poor design of simulation testbeds
+The motivating insight of AJSMA is that, in intrusion          can result in features of outsized importance that
+detection, the problem space and feature space are distinct    are unrelated to the underlying mechanism of an
+and arbitrary transformations may result in invalid data.      attack. Such highly dependent features reduce the
+Thus, when perturbing features, attacks must adhere to         complexity of attack detection and lead to overly
+constraints. The ability of AJSMA to generalise across         optimistic interpretations of classifier performance.
+models is tested using five neural networks (trained using
+a stratified shuffle-split and labelled MA - ME) as well
+as other ML models, including Decision Trees (DT).
+3.3. Example 3 - Domain Adaptation (ADA)                          TABLE 4: Best Reported Accuracy of ADA model vs Base
+                                                                  case model for 100 target training samples.
+         Original Paper. Due to the high rate of concept
+drift in security tasks, such as intrusion detection, ensuring           Classifier       Original  Modified
+that a deployed classifier can generalise to unseen attack           Base (60 epochs)       0.82     0.82
+classes is important. Singla et al. [96] propose a method-          Base (1000 epochs)    0.8484    0.8442
+ology for training NIDS to a rarely seen attack class via         ADA (10000 iterations)  0.8804    0.8350
+adversarial domain adaptation, evaluated on UNSW NB15.
+                                                                  the base case and ADA models3. However, when we
+    Singla et al. preprocess UNSW NB15 into two datasets:         remove the problematic attack samples and classes, this
+a source dataset, containing benign traffic and eight attack      advantage drops to a 1.5% performance gap. When
+classes, and a target dataset, containing benign traffic and      removing malicious traffic, we downsample the benign
+a ninth attack class, not included in the source dataset. At      traffic to maintain the same benign/malicious ratio as
+training, only a small number of samples from the target          before. We also note that the base model neural network
+dataset are used. We focus on the case where 100 samples          can exceed this score by extending its training regime.
+are used as this situation is highlighted by Singla et al,
+who consider the Exploits, Reconnaissance and Shellcode               From our experiment, Singla et al.'s results are biased
+classes as holdouts.                                              by several data design issues, namely, unclear attack classes
+                                                                  with incomplete attack capture, which lead to poorly
+    Singla et al.'s ADA architecture has two parts, a gener-      defined boundaries between attack classes. We note that
+ator and discriminator model. The generator has two goals,        the plurality of this overlap stems from attacks in UNSW
+taking samples from both the source and target datasets,          with no apparent effect, and it is unclear how legitimate
+converting them into a domain-invariant embedding. This           this attack traffic is. We emphasise that the assumptions
+embedding is fed into a softmax layer, which classifies           made by Singla et al. about UNSW NB15 are completely
+a sample as malicious or benign. Simultaneously, the              reasonable; Exploits, Reconnaissance and Shellcode are
+discriminator identifies whether the embedding comes              distinct categories of attacks and there is little reason
+from the source or target dataset. The generator is trained       to assume that this conceptual blurring between classes
+such that this embedding fools the discriminator. Once            would be present in the data. However, this demonstrates
+finished, the generator functions as a NIDS, capable of           that, without modification, UNSW NB15 is unsuitable for
+high performance on the target dataset despite having             evaluating the ability of classifiers to generalise between
+access to only a small number of samples.                         attack categories.
+
+         Data Design. Analysing UNSW NB15, we found                   Bad Smell 3. Datasets can lack clear labelling logic,
+heavy overlap between many of the attack classes, as well             often labelling background services as attacks for
+as features that correlate highly with all classes. As a result,      unspecified reasons. This unclear ground truth
+it is dubious whether the target dataset can meaningfully             creates a disconnect between what researchers
+be considered distinct from the source dataset, an implicit           understand a class to contain and what it actually
+assumption in Singla et al.'s training methodology. In                contains, limiting their ability to reason about their
+particular, the three most common combinations of forward             methodology and results.
+and backward packets counts for the Exploits class also
+make up 40% of the Shellcode and Reconnaissance classes,          3.4. Example 4 - CADE
+and many of these flows appear to be notionally identical.
+This overlap between attack classes also leads to an overlap               Original Paper. Yang et al. [113] also combat
+in highly discriminative features. Having highly similar          concept drift via contrastive learning with CADE. CADE
+attacks across disconnected attack categories is an implicit      leverages contrastive learning to detect drifting samples,
+data design choice that, if unaccounted for, leads to test        including an evaluation on CIC 18.
+set leakage in experiments similar to Singla et al.'s.
+                                                                      In their experimental setup, the authors picked one
+         Experiment. We recreate Singla et al.'s set-up,          day's worth of benign traffic in addition to malicious traffic
+reproducing their results. We then repeat the experiment          from the Infiltration, DoS Attacks - Hulk and SSH - Brute
+whilst removing entries from the source dataset that are          Force classes. They then iteratively train their classifier
+found in multiple classes, identified via the source and          on the benign traffic and two malicious classes; the third
+destination packets features.                                     malicious class represents the `unseen' class and is only
+                                                                  used in the test set.
+    We also remove features that are unjustifiably per-
+formant on the malicious data, such as sttl, dttl and                      Data Design. Analysing CIC 18, we note that
+synack (specifically, we remove the `TTL' and `RTT'               attacks take place within short time frames. Whilst this is a
+features with HDFC values higher than 0.7, detailed in            legitimate data design choice, downstream researchers must
+Section 4.2). This process results in a large number of           be aware of this fact when evaluating their methodologies.
+samples being removed from both the Reconnaissance and
+Shellcode classes, preventing us from repeating Singla et            3. Although Singla et al. report that they use a source training dataset
+al.'s experiments using those classes as holdout classes.         with 83,961 samples, it's unclear what ratio of benign to malicious traffic
+Thus, we only consider the case where the target dataset          they use. We achieve similar results using a source training dataset with
+contains samples from the Exploits class.                         53,112 benign and 38,679 malicious samples.
+
+         Results & Analysis. On the unmodified version
+of UNSW NB15, we reproduce similar results to those
+presented by Singla et al., achieving a 6% gap between
+Unfortunately, CADE does not remove the Timestamp                        Results & Analysis. We list our results in Table 7,
+feature during evaluation, leading to a potentially highly      marking assumptions as `unclear' when unable to fairly
+dependent feature.                                              judge. As papers made few comments about the data, we
+                                                                judged assumptions implicitly via their methodologies.
+         Experiment. We use a corrected version of CIC
+18 [66] after verifying the author's fixes to the labelling         Many papers applied techniques that seem unjustifi-
+and feature extraction process, and reran the CADE              ably complex given the low attack variation in classes,
+experiments (with the original and fixed versions of the        such as training individual models for each attack [105]
+dataset), whilst removing the Timestamp feature.                or using a complex setup such as a LSTM variational
+                                                                autoencoder [108], whilst a minority aim to generalise
+         Results & Analysis. Table 5 shows our results. The     between attack classes [47], intentionally injecting variety.
+performance is severely degraded for all but the original       Without a critical examination of feature importance,
+setup. These results reinforce Bad Smell 2 and we note          we believe that papers in our overview overwhelmingly
+that mislabelled data cause serious experimental bias.          assumed the datasets were free of highly dependent features.
+                                                                Such analysis was rare, with [44], [52], [59], [86] being
+Bad Smell 4. Inaccurate ground truth of generation              notable. Some papers used techniques that assumed greater
+testbeds can lead to mislabelled data. The wrong                feature variety than is present, such as oversampling via
+label smell degrades the ML pipeline by altering                SMOTE [13]. Due to low variability, we demonstrate how
+classification complexity. Furthermore, researchers             naive application of techniques such as SMOTE [25] fails
+discovering disparate subsets of labelling issues               to introduce feature variety in Table 6 and how packet-level
+can lead to inconsistent benchmarks, complicating               features succumb to low variation in Section 3.1. Papers
+direct comparison between techniques or architec-               also made statements about the properties of NIDS data
+tures.                                                          generally, without investigating whether specific dataset
+                                                                design characteristics were responsible for their results [40],
+    This example highlights how data design smells are          [90].
+not harmful in all contexts: including the Timestamp is
+not unreasonable if the data shows periodic behaviour, as           With a few exceptions [52], [59], [114], we found no
+in UGR'16 [68]. However, in CIC 18 attacks reside within        evidence that papers audited any raw PCAP data. As a
+narrow time-windows [88], making Timestamp a highly             result, almost all papers used mislabelled or unclear data,
+dependent feature for this dataset, as it is both highly        highlighted in Section 5.1. Based on their research aims,
+performant with no connection to the attack's underlying        mislabelled data was irrelevant for some papers [26], [51]
+mechanism.                                                      (as such, these papers were left out of our scope), and a
+                                                                minority used a corrected version of CIC 17 [86] and CIC
+TABLE 5: F1 results for CADE on the original and fixed          18 [59]. Although these corrected dataset were released
+CIC 18 dataset, with and without the Timestamp feature.         after many of these papers, cursory manual analysis would
+                                                                have also uncovered mislabelling issues.
+              With Timestamp    Without Timestamp
+                                                                    Often, misconfigured testbeds result in failed attacks
+SSH - BF      Original  Fixed   Original  Fixed                 e.g., attacks launched against closed ports. We understand
+DoS Hulk      0.8687    0.4968  0.1214      0.0                 that detecting these connections is a reasonable goal for
+Infiltration  0.9997    0.9988  0.7614                          an IDS. However, due to the homogeneity of the traffic,
+              0.9999    0.9929  0.0537    0.9987                these can be trivial to detect in a machine learning setting,
+                                          0.9964                as standard, randomised train/test splits result in data
+                                                                leakage. No papers in our overview commented on this or
+3.5. Potential Data Bias in Research                            amended their evaluation process, and all were seemingly
+                                                                unaware of these discrepancies. We believe it is exceedingly
+    We now look at the papers more generally. We assess         likely that papers would re-evaluate their proposed model
+implicit assumptions made across four criteria, reflecting      architectures/pipelines if aware of the simplicity of the
+our smells thus far. First, we consider assumptions about       classification task. This suggests a new bad smell.
+data diversity, which we subdivide into attack variation
+(AV) -- the number of distinct interactions in a class --           Bad Smell 5. Simple configuration mistakes can
+and feature variation (FV) -- the variability of features in a      extinguish data diversity from a class. We call
+class. We then assess whether papers include critical, post-        this problem traffic collapse, as statistics `collapse'
+hoc analysis of feature importance, connecting features to          into a trivial distribution, preventing models from
+mechanism of an attack. In the absence of such analysis,            learning any meaningful information from features.
+we say the paper assumes that the data was free from
+highly dependent features (HDF). Finally, we consider               In CIC 17 and Bot IoT, because of spurious network
+whether papers assume the data was free from wrong              conditions, some attack traffic is questionable, such as
+labels or unclear ground truth, which we combine into a         malformed connections or extraordinarily high retransmis-
+single criteria (W/U). This process was undertaken by a         sion rates. We believe these out-of-distribution flows are
+single author and then repeated by a second author on a         pernicious, preventing classifiers from achieving perfect
+random subset of 25% of papers, who then cross-referenced       accuracy, instead presenting near-perfect accuracy. The
+their findings to ensure agreement. The full paper analysis     former implies that classification may be trivial whilst
+methodology as well as paper selection criteria are detailed    the latter does not, justifying the use of complex ML
+in Appendix B.                                                  architectures. Only very few papers appeared to examine
+misclassifications to some extent [55], [108], [114]. This       and the intra- and inter-cluster relationships between flows.
+introduces our final bad smell.                                  We survey each flow via a series of yes/no questions, each
+                                                                 related to a bad smell from Section 3.
+    Bad Smell 6. When generating network traffic,
+    a number of difficult-to-control variables -- poor               Q1: Wrong Label ­ Does the flow's label accurately
+    network conditions, network capture failures, re-            describe its behaviour? Relying on the provided doc-
+    transmission rates etc. -- impact the structure of           umentation and contextual clues, we assess whether its
+    flows. If not properly managed, these variables              label is correct. Labels have varying degrees of granularity,
+    create artificial diversity, causing researchers to          including specific attacks, attack classes and high-level
+    overestimate classification complexity.                      descriptions -- e.g., Heartbleed, Reconnaissance and
+                                                                 Attack. We rely MITRE's CVEs [70] and CWEs [71] for
+TABLE 6: Total Length of Fwd Packet is highly discrimini-        attack definitions. For vaguer labels, we rely on personal
+tive in CIC 17. For 72.7% of Heartbleed flows, this feature      assessment. If we can't associate a flow cluster to its label,
+equals 7920. Furthermore, all variability in this class is       the wrong label smell is present.
+caused by artifical diversity. Correcting the original data
+(C) exaggerates this effect.                                         Q2: Unclear Ground Truth ­ Does the flow originate
+                                                                 from the attacker network and/or is directed towards
+Org. Org. (C) SMOTE SMOTE (C)                                    the victim network? With the exception of `insider'
+                                                                 attacks, we expect attacks to occur between the attacker
+TLFP 72.7% 100%  71.4% 100%                                      and victim networks, or within the attacker network for,
+                                                                 say, C&C traffic. Failing this indicates that unclear traffic
+4. Finding Bad Smells                                            has been labelled alongside the attack. We check whether
+                                                                 these flows are associated with any background processes
+    In this section, we introduce a methodology for ex-          to confirm this.
+amining NIDS datasets. This analysis has two stages: a
+manual stage -- a qualitative evaluation of the problems             Q3: Highly Dependent Features ­ Do distinct
+with these datasets -- and an automated stage -- a               clusters share similar properties? Although we aim to
+quantification of bad smell prevalence and severity via          capture similar flows in our clusters, it is problematic
+heuristic measures. To assess the rate of false positives,       when attacker behaviour (determined in Q1) is identical
+we design our methodology without reference to CTU-13            across clusters (whilst differing from the benign data).
+and use it as a test case.                                       These properties may be reflected in the chosen feature set,
+                                                                 biasing models via unrelated features. If so, we consider
+4.1. Manual Analysis                                             the highly dependent feature smell to be present.
+
+    We aim to document all flows within each attack class.           Q4: Artificial Diversity ­ Is the primary difference
+Complete coverage is vital; it is likely that researchers        between clusters due to network artefacts? Unrealistic
+using these datasets will find a subset of problems and          network conditions may lead to similar flows (which
+remove the offending traffic. Thus, researchers are not          we determine via Q1) being distributed across several
+comparing their results on a fixed dataset but rather on         clusters. We consider failed handshakes, aborted flows,
+several disparate datasets, each corrected in a unique man-      frequent network anomalies -- e.g, dropped packets or
+ner. Standardising this process requires a full examination      retransmissions -- and differences in flow termination as
+of the underlying PCAP data.                                     network artefacts. If clusters differ due to these phenomena,
+                                                                 the artificial diversity smell is present.
+    Examining each flow is onerous and time-consuming.
+Instead, we assume that we can identify unique attacker              Q5: Poor Data Diversity ­ Are clusters large, relative
+behaviour via unique values of the Total Source Bytes            to the size of the class? Based on our assumptions, large
+feature, a standard inclusion in the accompanying feature        cluster sizes indicate that a class mostly consists of both
+sets. Similarly, we assume that unique values for the            the attacker and victim engaging in the same behaviour
+Destination Port and Total Destination Bytes features            repeatedly. If a cluster (and any related clusters identified
+correspond with unique victim behaviours. We cluster             in Q4) contains over 25% of all flows, we assume there
+flows that attain the same values on these features, up          is poor data diversity. When possible, we confirm the
+to small variations, reducing the number of flows to be          source of this lack of variety -- such as the reliance on
+analysed from tens of thousands to a small number of             automated tooling -- via the details gathered during Q1
+clusters based on CSV data alone.                                and Q3. We note that it is reasonable to expect certain
+                                                                 volumetric attacks, such as ACK floods, to have low data
+    For each of these clusters, we randomly select an            diversity. However, detecting such attacks via ML still
+exemplar flow and locate it in the PCAP data via Source          requires careful evaluation, due to the risk of overfitting
+and Destination IPs/Ports and Timestamp information.             to arbitrary features or leaking test set data.
+Using these exemplar flows, we examine each cluster in
+parallel. For each flow cluster, we aim to understand the            Q6: Traffic Collapse ­ Has the attack been fully
+generation process that give each cluster its characteristic     executed? When an attack is not fully realised, due to, say,
+properties. These include understanding the attack, how          a secure service, the response from the victim is typically
+the attack is realised, the target service, the labelling logic  limited across the entire interaction. We examine flows
+                                                                 for evidence of host responses. Unexpected behaviours
+                                                                 include backwards flows containing only RST packets and
+                                                                 flows with no response. Here, we say the traffic collapse
+                                                                 smell is present.
+
+                                                                     A high-level summary of this process is in Figure 1.
+                                                                 If a question's answer is unclear based on a single flow,
+TABLE 7: Paper Assumptions. : assumption present, *: assumption partially present, : assumption not present/relevant,
+-: unclear. I: ISCX 2012, C: CIC 2017, C2: CIC 2018, U: UNSW NB15, CT: CTU-13, B: Bot IoT, T: Ton IoT.
+
+                              Assumptions                                 Assumptions                                        Assumptions
+Paper Dataset FV AV HDF W/U                Paper Dataset FV AV HDF W/U                         Paper Dataset FV AV HDF W/U
+
+[40] I,U                                   [18] C2,U                                           [48] C2    
+
+[115] I,CT                                 [5] I,C,C2                                          [59]      C   
+
+[79]  U                                    [49] I,C                                            [55]      U    *
+
+[96]  U                                    [108] U  *                                          [33]      C   
+
+[6] I,CT  *                                [107] C    *                                        [44]      U * *  
+
+[61]  C                                    [52]    C                                           [105] CT,T    
+
+[112] CT                                   [63] C,C2                                           [86]      C   - -  *
+
+[15]  C   *                                [19]    U                                           [90]      U   
+
+[62]  C                                    [14] B,T                                            [34] B - - - -
+
+[100] C                                    [87] I,C2,CT                                        [30] C,C2 *   
+
+[114] U  *                                 [111] U                                             [78]      U   
+
+[47]  C                                    [13]    T                                           [20] I,C    
+
+[113] C2   *                               [106] C2    
+
+      MISLABELLED                                         SIMULATION ARTEFACT                  HIGHLY REPETITIVE
+
+                UNCLEAR                    WRONG          ARTIFICIAL         HIGHLY             TRAFFIC        POOR
+                GROUND                      LABEL         DIVERSITY       DEPENDENT            COLLAPSE         DATA
+                                                                                                             DIVERSTIY
+                  TRUTH                                                    FEATURES
+
+       SAMPLE   LOCATE                             CHECK             CHECK             COMPARE
+      CSV FLOW  IN PCAP                                                                  FLOWS
+                                           FLOW LABEL FLOW STATS.
+
+Figure 1: Overview of Manual Analysis Process. To facilitate easier discussion, note that we group our bad smells into
+three categories: Mislabelled, Simulation Artefact and Highly Repetitive.
+
+we sample new flows until we can satisfactorily answer,              be suitable for other datasets, leading to false positives.
+indicated by the backwards arrow in Figure 1.                        We quantify potentially unclear flows by calculating the
+                                                                     ratio of flows sent to these ports to the total number of
+4.2. Automated Prevalence Analysis                                   flows in the dataset. Thus, for given class C:
+
+    Although a qualitative analysis is necessary, it is              UGT C   =     |FDst Port   BG   Ports|  UGT C  [0, 1]   (1)
+arduous and time-consuming. An automated process that                                          |C |
+can highlight problems quickly when generating a dataset
+would be highly beneficial. However, PCAP data is a                      To estimate the number of flows with the wrong label
+complicated format. As the properties of each dataset are            smell, we use the Edited Nearest Neighbour Rule (ENN),
+highly variable, it is difficult to verify all attacks across all    proposed by Wilson et al. [80], [109]. ENN identifies a
+network conditions. Instead, we design some heuristics for           sample as close to a decision boundary if its label differs
+CSV data, with minimal reference to the original PCAPs.              from the majority of its k-Nearest Neighbours. We modify
+                                                                     the original ENN process by breaking ties in favour of the
+    We preprocess all features according to standard prac-           mislabelled class.
+tises: we use a min-max scaler and convert categorical
+features to ordinal or one-hot encoded features. Our aim                 Setting k = 4, we define the majority class identified
+was to mimic how these datasets may be used by a                     by ENN as ENN (x) where x  C. We then measure the
+researcher who hasn't checked the underlying data.                   degree of mislabelling via the percentage of elements of
+                                                                     C misclassified by ENN, or:
+         Mislabelled. We perform two tests for mislabelled
+traffic, corresponding to the unclear ground truth and               WLC  =  |C^|  where  x  C^  iff  ENN(x) = C,       WLC   [0, 1]
+wrong label smells respectively. Naive labelling algorithms                  |C |
+based on IPs have a tendency to mislabel background
+traffic that are orthogonal to the mechanism of an attack as                                                                 (2)
+malicious, such as authentication traffic, discovery services,
+and advertising features. Thus, labeling decisions can                    Simulation Artefacts. To detect highly dependent
+become ambiguous or unclear. To address this, we maintain
+a list of ports related to well-known background services            features, we use a maximal feature efficacy process. Look-
+and flag a flow as unclear if its destination port feature,
+denoted as FDst Port, belongs to this set of ports (indicated        ing at each attack class C separately, we measure the
+by BG Ports4). Note that we base our ports on the datasets
+examined; services operating on these ports can still be             F1 score of a random forest classifier distinguishing C
+abused by attackers, and the specific ports chosen may not
+                                                                     from the background when trained on a single feature,
+   4. BG Ports = {0, 53, 67, 68, 111, 123, 137, 161, 179, 389, 427,
+520, 1723, 1900}                                                     Fi. Intuitively, if Fi is highly dependent, we expect an
+
+                                                                     unreasonably high F1 score. Although this process can
+
+                                                                     detect multiple artefacts, for brevity, we report only the
+
+                                                                     most severe instance. Thus, we define HDF C as:
+
+                                                                          HDF C = MAX (F 1 (Fi))i HDF C  [0, 1] (3)
+    During manual analysis, artifical diversity was mostly                     Mislabelled. Mislabelling stems from design
+seen when unstable network conditions caused high num-                choices throughout the generation process. Researchers
+bers of dropped or re-transmitted packets. We check that              must be clear about what they are generating. However,
+problematic packets remained within the bounds set out                this can be murky, such as in UNSW NB15, which used the
+by prior work [37]. As this tended to be general across the           predetermined `strikes' of the IXIA PerfectStorm tool [54].
+network capture, we only report this in Section 5 when                This causes unclear ground truth, such as the Fuzzing
+notable for a dataset. This is the only heuristic which               class containing dubious routing attacks. These have no
+requires access to the original PCAPs.                                associated CVE and simply alter minor aspects of the
+                                                                      protocol, creating flows that are statistically identical to
+         Highly Repetitive Traffic. Rather than classifica-           their benign equivalents. We also note that the definition
+tion complexity [50], we aim to measure data diversity                for UNSW NB15's Generic class, confusingly, involves
+independent of classification. Thus, our measures for the             block cipher vulnerabilities with no relationship to the
+traffic collapse and poor data diversity smells use a two-            dataset's contents [74].
+stage clustered similarity process: first, we estimate the
+number of clusters, N , within class C via the Elbow                      Labelling flows via IPs and timestamps is challenging.
+method [102]. We then apply KMeans to assign each                     Researchers must account for background traffic of the
+data point a cluster, Ci. Via cosine similarity, we measure           attacker network; naive logic may mislabel these flows.
+similarity between randomly sampled pairs as:                         TON IoT consistently treats DNS traffic as malicious; in
+                                                                      the DoS and XSS classes, 55% and 28% of functioning
+                    A·B                                               flows are DNS requests, respectively. Labelling multi-stage
+      CSCi = AB where A  Ci, B  Ci, (4)                               attacks is complex, leading to errors. In CIC 2018, the
+                                                                      Infiltration class misses entire attack stages, incorrectly
+                           CSCi  [0, 1]                               labelling them as benign. Mislabelling can also occur
+                                                                      during final processing steps. Again, in CIC 2018's In-
+    We record the average CSCi between M 5 pairs from                 filtration class, several benign flows were duplicated and
+each cluster weighted by cluster size, expecting a score              included, exacerbating the previous issue. In contrast with
+of approximately 1 for near-identical pairs. This provides            other datasets, CTU-13 provides highly granular labelling,
+quick insight into a class's cluster sizes as an approximate          making it easier to discard mislabelled flows. Despite
+measure of data homogeneity, corresponding to our poor                this, some problems persist, such as OS updates labelled
+data diversity smell:                                                 as malicious adware and flows that appear to have been
+                                                                      accidentally filtered from the network capture.
+    PDD C =                   |Ci| CSCi    PDDC  [0, 1] (5)
+                              |C| M N                                     Aside from black-and-white errors, NIDS datasets
+             i<N j<M                                                  are plagued by murky labelling, exacerbated by poor
+                                                                      documentation. Although better than other datasets, we
+    For our traffic collapse bad smell, we wish to measure            found discrepancies between the documentation [94] for
+an egregious lack of data diversity, potentially caused by            ISCX 2012 and the PCAPs. For example, HTTP DoS is
+configuration issues. We repeat the above process, but                reportedly executed using Slowloris, which overwhelms
+measure the percentage of pairs from each cluster where               a server with incomplete HTTP requests. However, we
+CSCi exceeds a threshold value of 0.956, indicating that the          found no evidence of these partial requests; instead, the
+flows are functionally identical. We report the maximum               attack consisted of generic GET requests.
+value across our clusters. Using Iverson brackets, we write
+this as:                                                                       Simulation Artefacts. Simulation artefacts can
+                                                                      affect an entire dataset. Consider UNSW NB15 whose
+                                                                      features include the hosts' time-to-live values. This appears
+                                                                      to inadvertently fingerprint operating systems and in, say,
+TC C = max         j<M  [CSCi > 0.95]               TC C  [0, 1]      the Exploits class, the distribution of operating systems
+                                                                 (6)  among attacked machines differs significantly from that of
+                  i                                                   the machines receiving benign traffic. Consequently, this
+                               M                                      highly dependent feature simplifies classification. The ratio
+                                                                      of TCP to UDP traffic between the benign/attack classes
+5. Results                                                            causes similar issues. Subtle choices, such as attackers
+                                                                      targeting small webpages whilst benign users visit large
+5.1. Manual Analysis                                                  webpages can bias features. In CIC 17, this results in highly
+                                                                      discriminative total packet length features, even when
+    We apply our manual analysis process to over 65                   unrelated to an attack's underlying behavior. Mistaken flow
+attack classes. As part of our efforts, we will release               calculation can also cause artefacts: in CTU-13 Scenario 4,
+a comprehensive, open-access account that documents                   several hundred non-existent UDP flows with impossible
+all problems we identified, helping researchers navigate              characteristics are recorded due to mistaken processing.
+experimental pitfalls. In this section, we demonstrate the            Alongside mislabelled NetBIOS traffic, these account for
+scope of the problems we uncovered with examples.                     99.9% of malicious UDP Attempt traffic.
+
+5. We found scores to be converge consistently with M  100                     Highly Repetitive. Highly Repetitive data under-
+                                                                      mines the ubiquitous train/validation/test pipeline. This pre-
+6. We select this value as corresponds to an angle of approximately   vents building meaningful holdout sets and, consequently,
+                                                                      the generalisation abilities of ML classifiers, a primary
+10  between  sampled  flows,  or  10%  of  maximal  dissimilarity     research goal, are not examined. Our analysis reveals
+TABLE 8: Results of Heuristic Measures (- indicates indeterminate due to small class size, * indicates clash with
+FTP-BruteForce,  indicates clash with LOIC,  indicates clash with Background). We provide results for the primary
+class of each CTU-13 scenario, measured by packet volume, with more detail in the Appendix.
+
+Dataset/Class  PDD C   TC C  W LC   HDF C  UGT C              CIC-IDS 2017
+
+UNSW NB15       0.98   0.92   0.0     1.0   0.98                Portscan    0.99 0.99 0.0 0.98 0.0
+                0.89   0.41   0.10   0.88   0.37               DoS Hulk
+   Generic      0.93    0.6   0.52   0.66   0.51              FTP-Patator   0.98 0.98 0.0 1.0 0.0
+   Exploits     0.91   0.48   0.12   0.90   0.78              SSH-Patator
+   Fuzzers      0.95   0.76   0.38   0.95   0.84                            0.98 0.98 0.0 0.99 0.0
+                0.93   0.54   0.21   0.89   0.77                 DDoS
+     DoS         0.97  0.95   0.57   0.69    0.0                   Bot      1.0 1.0 0.0 0.98 0.0
+    Recon.      0.91   0.48   0.0    0.91   0.82
+   Analysis     0.94   0.46   0.60   0.78    0.0               Slowloris    0.98 0.94 0.0 0.99 0.0
+  Shellcode                                                   Slowhttptest
+  Backdoor      0.97   0.95   0.0    0.99   0.01              GoldenEye     0.98 1.0 0.01 1.0 0.0
+    Worms       0.99   0.97   0.0    0.98   0.03
+                0.99   0.98   0.0    0.97   0.12                  Infil.    0.97 1.0 0.0 0.98 0.0
+  ToN IoT       0.83   0.85   0.27   0.73   0.56              Brute Force
+                0.84   0.86   0.0    0.97   0.27                            0.88 0.53 0.0 0.96 0.0
+   scanning      1.0    1.0   0.31    1.0    0.0                  XSS
+      dos       0.95   0.92   0.0    0.98   0.03                  SQL       0.95 0.68 0.0 1.0 0.0
+     ddos       0.89    1.0   0.0    0.99    0.0              Heartbleed
+     mitm       0.83   0.91   0.05   0.84    0.0                            0.92 0.65 0.81 0.75 0.0
+      xss
+                0.86    0.5   0.0    0.98    0.0                            0.99 0.93 0.06 0.91 0.0
+  backdoor      0.87   0.37   0.0    0.99    0.0
+   injection    0.93   0.53   0.01   0.98    0.0                            0.78 0.48 0.35 0.93 0.0
+  passwords     0.89   0.67   0.06    1.0    0.0
+ ransomware                                                                 -  - 0.63 - 0.0
+                0.84   0.36   0.0    0.83    0.0
+   Bot IoT      0.85   0.36   0.0    0.96    0.0                            -  - 0.18 - 0.0
+                0.98   0.99  0.18     1.0    0.0
+    DDoS        0.87    0.7   0.0     0.0   0.98              CIC-IDS 2018
+     DoS        0.94   0.67   0.0     0.8    0.0
+    Recon.      0.97    1.0   0.0     1.0    0.0              Infil.        0.67 0.32 0.65 0.63 0.32
+     Theft                      -              -
+                  -      -    1.0      -     0.0              Bot           0.99 0.99 0.0 0.99 0.0
+   CTU-13       0.96   0.84   0.0    0.87    0.0
+                 0.9   0.97   0.0    0.87    0.0              Hulk          0.98 0.99 0.0 1.0 0.0
+    Neris 1     0.99   0.99   0.01    1.0    0.0
+    Neris 2     0.98   0.96   0.02    1.0    0.0              Slowloris     0.83 0.89 0.0 0.99 0.0
+                0.78   0.68   0.0    0.88    0.0
+    Rbot 1      0.88   0.95           0.9                     SSH-Bruteforce 0.99 0.99 0.0 1.0 0.0
+    Rbot 2
+    Virut 1                                                   FTP-BruteForce 0.99 1.0 0.0 0.99 0.0
+   Donbot
+    Sogou                                                     LOIC          0.96 0.99 0.0 1.0 0.0
+    Murlo
+    Neris 3                                                   LOIC-UDP 0.96 0.82 0.16 0.99 0.0
+    Rbot 3
+    Rbot 4                                                    HOIC          0.98 0.88 0.0 1.0 0.0
+     NSIS
+    Virut 2                                                   GoldenEye 0.93 0.99 0.0 1.0 0.0
+                                                              SlowHTTPTest 0.99 1.0 0.56 1.0 0.0
+
+                                                              XSS           0.90 1.0 0.05 0.83 0.0
+
+                                                              Web           0.77 1.0 0.21 0.79 0.04
+
+                                                              SQL           0.86 0.85 0.21 0.77 0.0
+
+                                                              ICSX 2012
+
+                                                              BruteForce    0.99 0.99 0.02 0.96 0.0
+                                                                  SSH       0.98 1.0 0.0 0.93 0.0
+                                                                 nmap       0.93 1.0 0.04 0.78 0.02
+                                                                  IRC       0.96 1.0 0.0 0.70 0
+                                                                 Other      0.75 0.37 0.35 0.56 0.13
+
+the extent of this issue, exemplified by UNSW NB15's          diversity smells respectively. Remediating these issues, it
+Reconnaissance class. The primary protocol in this class      is possible to achieve perfect accuracy classifying these
+is Portmap at roughly 80.5% with very little variation        attacks even with simple models.
+between flows. Similarly, 97.8% of malicious flows in
+CTU-13's Scenario 5 are related to a basic nmap scan.             Often, data was not adequately audited. Launching
+                                                              attacks against closed ports is common, including the
+    Classifying volumetric attacks is straightforward. With-  Ton IoT backdoor, Bot IoT Theft and CIC 18 FTP-
+out exception, DoS attacks were launched against static       Bruteforce classes. Attacks were also launched against
+targets. This design choice produce millions of near iden-    secure services, such as CIC 17's DoS Goldeneye and
+tical flows. This is particularly noteworthy in Bot IoT, as   CIC 18's XSS classes. Although detecting failed attacks
+only 0.00013% of traffic is benign, and the overwhelming      is potentially good, these should be explicitly labelled
+majority of attack traffic is volumetric. In Section 6.1,     as failures. During our analysis in Section 3 we did not
+we demonstrate how lack of diversity rewards overfitting      encounter a single paper that appeared to be aware that
+models without evaluating their generalisability.             they were working with failed attack data, leading to overly
+                                                              optimistic interpretations of their results.
+    When this smell coexists with other smells, it can be
+masked, potentially misleading researchers into overesti-     5.2. Automated Analysis
+mating the classification challenge presented by a dataset.
+For instance, in CIC 17, the minority classes SQL Injection       In Table 8, we report the results of our heuristic
+and Heartbleed suffer from the mislabelled and artificial     measures for 68 classes, bolding any results that we
+feel indicate serious data design issues. We also run our                                                                             Cluster A
+measures on the multi-dimensional ODDS collection [82],                                                                               Cluster B
+a set of tabular benchmark datasets for anomaly detection                                                                  400
+(including data taken from KDD Cup). The ODDS datasets
+are mostly non-synthetic, providing a comparison between                                                                   300
+synthetic network data and real-world data. We present
+these results in Table 9.                                                                                                  200
+Principal Component y
+                                                                                                                    Count  100
+
+                                                                                                                           0  0.90               0.92  CS0S.9S4H-Bruteforce0.96  0.98  1.00
+
+   Benign
+4  Shellcode                                                   Figure 3: CSC of two clusters of CIC 18 SSH-BruteForce
+                                                               class, partially launched against a closed port. Almost all
+2                                                              sampled flows are identical in Cluster A.
+
+0
+
+2                                                              these features, we observe few connections to the attack's
+                                                               underlying behavior. In CIC 18, our baseline achieves a
+4                                                              near-perfect F1 score classifying DoS Hulk traffic using
+                                                               the FWD Init Win Bytes feature. This attack and feature
+                     6                                         also appears in CIC 17. However, here, our FWD Init Win
+                                                               Bytes random forest fails to correctly classify a single DoS
+                          2 0 Princi2pal Com4 ponen6t x 8 10   Hulk flow. This discrepancy highlights the arbitrary nature
+                                                               of the connection between the DoS Hulk class and the
+Figure 2: Overlap of Shellcode class with Benign traffic in    FWD Init Win Bytes feature.
+UNSW NB15. We perform principal component analysis
+to represent each class in two dimensions.                          Measuring the impact of artefacts that increase diversity,
+                                                               such as our artificial diversity smell, is difficult. A notable
+         Mislabelled. Table 8 shows that a minority of         example exists in Bot IoT and CIC 17, where the rate of
+classes exhibit significant labelling issues, according to     TCP retransmissions exceeds 34% and 15%, respectively.
+our WLC and UGT C measures. Although complex data              In standard traffic, this rate typically does not exceed
+could cause points to lie on the decision boundary and lead    3% [37]. This disparity introduces unrealistic variability
+to high scores, our manual analysis refutes this. Instead,     in the flow's features, artificially complicating the data.
+mislabelled and contextually benign data cause this overlap,
+demonstrated in Figure 2, where UNSW NB15's Shellcode                   ODDS Dataset Collection. For comparison, we
+and Benign classes coincide heavily due to unrelated           run our non-network specific metrics -- WLC , PDDC ,
+DNS traffic. This also occurs in CIC 17's SQL injection        TC C and HDF C -- on the ODDS collection. We limit
+class, where many flows consist of simple, benign GET          our analysis to datasets with more than 2500 background
+requests. Even simple tests, such as our UGT C, highlight      samples7. The complexity of these datasets varies widely.
+severe issues with unclear attack classes. For instance, in    State-of-the-art methods achieve F1 scores between  0.2
+UNSW NB15, common sense checks would expose the                and 1.0 [45], [64], [93]. Our results are collected in Table 9.
+Generic class's issues, which also predominantly consists
+of DNS records. However, we also note that our set                  With the exception of the shuttle dataset and some
+of BG Ports generalised poorly to CTU-13. As a result,         W LC measures, none of the ODDS datasets attain the
+naive application of our UGTC measure produced a false         extreme scores of our NIDS datasets. We emphasise that
+positive rate of approximately 20%, as CTU-13 contains         these measures are heuristics and, without the original data
+malicious DNS and ICMP traffic.                                to analyse, we can't draw conclusions based on features
+                                                               alone. For instance, our results for W LC correlate inversely
+         Highly Repetitive. The results of PDDC show           with anomaly detection score [93] and the mammography
+that the attack traffic of these datasets have low diversity.  or speech datasets may simply be challenging benchmarks.
+Worryingly, many classes achieve extremely high TC C           However, contrasting the scores attained on these non-
+scores, implying that classification is equivalent to iden-    synthetic datasets and our synthetic NIDS datasets, we see
+tifying a small number of flows or, potentially, a single      a marked difference: on a class-by-class basis, our metrics
+flow. Figure 3 shows an example of this problem.               flags issues at a rate three times higher on the NIDS
+                                                               datasets than the ODDS collection. Strikingly, the best
+    Such patterns severely degrade the ubiquitous train/vali-  scores attained by our metrics occur on ODDS datasets.
+dation/test pipeline, preventing the formation of meaningful
+holdout sets and favoring models that overfit. Consequently,   6. Recommendations
+the generalization abilities of ML classifiers -- a crucial
+aspect of NIDS research -- are not effectively examined.            We conclude with some recommendations for using
+                                                               NIDS data, in Sections 6.1­6.2, and developing NIDS
+         Simulation Artefacts. According to our HDF C          datasets, in Section 6.3. Whilst building a `perfect' dataset
+measure, highly dependent features are ubiquitous across       is ambitious, these suggestions could improve data quality
+the datasets tested. Our one-feature baseline frequently sep-  and minimise design issues.
+arated attack classes from the background traffic perfectly.
+Near-perfect scores were also common. Upon examining              7. We also exclude the Mulcross dataset (as the official link was dead
+                                                               at the time of this experiment) as well as the KDD Cup based datasets.
+TABLE 9: Results of Heuristic Measures on ODDS
+
+Dataset/Measure  PDD C   TC C   W LC   HDF C                                                                        0.1
+
+   annthyroid      0.89   0.51    0.6    0.88                                          Principal Component 2        0.0
+      cardio       0.81   0.37   0.12    0.81
+      cover        0.91   0.31    0.0    0.92                                                                       0.1
+                   0.92   0.67    0.3    0.78
+ mammography       0.53   0.0    0.08    0.77                                                                       0.2  BENIGN
+      mnist        0.86   0.06    0.0    0.49
+                   0.93   0.68   0.02    0.56                                                                            New DoS Hulk Train
+    optdigits      0.95   0.81   0.06    0.8                                                                             New DoS Hulk Test
+    pendigits      0.88   0.75   0.07    0.94                                                                       0.3  Original DoS Hulk Train
+     satellite     0.98   0.95    0.0    0.98                                                                            Original DoS Hulk Test
+    satimage       0.80   0.0     0.3    0.53
+                   0.85   0.3    0.19    0.92
+      shuttle
+      speech
+     thyroid
+
+                                                                                                                         0  2 Princ4ipal Com6 ponen8t 1 10 12
+
+6.1. Testing for Generalisation Explicitly                     Figure 4: Overlap between train/test sets on CIC 17 via
+                                                               standard evaluation pipeline (Original) vs. our bespoke
+    The oft repeated advantage of machine learning in secu-    data (New). Note that the train/test sets of CIC 17 overlap
+rity is that models can generalise to unseen attacks. Whilst   almost entirely.
+somewhat straightforward in other domains [4], [104], this
+goal is poorly defined in intrusion detection: along what          By producing such traffic, researchers can query a far
+axes should models generalise? What does it mean for an        larger breadth of an attack's possible data distributions
+attack to be `different' to another? If generalisation is the  during their testing and evaluation. Critically, this greater
+goal, papers should explicitly define success conditions       test data diversity allows for stronger generalisation claims,
+and datasets should be used in manner that supports this       better probing of model failures -- as shown by Clausen
+aim. Instead, most work relying on these datasets measure      et al. [27] -- and weakens the efficacy of naive application
+generalisation via a typical train/test pipeline. Given the    of flow statistics, as we show in Figure 4. Figure 4 also
+design choices of the analysed NIDS datasets, this is often    shows the inability of a standard train/test split on an
+equivalent to training and evaluating models on flows from     unmodified CIC 17 to evaluate generalisation. In contrast,
+the same attack, a form of data leakage. For the reasons       by considering training and test data from different runs of
+outlined in this paper and others [23], this is not enough     our generation process, naive application of flow statistics
+to demonstrate model generalisation.                           results in considerable less overlap between the sets.
+
+    Given existing NIDS data design, we recommend              6.2. Improving Feature Selection
+avoiding using training and test attack data from the
+same class and dataset, as recommended previously [8],                                 ~~~~000~0...4430.4727.45555  Fragility of HTTP BruteForce Class of ISCX
+[23], [83] and undertaken by some work [11]. Evaluating
+models based on their cross-class/dataset performance                                                                                                                         0.8
+aligns more closely with the intended use case of machine
+learning-based NIDS: generalising to unseen attack data.       Approx. Average Source  ~~~~00~00..230..3272.35555                                                             0.6
+Even better, by using prior work in synthetic NIDS data
+generation [28], [29], [58], it is possible to test whether                            ~~00~..12027.255                                                                       0.4
+model architectures can generalise to arbitrary attack                                 ~~00.1.1255
+traffic. Using DetGen [28], we generate malicious data to                              ~~0~0.00.07.155
+show how synthetic data can be used like this.                                                                                                                                0.2
+
+    Consider detecting DoS traffic to demonstrate gener-                               ~0~.002.05
+alisation between different network bandwidths and web
+page sizes. Based on our analysis of CIC 17, the DoS                                                                ~0.0
+Hulk class had poor data diversity with highly dependent                                                              ~0.025
+features due to the fixed network conditions and target                                                                  ~0.05
+web page. We generate arbitrary DoS data by randomising                                                                    ~0.075
+webpage size -- between 1 and 10MB -- and attacker
+bandwidth -- between 1Mbps and 50Mbps. In contrast to                                                                         ~0.1
+CIC 17's single example, we collect volumetric DoS attack                                                                        ~0.125
+data for 60 combinations of bandwidth limit and web page                                                                           ~0.15
+size, which we inject into CIC 17. Although this process is                                                                           ~0.175
+artificial, it is similar to domain randomisation in computer
+vision, where arbitrary synthetic data has been leveraged                                                                                ~0.2
+to improve model generalisation [103]. The increase in                                                                                     ~0.225
+diversity is reflected in our heuristics: compared with CIC                                                                                   ~0.25
+17's DoS Hulk class, this process produces data that fares                                                                                       ~0.275
+considerably better, scoring 0.89 and 0.62 on our PDDC
+and TC C measures, respectively.                                                                                                                   ~0.3
+                                                                                                                                                      ~0.325
+                                                                                                                                                         ~0.35
+                                                                                                                                                           ~0.375
+
+                                                                                                                                                              ~0.4
+                                                                                                                                                                 ~0.425
+                                                                                                                                                                   ~0.45
+                                                                                                                                                                      ~0.475
+                                                               Figure 5: Heatmap oAfppbroax.sAevelriangeeDemst odel's F1 scores as simple
+                                                               perturbations are applied to the Total Source Bytes and
+                                                               Total Destination Bytes features. Perfect score is achieved
+                                                               in bottom left (unperturbed). Feature values normalised
+                                                               between [0, 1].
+
+                                                                   In general, we caution against directly using the feature
+                                                               sets provided with these datasets. It is widely understood
+                                                               that feature engineering is a vital step in the machine learn-
+                                                               ing pipeline. However, NIDS research often completely
+                                                               avoids this process, instead using the provided features
+by default. These features rarely capture dependencies               In NIDS, there is a large gap between the feature
+between flows, necessitating sequential machine learning         and problem spaces. We believe this contributes heavily
+methods, such as those investigated by Corsini et al. [31].      to labelling issues. For, say, images, converting features
+As far as we are aware, there is no established methodology      into their original source data is trivial and researchers
+for associating features with attacks. Even recent attempts      can inspect data easily. In comparison, locating flows in
+to standardise the feature sets amongst NIDS datasets            PCAPs is painful. Berkeley Packet Filters [72] can filter
+typically focus on the feasibility of collecting such features,  PCAPs in a flexible manner and useful filters that isolate
+rather than the relationship between the chosen features         malicious from background traffic or separate network
+and attacks [11], [85].                                          services would allow researchers to bridge this gap and
+                                                                 should be a critical part of a NIDS dataset, alongside
+     As highly dependent features can easily occur via poor      documentation detailing the source of the traffic. We note
+feature selection, high F1 scores are not enough to validate     that CTU-13 appeared to be labelled similarly, simplifying
+a NIDS model's performance, as highlighted by Jacobs             our analysis process massively.
+et al. [52]. We recommend justifying model performance
+-- using techniques described by Nadeem et al. [77] --           7. Related Work
+connecting important features to an attack's properties
+across multiple diverse interactions to validate model               Investigating issues with NIDS data is a well-
+efficacy. Papers should explicitly state this connection. If a   established area and we build on many prior works. There
+feature is inexplicably highly discriminative then perhaps       are several NIDS surveys and overviews that highlight
+it should be discarded.                                          issues: Kenyon et al. [53] critique poor data provenance and
+                                                                 simplistic synthetic models; Catillo et al. [24] catalogue
+     Following Geirhos et al.'s suggestion that adversar-        several questionable practises in NIDS data, including
+ial samples are useful for understanding such shortcut           shortcut artefacts and labelling issues; Apruzzese et al. [9]
+features [42], we recommend researchers visualise egre-          et al. provide a pragmatic assessment of machine learning
+giously dependent features by analysing a baseline model's       for NIDS and recommend using multiple datasets for
+`fragility' -- i.e., the ease with which unguided perturba-      evaluation; Cordero et al. [29] provide a dataset overview
+tions cause samples to cross the decision boundary. We           when presenting their synthetic generation framework.
+demonstrate this for the HTTPWeb class of ISCX 2012 in           These works typically discuss issues at a high level, rarely
+Figure 5. A simple random forest achieves a near-perfect F1      highlighting specific problems with specific datasets or
+score separating HTTPWeb from the background. However,           quantitatively measuring issues as our work does. In con-
+the most important features -- Total Source Bytes and Total      trast, Jacobs et al. [52] identify specific shortcut artefacts
+Destination Bytes -- are attacker controlled, unrelated          in CIC 17 and UNSW via a process similar to HDF C.
+to the attack specification and, thus, potentially shortcut
+artefacts. Unguided perturbations on these features quickly          Other works provide more specific but limited NIDS
+reduce the model's F1 score without changing the semantic        dataset analysis. Analyses of single datasets exist for old,
+properties, indicating shortcut learning has taken place.        outdated datasets, such as Tavalee et al.'s criticism of KDD
+                                                                 Cup 1999 [3], [101]. In recent criticism, Liu and Engelen
+6.3. Towards Better Dataset Design                               et al. [39], [66] provide analyses of CIC 17/18 and discuss
+                                                                 their shortcomings, however, the primary contribution of
+     It is an ongoing process to consider how our smells         their work is the discovery of miscalculated flow statistics
+should be best addressed when creating a dataset. How-           and labelling issues. Peterson et al. [81] provide a limited
+ever, based on our analysis, we can recommend some               overview of pitfalls in Bot IoT and Catillo et al. [23]
+improvements.                                                    critique public datasets, centering their discussion on the
+                                                                 poor transferability of classifiers between datasets.
+     Whilst the advice in Sections 6.1 & 6.2 is primarily
+geared towards dataset users, we believe they are also               Despite this prior research, to our knowledge, this is the
+relevant for dataset creators. Namely, creators should           first paper to present a methodology for uncovering design
+include multiple diverse test scenarios for each class,          problems with NIDS datasets, to provide indicators of such
+whilst documenting their differences. For instance, tests        issues and to provide a systematic overview of the pitfalls
+sets may differ according to spacial or temporal factors,        and problems that may be encountered by those who use
+as in TESSERACT [4]. Creators should also highlight              these datasets. Previously, dataset evaluation frameworks
+potential shortcut artefacts via analysis of baseline models     such as that proposed by Gharib et al. [43] consist of
+trained naively on flow statistics.                              simple checks, with no guarantee of the quality of the
+                                                                 data that satisfy these criteria. NIDS datasets surveys often
+     A well-formed dataset should focus on a specific class      propose ways of mitigating problems, such as Ring et
+of attacks or tactics, drawing on vulnerability and adversary    al. [83], who suggest using multiple datasets to evaluate
+analysis [46], [67], [98]. Many published classifiers have       performance. Again, these surveys rarely highlight specific
+lofty ambitions, with model architectures trained and            problems as our work does.
+evaluated on all attacks or anomalies within a dataset,
+instead of a more focused goal. We believe this is heavily           Similar analyses do exist in other domains, such as time-
+influenced by the design of current benchmark datasets,          series anomaly data [110] and image classification [104], as
+which often contain several disconnected attacks. We             well as more general analyses of data quality in machine
+also recommend that datasets should include the normal           learning pipelines [84] or machine learning applied to
+usage of the service being attacked. Otherwise, models           security [12]. We also note that the term `data smell' [95]
+may simply be learning incidental aspects of the attack          is already used to refer to minor problems with datasets,
+generation process, rather than distinguishing normal and        such as formatting issues.
+abnormal behaviours.
+8. Caveats & Limitations                                           References
+
+    Despite these critiques, we emphasise that imperfect           [1] CICFlowMeter Repo. https://github.com/ahlashkari/CICFlowMeter.
+NIDS datasets are still useful tools for researchers and                   Accessed: 2021-12-15.
+can be completely sufficient for certain tasks. For example,
+based on their usage of CIC 17, we see little reason why           [2] IBM QRadar. https://www.ibm.com/qradar. Accessed: 2023-06-02.
+the covert communication channels of Chen et al. [26]
+or the OS fingerprinting of Holland et al. [51] would be           [3] KDD Cup 1999 Dataset. http://kdd.ics.uci.edu/\databases/
+impacted by bad data design smells. For NIDS specifically,                 kddcup99/kddcup99.html. Accessed: 2022-03-07.
+these datasets do contain valid attack traces which can
+be properly utilised by research. However, we maintain             [4] Tesseract: Eliminating experimental bias in malware classification
+that thorough understanding is needed to assess a dataset's                across space and time.
+suitability for a given task.
+                                                                   [5] Maged Abdelaty, Sandra Scott-Hayward, Roberto Doriguzzi-Corin,
+    Whilst we try to be as thorough as possible, our analysis              and Domenico Siracusa. GADoT: GAN-based Adversarial Train-
+may be limited. Some of our criteria are inherently sub-                   ing for Robust DDoS Attack Detection. In 2021 IEEE Conference
+jective, reflecting the heterogeneity of these datasets. It is             on Communications and Network Security (CNS), pages 119­127.
+difficult to formulate strict criteria that generalise across all          IEEE, 2021.
+current NIDS datasets, and our suggested heuristics must
+be applied sensibly to prevent false positives. Whilst we          [6] Bushra A Alahmadi, Enrico Mariconti, Riccardo Spolaor, Gianluca
+assigned multiple authors to cross-reference our findings,                 Stringhini, and Ivan Martinovic. BOTection: Bot Detection by
+we did not contact the dataset authors for verification,                   Building Markov Chain Models of Bots Network Behavior. In
+performing this analysis ourselves.                                        Proceedings of the 15th ACM Asia Conference on Computer and
+                                                                           Communications Security, pages 652­664, 2020.
+9. Conclusion
+                                                                   [7] Huda Ali Alatwi and Charles Morisset. Realism versus Perfor-
+    Via an in-depth analysis of seven popular network                      mance for Adversarial Examples Against DL-based NIDS. In
+intrusion datasets, we identify six data design smells. We                 Proceedings of the 38th ACM/SIGAPP Symposium on Applied
+find that insufficient data auditing is general across the                 Computing, pages 1549­1557, 2023.
+field of network intrusion research and that these smells
+could severely bias downstream research.                           [8] Giuseppina Andresini, Feargus Pendlebury, Fabio Pierazzi, Corrado
+                                                                           Loglisci, Annalisa Appice, and Lorenzo Cavallaro. Insomnia:
+    We hope that the research community takes these issues                 Towards Concept-drift Robustness in Network Intrusion Detection.
+seriously. Across many facets, synthetic data can provide                  In Proceedings of the 14th ACM Workshop on Artificial Intelligence
+advantages over real-world data such as complete ground                    and Security, pages 111­122, 2021.
+truths, high generative control and repeatability. None of
+these are utilised by the current crop of datasets and static      [9] Giovanni Apruzzese, Pavel Laskov, and Johannes Schneider. SoK:
+datasets are still the de facto standard. Further research                 Pragmatic Assessment of Machine Learning for Network Intrusion
+into producing quality benchmark datasets via synthetic                    Detection. In 2023 IEEE 8th European Symposium on Security
+data generation techniques is one potential approach to                    and Privacy (EuroS&P), pages 592­614. IEEE, 2023.
+ameliorate these issues.
+                                                                   [10] Giovanni Apruzzese, Pavel Laskov, and Aliya Tastemirova. SoK:
+    Our goal was to inform researchers about dataset                       The Impact of Unlabelled Data in Cyberthreat Detection. In
+contents and limitations. Moreover, our work provides                      2022 IEEE 7th European Symposium on Security and Privacy
+insight into the choices necessary to improve NIDS dataset                 (EuroS&P), pages 20­42. IEEE, 2022.
+design. By shedding light on these issues, we hope to
+stimulate discussions and encourage the community to               [11] Giovanni Apruzzese, Luca Pajola, and Mauro Conti. The Cross-
+reassess the suitability and reliability of these datasets for             evaluation of Machine Learning-based Network Intrusion Detection
+network intrusion research. The paucity of quality, public                 Systems. IEEE Transactions on Network and Service Management,
+data is a major problem for the research community as a                    19(4):5152­5169, 2022.
+whole and continued critical evaluation of network data
+can only be good.                                                  [12] Daniel Arp, Erwin Quiring, Feargus Pendlebury, Alexander War-
+                                                                           necke, Fabio Pierazzi, Christian Wressnegger, Lorenzo Cavallaro,
+Data Availability                                                          and Konrad Rieck. Dos and Don'ts of Machine Learning in
+                                                                           Computer Security. In Proc. of the USENIX Security Symposium,
+    Our heuristics tooling, alongside our experiment note-                 2022.
+books, are available at https://github.com/DataBadSmells.
+                                                                   [13] Bradley Ashmore and Lingwei Chen. HOVER: Homophilic Over-
+Acknowledgements                                                           sampling via Edge Removal for Class-Imbalanced Bot Detection on
+                                                                           Graphs. In Proceedings of the 32nd ACM International Conference
+    We gratefully acknowledge support of the UKRI under                    on Information and Knowledge Management, pages 3728­3732,
+grant EP/T027037/1, ARM Limited, the Research Fund KU                      2023.
+Leuven, and the Cybersecurity Research Program Flanders.
+This work has benefited from feedback from several people,         [14] Dina Ayesha S and Siddique AB. FS3: Few-Shot and Self-
+including Gudmund Grov, Vera Rimmer, Henry Clausen,                        Supervised Framework for Efficient Intrusion Detection in Internet
+Marc Juarez, Stuart Wray and especially the EuroS&P                        of Things Networks. In Proceedings of the 39th Annual Computer
+reviewers.                                                                 Security Applications Conference, pages 138­149, 2023.
+
+                                                                   [15] Maximilian Bachl, Fares Meghdouri, Joachim Fabini, and Tanja
+                                                                           Zseby. Sparseids: Learning Packet Sampling with Reinforcement
+                                                                           Learning. In 2020 IEEE Conference on Communications and
+                                                                           Network Security (CNS), pages 1­9. IEEE, 2020.
+
+                                                                   [16] Kent Beck, Martin Fowler, and Grandma Beck. Bad Smells
+                                                                           in Code. Refactoring: Improving the design of existing code,
+                                                                           1(1999):75­88, 1999.
+
+                                                                   [17] Lucas Beyer, Olivier J He´naff, Alexander Kolesnikov, Xiaohua
+                                                                           Zhai, and Aa¨ron van den Oord. Are we Done with ImageNet?
+                                                                           arXiv preprint arXiv:2006.07159, 2020.
+
+                                                                   [18] Siddharth Bhatia, Arjit Jain, Pan Li, Ritesh Kumar, and Bryan
+                                                                           Hooi. Mstream: Fast Anomaly Detection in Multi-aspect Streams.
+                                                                           In Proceedings of the Web Conference 2021, pages 3371­3382,
+                                                                           2021.
+[19] Siddharth Bhatia, Arjit Jain, Shivin Srivastava, Kenji Kawaguchi,      [36] Roberto Doriguzzi-Corin, Stuart Millar, Sandra Scott-Hayward,
+        and Bryan Hooi. Memstream: Memory-based Streaming Anomaly                   Jesus Martinez-del Rincon, and Domenico Siracusa. LUCID:
+        Detection. In Proceedings of the ACM Web Conference 2022,                   A Practical, Lightweight Deep Learning Solution for DDoS
+        pages 610­621, 2022.                                                        Attack Detection. IEEE Transactions on Network and Service
+                                                                                    Management, 17(2):876­889, 2020.
+[20] Siddharth Bhatia, Mohit Wadhwa, Kenji Kawaguchi, Neil Shah,
+        Philip S Yu, and Bryan Hooi. Sketch-based Anomaly Detection         [37] Nandita Dukkipati, Matt Mathis, Yuchung Cheng, and Monia
+        in Streaming Graphs. In Proceedings of the 29th ACM SIGKDD                  Ghobadi. Proportional Rate Reduction for TCP. In Proceedings
+        Conference on Knowledge Discovery and Data Mining, pages                    of the 2011 ACM SIGCOMM conference on Internet measurement
+        93­104, 2023.                                                               conference, pages 155­170, 2011.
+
+[21] Tim M Booij, Irina Chiscop, Erik Meeuwissen, Nour Moustafa,            [38] Laurens D'hooge, Miel Verkerken, Bruno Volckaert, Tim Wauters,
+        and Frank TH den Hartog. ToN IoT: The Role of Heterogeneity                 and Filip De Turck. Establishing the Contaminating Effect of
+        and the Need for Standardization of Features and Attack Types               Metadata Feature Inclusion in Machine-learned Network Intrusion
+        in IoT Network Intrusion Data Sets. IEEE Internet of Things                 Detection Models. In International Conference on Detection of
+        Journal, 9(1):485­496, 2021.                                                Intrusions and Malware, and Vulnerability Assessment, pages 23­
+                                                                                    41. Springer, 2022.
+[22] Valent´in Carela-Espan~ol, Tomasz Bujlow, and Pere Barlet-Ros. Is
+        our Ground-truth for Traffic cClassification Reliable? In Interna-  [39] Gints Engelen, Vera Rimmer, and Wouter Joosen. Troubleshooting
+        tional Conference on Passive and Active Network Measurement,                an Intrusion Detection Dataset: the CICIDS2017 Case Study. In
+        pages 98­108. Springer, 2014.                                               2021 IEEE Security and Privacy Workshops (SPW), pages 7­12.
+                                                                                    IEEE, 2021.
+[23] Marta Catillo, Andrea Del Vecchio, Antonio Pecchia, and Umberto
+        Villano. A Critique on the Use of Machine Learning on Public        [40] Filipe Falca~o, Tommaso Zoppi, Caio Barbosa Viera Silva, An-
+        Datasets for Intrusion Detection. In International Conference on            derson Santos, Baldoino Fonseca, Andrea Ceccarelli, and Andrea
+        the Quality of Information and Communications Technology, pages             Bondavalli. Quantitative Comparison of Unsupervised Anomaly
+        253­266. Springer, 2021.                                                    Detection Algorithms for Intrusion Detection. In Proceedings of
+                                                                                    the 34th ACM/SIGAPP symposium on applied computing, pages
+[24] Marta Catillo, Antonio Pecchia, and Umberto Villano. Machine                   318­327, 2019.
+        Learning on Public Intrusion Datasets: Academic Hype or Concrete
+        Advances in NIDS? In 2023 53rd Annual IEEE/IFIP International       [41] Sebastian Garcia, Martin Grill, Jan Stiborek, and Alejandro Zunino.
+        Conference on Dependable Systems and Networks-Supplemental                  An Empirical Comparison of Botnet Detection Methods. computers
+        Volume (DSN-S), pages 132­136. IEEE, 2023.                                  & security, 45:100­123, 2014.
+
+[25] Nitesh V. Chawla, Kevin W. Bowyer, Lawrence O. Hall, and               [42] Robert Geirhos, Jo¨rn-Henrik Jacobsen, Claudio Michaelis, Richard
+        W. Philip Kegelmeyer. SMOTE: Synthetic Minority over-Sampling               Zemel, Wieland Brendel, Matthias Bethge, and Felix A Wichmann.
+        Technique. J. Artif. Int. Res., 16(1):321­357, jun 2002.                    Shortcut Learning in Deep Neural Networks. Nature Machine
+                                                                                    Intelligence, 2(11):665­673, 2020.
+[26] Olga Chen, Aaron D Jaggard, Catherine Meadows, and Michael C
+        Shlanta. NExtSteP: An Extensible Testbed for Network Covert         [43] Amirhossein Gharib, Iman Sharafaldin, Arash Habibi Lashkari, and
+        Channels. In 2020 IEEE Conference on Communications and                     Ali A Ghorbani. An Evaluation Framework for Intrusion Detection
+        Network Security (CNS), pages 1­9. IEEE, 2020.                              Dataset. In 2016 International Conference on Information Science
+                                                                                    and Security (ICISS), pages 1­6. IEEE, 2016.
+[27] Henry Clausen and David Aspinall. Examining Traffic Microstruc-
+        tures to Improve Model Development. In 2021 IEEE Security and       [44] Mateusz Gniewkowski, Henryk Maciejewski, Tomasz Surmacz,
+        Privacy Workshops (SPW), pages 19­24. IEEE, 2021.                           and Wiktor Walentynowicz. Sec2vec: Anomaly Detection in
+                                                                                    HTTP Traffic and Malicious URLs. In Proceedings of the 38th
+[28] Henry Clausen, Robert Flood, and David Aspinall. Traffic                       ACM/SIGAPP Symposium on Applied Computing, pages 1154­
+        Generation using Containerization for Machine Learning. In 2019             1162, 2023.
+        Workshop on DYnamic and Novel Advances in Machine learning
+        and Intelligent Cyber Security, pages 1­12, 2019.                   [45] Parikshit Gopalan, Vatsal Sharan, and Udi Wieder. Pidforest:
+                                                                                    Anomaly Detection via Partial Identification. Advances in Neural
+[29] Carlos Garcia Cordero, Emmanouil Vasilomanolakis, Aidmar                       Information Processing Systems, 32, 2019.
+        Wainakh, Max Mu¨hlha¨user, and Simin Nadjm-Tehrani. On
+        Generating Network Traffic Datasets with Synthetic Attacks for      [46] William G Halfond, Jeremy Viegas, Alessandro Orso, et al. A
+        Intrusion Detection. ACM Transactions on Privacy and Security               Classification of SQL-injection Attacks and Countermeasures.
+        (TOPS), 24(2):1­39, 2021.                                                   In Proceedings of the IEEE international symposium on secure
+                                                                                    software engineering, volume 1, pages 13­15. IEEE, 2006.
+[30] Andrea Corsini and Shanchieh Jay Yang. Are Existing Out-Of-
+        Distribution Techniques Suitable for Network Intrusion Detection?   [47] Dongqi Han, Zhiliang Wang, Wenqi Chen, Ying Zhong, Su Wang,
+        In 2023 IEEE Conference on Communications and Network                       Han Zhang, Jiahai Yang, Xingang Shi, and Xia Yin. Deepaid:
+        Security (CNS), pages 1­9. IEEE, 2023.                                      Interpreting and Improving Deep Learning-based Anomaly Detec-
+                                                                                    tion in Security Applications. In Proceedings of the 2021 ACM
+[31] Andrea Corsini, Shanchieh Jay Yang, and Giovanni Apruzzese.                    SIGSAC Conference on Computer and Communications Security,
+        On the Evaluation of Sequential Machine Learning for Network                pages 3197­3217, 2021.
+        Intrusion Detection. In Proceedings of the 16th International
+        Conference on Availability, Reliability and Security, pages 1­10,   [48] Zijun Hang, Yuliang Lu, Yongjie Wang, and Yi Xie. Flow-
+        2021.                                                                       MAE: Leveraging Masked AutoEncoder for Accurate, Efficient
+                                                                                    and Robust Malicious Traffic Classification. In Proceedings of the
+[32] Alec F Diallo and Paul Patras. Adaptive Clustering-based                       26th International Symposium on Research in Attacks, Intrusions
+        Malicious Traffic Classification at the Network Edge. In IEEE               and Defenses, pages 297­314, 2023.
+        INFOCOM 2021-IEEE Conference on Computer Communications,
+        pages 1­10. IEEE, 2021.                                             [49] Christoph Hardegen, Mike Petersen, Chukwuebuka Ezelu, Timo
+                                                                                    Geier, Sebastian Rieger, and Ulrich Buehler. A Hierarchical
+[33] Alec F Diallo and Paul Patras. Sabre: Cutting through Adversarial              Architecture and Probabilistic Strategy for Collaborative Intrusion
+        Noise with Adaptive Spectral Filtering and Input Reconstruction.            Detection. In 2021 IEEE Conference on Communications and
+        In 2024 IEEE Symposium on Security and Privacy (SP), pages                  Network Security (CNS), pages 128­136. IEEE, 2021.
+        76­76. IEEE Computer Society, 2023.
+                                                                            [50] Tin Kam Ho and Mitra Basu. Complexity measures of supervised
+[34] Yutao Dong, Qing Li, Kaidong Wu, Ruoyu Li, Dan Zhao, Gareth                    classification problems. IEEE transactions on pattern analysis
+        Tyson, Junkun Peng, Yong Jiang, Shutao Xia, and Mingwei                     and machine intelligence, 24(3):289­300, 2002.
+        Xu. HorusEye: A Realtime IoT Malicious Traffic Detection
+        Framework using Programmable Switches. In 32nd USENIX               [51] Jordan Holland, Paul Schmitt, Nick Feamster, and Prateek Mittal.
+        Security Symposium (USENIX Security 23), pages 571­588, 2023.               New Directions in Automated Traffic Analysis. In Proceedings of
+                                                                                    the 2021 ACM SIGSAC Conference on Computer and Communi-
+[35] R. Doriguzzi-Corin. LUCID Source Code. https://github.com/                     cations Security, pages 3366­3383, 2021.
+        doriguzzi/lucid-ddos, 2020.
+[52] Arthur S Jacobs, Roman Beltiukov, Walter Willinger, Ronaldo A           [68] Gabriel Macia´-Ferna´ndez, Jose´ Camacho, Roberto Maga´n-Carrio´n,
+        Ferreira, Arpit Gupta, and Lisandro Z Granville. AI/ML for Net-              Pedro Garc´ia-Teodoro, and Roberto Thero´n. UGR `16: A New
+        work Security: The Emperor has no Clothes. In Proceedings of the             Dataset for the Evaluation of Cyclostationarity-based Network
+        2022 ACM SIGSAC Conference on Computer and Communications                    IDSs. Computers & Security, 73:411­424, 2018.
+        Security, pages 1537­1551, 2022.
+                                                                             [69] Matthew V Mahoney and Philip K Chan. An Analysis of the 1999
+[53] Anthony Kenyon, Lipika Deka, and David Elizondo. Are Public                     DARPA/Lincoln Laboratory Evaluation Data for Network Anomaly
+        Intrusion Datasets Fit for Purpose Characterising the State of the           Detection. In International Workshop on Recent Advances in
+        Art in Intrusion Event Datasets. Computers & Security, 99:102022,            Intrusion Detection, pages 220­237. Springer, 2003.
+        2020.
+                                                                             [70] David E Mann and Steven M Christey. Towards a Common
+[54] Keysight.  PerfectStorm Data Generation           Tool.                         Enumeration of Vulnerabilities. In 2nd Workshop on Research
+                                                                                     with Security Vulnerability Databases, Purdue University, West
+https://www.keysight.com/gb/en/products/network-test/                                Lafayette, Indiana, 1999.
+
+network-test-hardware/perfectstorm.html, 2024.                               [71] Robert A Martin, Steven M Christey, and Joe Jarzombek. The
+                                                                                     Case for Common Flaw Enumeration. In Proceedings of Workshop
+[55] Isaiah J King, Xiaokui Shu, Jiyong Jang, Kevin Eykholt, Taesung                 on Software Security Assurance Tools, Techniques, and Metrics,
+        Lee, and H Howie Huang. EdgeTorrent: Real-time Temporal Graph                number 500-265, 2005.
+        Representations for Intrusion Detection. In Proceedings of the
+        26th International Symposium on Research in Attacks, Intrusions      [72] Steven McCanne and Van Jacobson. The BSD Packet Filter: A
+        and Defenses, pages 77­91, 2023.                                             New Architecture for User-level Packet Capture. In USENIX
+                                                                                     winter, volume 46, 1993.
+[56] Nickolaos Koroniotis, Nour Moustafa, Elena Sitnikova, and Ben-
+        jamin Turnbull. Towards the Development of Realistic Botnet          [73] Nour Moustafa. A New Distributed Architecture for Evaluating AI-
+        Dataset in the Internet of Things for Network Forensic Analytics:            based Security Systems at the Edge: Network TON IoT Datasets.
+        Bot-IoT Dataset. Future Generation Computer Systems, 100:779­                Sustainable Cities and Society, 72:102994, 2021.
+        796, 2019.
+                                                                             [74] Nour Moustafa and Jill Slay. UNSW-NB15: A Comprehensive
+[57] Alex Krizhevsky, Vinod Nair, and Geoffrey Hinton. Cifar-10                      Data Set for Network Intrusion Detection Systems (UNSW-
+        (Canadian Institute for Advanced Research). URL http://www. cs.              NB15 Network Data Set). In 2015 military communications and
+        toronto. edu/kriz/cifar. html, 5(4):1, 2010.                                 information systems conference (MilCIS), pages 1­6. IEEE, 2015.
+
+[58] Max Landauer, Maximilian Frank, Florian Skopik, Wolfgang                [75] Nour Moustafa and Jill Slay. The Evaluation of Network Anomaly
+        Hotwagner, Markus Wurzenberger, and Andreas Rauber. A                        Detection Systems: Statistical Analysis of the NB15 Data Set and
+        Framework for Automatic Labeling of Log Datasets from Model-                 the Comparison with the KDD99 Data Set. Information Security
+        driven Testbeds for HIDS Evaluation. In Proceedings of the                   Journal: A Global Perspective, 25(1-3):18­31, 2016.
+        2022 ACM Workshop on Secure and Trustworthy Cyber-Physical
+        Systems, pages 77­86, 2022.                                          [76] Nicolas M Mu¨ller and Karla Markert. Identifying Mislabeled
+                                                                                     Instances in Classification Datasets. In 2019 International Joint
+[59] Maxime Lanvin, Pierre-Franc¸ois Gimenez, Yufei Han, Fre´de´ric                  Conference on Neural Networks (IJCNN), pages 1­8. IEEE, 2019.
+        Majorczyk, Ludovic Me´, and Eric Totel. Towards Understanding
+        Alerts Raised by Unsupervised Network Intrusion Detection            [77] Azqa Nadeem, Danie¨l Vos, Clinton Cao, Luca Pajola, Simon Dieck,
+        Systems. In Proceedings of the 26th International Symposium                  Robert Baumgartner, and Sicco Verwer. SoK: Explainable Machine
+        on Research in Attacks, Intrusions and Defenses, pages 135­150,              Learning for Computer Security Applications. In 2023 IEEE 8th
+        2023.                                                                        European Symposium on Security and Privacy (EuroS&P), pages
+                                                                                     221­240. IEEE, 2023.
+[60] Yann LeCun. The MNIST Database of Handwritten Digits.
+        http://yann. lecun. com/exdb/mnist/, 1998.                           [78] Guansong Pang, Chunhua Shen, Huidong Jin, and Anton van den
+                                                                                     Hengel. Deep Weakly-Supervised Anomaly Detection. In Pro-
+[61] Laetitia Leichtnam, Eric Totel, Nicolas Prigent, and Ludovic Me´.               ceedings of the 29th ACM SIGKDD Conference on Knowledge
+        Forensic analysis of network attacks: Restructuring security events          Discovery and Data Mining, pages 1795­1807, 2023.
+        as graphs and identifying strongly connected sub-graphs. In 2020
+        IEEE European Symposium on Security and Privacy Workshops            [79] Guansong Pang, Chunhua Shen, and Anton van den Hengel. Deep
+        (EuroS&PW), pages 565­573. IEEE, 2020.                                       Anomaly Detection with Deviation Networks. In Proceedings of
+                                                                                     the 25th ACM SIGKDD international conference on knowledge
+[62] Laetitia Leichtnam, Eric Totel, Nicolas Prigent, and Ludovic Me´.               discovery & data mining, pages 353­362, 2019.
+        Sec2graph: Network attack detection based on novelty detection on
+        graph structured data. In Detection of Intrusions and Malware, and   [80] CS Penrod and TJ Wagner. Another Look at the Edited Nearest
+        Vulnerability Assessment: 17th International Conference, DIMVA               Neighbor Rule. Technical report, TEXAS UNIV AT AUSTIN
+        2020, Lisbon, Portugal, June 24­26, 2020, Proceedings 17, pages              DEPT OF ELECTRICAL ENGINEERING, 1976.
+        238­258. Springer, 2020.
+                                                                             [81] Jared M Peterson, Joffrey L Leevy, and Taghi M Khoshgoftaar.
+[63] Yangmin Li, Xinhang Yuan, and Wengen Li. An extreme                             A Review and Analysis of the Bot-IoT Dataset. In 2021 IEEE
+        semi-supervised framework based on transformer for network                   International Conference on Service-Oriented System Engineering
+        intrusion detection. In Proceedings of the 31st ACM International            (SOSE), pages 20­27. IEEE, 2021.
+        Conference on Information & Knowledge Management, pages
+        4204­4208, 2022.                                                     [82] Shebuti Rayana. ODDS Library. http://odds.cs.stonybrook.edu,
+                                                                                     2016. Accessed: 2023-06-02.
+[64] Zheng Li, Yue Zhao, Nicola Botta, Cezar Ionescu, and Xiyang Hu.
+        Copod: copula-based outlier detection. In 2020 IEEE international    [83] Markus Ring, Sarah Wunderlich, Deniz Scheuring, Dieter Landes,
+        conference on data mining (ICDM), pages 1118­1123. IEEE, 2020.               and Andreas Hotho. A Survey of Network-based Intrusion
+                                                                                     Detection Data Sets. Computers & Security, 86:147­167, 2019.
+[65] Richard Lippmann, Joshua W Haines, David J Fried, Jonathan
+        Korba, and Kumar Das. The 1999 DARPA Off-line Intrusion              [84] Nithya Sambasivan, Shivani Kapania, Hannah Highfill, Diana
+        Detection Evaluation. Computer networks, 34(4):579­595, 2000.                Akrong, Praveen Paritosh, and Lora M Aroyo. "Everyone wants
+                                                                                     to do the model work, not the data work": Data Cascades in
+[66] Lisa Liu, Gints Engelen, Timothy Lynar, Daryl Essam, and Wouter                 High-Stakes AI. In proceedings of the 2021 CHI Conference on
+        Joosen. Error Prevalence in NIDS Datasets: A Case Study on                   Human Factors in Computing Systems, pages 1­15, 2021.
+        CIC-IDS-2017 and CSE-CIC-IDS-2018. In 2022 IEEE Conference
+        on Communications and Network Security (CNS), pages 254­262.         [85] Mohanad Sarhan, Siamak Layeghy, and Marius Portmann. Towards
+        IEEE, 2022.                                                                  a Standard Feature Set for Network Intrusion Detection System
+                                                                                     Datasets. Mobile networks and applications, pages 1­14, 2022.
+[67] Miao Liu, Boyu Zhang, Wenbin Chen, and Xunlai Zhang. A Survey
+        of Exploitation and Detection Methods of XSS Vulnerabilities.        [86] HyungBin Seo and MyungKeun Yoon. Generative Intrusion
+        IEEE access, 7:182004­182016, 2019.                                          Detection and Prevention on Data Stream. In 32nd USENIX
+                                                                                     Security Symposium (USENIX Security 23), pages 4319­4335,
+                                                                                     2023.
+[87] Giorgio Severi, Simona Boboila, Alina Oprea, John Holodnak,             [106] Kai Wang, Zhiliang Wang, Dongqi Han, Wenqi Chen, Jiahai Yang,
+        Kendra Kratkiewicz, and Jason Matterer. Poisoning Network Flow                Xingang Shi, and Xia Yin. BARS: Local Robustness Certification
+        Classifiers. In Proceedings of the 39th Annual Computer Security              for Deep Learning based Traffic Analysis Systems. In NDSS,
+        Applications Conference, pages 337­351, 2023.                                 2023.
+
+[88] Iman Sharafaldin, Amirhossein Gharib, Arash Habibi Lashkari,            [107] Xian Wang. ENIDrift: A Fast and Adaptive Ensemble System
+        and Ali A Ghorbani. Towards a Reliable Intrusion Detection                    for Network Intrusion Detection under Real-world Drift. In
+        Benchmark Dataset. Software Networking, 2018(1):177­200, 2018.                Proceedings of the 38th Annual Computer Security Applications
+                                                                                      Conference, pages 785­798, 2022.
+[89] Iman Sharafaldin, Arash Habibi Lashkari, and Ali A Ghorbani. To-
+        ward Generating a New Intrusion Detection Dataset and Intrusion      [108] Xiaolei Wang, Lin Yang, Dongyang Li, Linru Ma, Yongzhong He,
+        Traffic Characterization. ICISSp, 1:108­116, 2018.                            Junchao Xiao, Jiyuan Liu, and Yuexiang Yang. MADDC: Multi-
+                                                                                      scale Anomaly Detection, Diagnosis and Correction for Discrete
+[90] Ryan Sheatsley, Blaine Hoak, Eric Pauley, and Patrick McDaniel.                  Event Logs. In Proceedings of the 38th Annual Computer Security
+        The Space of Adversarial Strategies. In 32nd USENIX Security                  Applications Conference, pages 769­784, 2022.
+        Symposium (USENIX Security 23), pages 3745­3761, 2023.
+                                                                             [109] Dennis L Wilson. Asymptotic Properties of Nearest Neighbor
+[91] Ryan Sheatsley, Nicolas Papernot, Michael Weisman, Gunjan                        Rules using Edited Data. IEEE Transactions on Systems, Man,
+        Verma, and Patrick McDaniel. Adversarial Examples in Con-                     and Cybernetics, (3):408­421, 1972.
+        strained Domains. arXiv preprint arXiv:2011.01183, 2020.
+                                                                             [110] Renjie Wu and Eamonn Keogh. Current Time Series Anomaly
+[92] Ryan Sheatsley, Nicolas Papernot, Michael J Weisman, Gunjan                      Detection Benchmarks are Flawed and are Creating the Illusion of
+        Verma, and Patrick McDaniel. Adversarial Examples for Network                 Progress. IEEE Transactions on Knowledge and Data Engineering,
+        Intrusion Detection Systems. Journal of Computer Security,                    2021.
+        (Preprint):1­26, 2022.
+                                                                             [111] Yang Wu, Xurui Li, Xuhong Zhang, Yangyang Kang, Changlong
+[93] Tom Shenkar and Lior Wolf. Anomaly Detection for Tabular Data                    Sun, and Xiaozhong Liu. Community-Based Hierarchical Positive-
+        with Internal Contrastive Learning. In International Conference               Unlabeled (PU) Model Fusion for Chronic Disease Prediction.
+        on Learning Representations, 2022.                                            In Proceedings of the 32nd ACM International Conference on
+                                                                                      Information and Knowledge Management, pages 2747­2756, 2023.
+[94] Ali Shiravi, Hadi Shiravi, Mahbod Tavallaee, and Ali A Ghorbani.
+        Toward Developing a Systematic Approach to Generate Benchmark        [112] Junchi Xing and Chunming Wu. Detecting Anomalies in Encrypted
+        Datasets for Intrusion Detection. computers & security, 31(3):357­            Traffic via Deep Dictionary Learning. In IEEE INFOCOM
+        374, 2012.                                                                    2020-IEEE Conference on Computer Communications Workshops
+                                                                                      (INFOCOM WKSHPS), pages 734­739. IEEE, 2020.
+[95] Arumoy Shome, Luis Cruz, and Arie Van Deursen. Data Smells in
+        Public Datasets. In Proceedings of the 1st International Conference  [113] Limin Yang, Wenbo Guo, Qingying Hao, Arridhana Ciptadi, Ali
+        on AI Engineering: Software Engineering for AI, pages 205­216,                Ahmadzadeh, Xinyu Xing, and Gang Wang. CADE: Detecting
+        2022.                                                                         and Explaining Concept Drift Samples for Security Applications.
+                                                                                      In 30th USENIX Security Symposium (USENIX Security 21), pages
+[96] Ankush Singla, Elisa Bertino, and Dinesh Verma. Preparing                        2327­2344, 2021.
+        Network Intrusion Detection Deep Learning Models with Minimal
+        Data using Adversarial Domain Adaptation. In Proceedings of the      [114] Lun-Pin Yuan, Peng Liu, and Sencun Zhu. Recompose Event
+        15th ACM Asia Conference on Computer and Communications                       Sequences vs. Predict Next Events: A Novel Anomaly Detection
+        Security, pages 127­140, 2020.                                                Approach for Discrete Event Logs. In Proceedings of the 2021
+                                                                                      ACM Asia Conference on Computer and Communications Security,
+[97] Robin Sommer and Vern Paxson. Outside the Closed World: On                       pages 336­348, 2021.
+        using Machine Learning for Network Intrusion Detection. In 2010
+        IEEE symposium on security and privacy, pages 305­316. IEEE,         [115] Zili Zha, An Wang, Yang Guo, Doug Montgomery, and Songqing
+        2010.                                                                         Chen. BotSifter: an SDN-based Online Bot Detection Framework
+                                                                                      in Data Centers. In 2019 IEEE Conference on Communications
+[98] Blake E Strom, Andy Applebaum, Doug P Miller, Kathryn C                          and Network Security (CNS), pages 142­150. IEEE, 2019.
+        Nickels, Adam G Pennington, and Cody B Thomas. Mitre
+        ATT&CK: Design and Philosophy. In Technical report. The              [116] J. Zhou. Security Conference Ranking. http://jianying.space/
+        MITRE Corporation, 2018.                                                      conference-ranking.html, 2023. Accessed: 2024-03-21.
+
+[99] Girish Suryanarayana, Ganesh Samarthyam, and Tushar Sharma.             A. Treatment of CTU-13
+        Refactoring for Software Design Smells. ACM SIGSOFT Software
+        Engineering Notes, 40, 2015.                                              Due to the granular labelling of CTU-13, treating each
+                                                                             label as a separate class, as we do for the other datasets, is
+[100] Wesley Joon-Wie Tann, Jackie Jin Wei Tan, Joanna Purba, and            infeasible. Instead, we combine conceptually similar labels
+        Ee-Chien Chang. Filtering DDoS Attacks from Unlabeled Network        based on their protocol and purpose, determined via the
+        Traffic Data Using Online Deep Learning. In Proceedings of the       provided labels. For instance, for Neris 2, we combine all
+        2021 ACM Asia Conference on Computer and Communications              malicious, established TCP connections into a single class,
+        Security, pages 432­446, 2021.                                       reducing 73 labels -- many associated with only one flow
+                                                                             -- to a single class. The exact combinations chosen are
+[101] Mahbod Tavallaee, Ebrahim Bagheri, Wei Lu, and Ali A Ghorbani.         available in the accompanying GitHub repo. In Table 8, we
+        A Detailed Analysis of the KDD CUP 99 Data Set. In 2009 IEEE         provide our results for the primary attack associated with
+        symposium on computational intelligence for security and defense     a scenario, based on volume. We describe the associated
+        applications, pages 1­6. Ieee, 2009.                                 malicious behaviours in Table 10.
+
+[102] Robert L Thorndike. Who Belongs in the Family. In Psychometrika.            CTU-13 provides a large amount of Background traffic,
+        Citeseer, 1953.                                                      a subset of which has been filtered and labelled as Normal
+                                                                             traffic. In the main body, we use this Normal traffic for
+[103] Josh Tobin, Rachel Fong, Alex Ray, Jonas Schneider, Wojciech           our comparative measures, W LC and HDFC . However,
+        Zaremba, and Pieter Abbeel. Domain Randomization for Transfer-       in some cases, based on CTU-13's granular labelling, it is
+        ring Deep Neural Networks from Simulation to the Real World.         apparent that the Background traffic could provide a more
+        In 2017 IEEE/RSJ international conference on intelligent robots      challenging classification task, impacting these measures.
+        and systems (IROS), pages 23­30. IEEE, 2017.                         Where applicable, we rerun our comparative tests using
+                                                                             the Background flows. We present our results in Table 11.
+[104] Antonio Torralba and Alexei A Efros. Unbiased Look at Dataset          Our other measures are not affected by this change.
+        Bias. In CVPR 2011, pages 1521­1528. IEEE, 2011.
+
+[105] Andrea Venturi, Matteo Ferrari, Mirco Marchetti, and Michele
+        Colajanni. ARGANIDS: A Novel Network Intrusion Detection
+        System based on adversarially Regularized Graph Autoencoder.
+        In Proceedings of the 38th ACM/SIGAPP Symposium on Applied
+        Computing, pages 1540­1548, 2023.
+ Class            Attack        Class          Attack             We evaluated dataset(s) usage as follows:
+
+Neris 1   Injected Ad Traffic  Murlo         UDP C&C              · Feature Variation (FV) - We marked the assumption
+Neris 2   Injected Ad Traffic  Neris 3  Injected Ad Traffic           as present if the paper does not mention any
+Rbot 1                         Rbot 3                                 discussion or analysis of the variability (or lack
+Rbot 2           PortScan      Rbot 4       ICMP Flood                thereof) of features in a class. This also extends to
+Virut 1        UDP Flood        NSIS        ICMP Flood                discussion or analysis on whether the distribution
+Donbot        SMTP Proxy       Virut 2       UDP C&C                  of features within a certain malicious class is,
+         Attempted TCP Spam                SMTP Proxy                 due to a lack of intra-class variation, significantly
+                                                                      different from that of benign traffic, rendering the
+TABLE 10: Scenario and associated malicious behaviour.                classification task trivial.
+
+ Class   WLC    HDFC            Class   WLC    HDFC               · Attack Variation (AV) - We marked the assumption
+                                                                      as present if the paper does not mention any
+Neris 1   1.0     0.73         Murlo     1.0     0.5                  discussion or analysis of the number of distinct
+Neris 2   0.95    0.74         Neris 3   0.89    0.69                 interactions in a class, whether the attack was
+Rbot 1    0.18    1.0          Rbot 3    0.95    1.0                  repetitive in nature, or whether the attack was set
+Rbot 2    0.03    1.0          Rbot 4    0.01    1.0                  up in a very simplistic way.
+Donbot    0.01    1.0           NSIS     1.0     0.76
+                                                                  · Highly Dependent Features (HDF) - We marked
+TABLE 11: Comparative measures with Background traffic.               this category as present if the paper does not
+                                                                      perform any semantic post-hoc analysis on the most
+B. Paper Overview                                                     important features according to their trained model,
+                                                                      namely whether these features are realistically able
+    For our paper overview selection, we employed the                 to characterise an attack or whether the feature's
+following criteria:                                                   value is merely spuriously correlated to a certain
+                                                                      attack. In order to mark this category as not present,
+    · The paper uses at least one of the 7 datasets                   we required that the paper's semantic analysis
+         that we have covered here. Note that we looked               is built upon expert knowledge, which usually
+         through papers that cited the dataset's official paper,      necessitates some level of manual PCAP analysis.
+         potentially missing incorrect citations.
+                                                                  · Wrong labels or Unclear Ground Truth (W/U) -
+    · The aim of the paper is to detect or classify                   We marked the assumption as present if papers
+         malicious activity found in one of the 7 datasets, or        accepted the dataset's labels without questioning
+         perform some kind of adversarial attack (e.g. adver-         the validity of the ground truth. We marked it as
+         sarial examples, evasion attacks) against a model            not present if the paper performs PCAP analysis
+         trained on one of the 7 datasets. For this reason,           to verify the ground truth (e.g. inspecting their
+         we excluded systematisations of knowledge [9],               model's false positives and false negatives).
+         [10], [77] and papers that criticise other aspects
+         of Machine Learning approaches for Network                      5
+         Intrusion Detection [7], [38]
+                                                                         4
+    · The paper was published at one of the venues
+         listed in Table 12. As mentioned at the beginning        count  3
+         of Section 3, we expanded our initial list of 7 top
+         security target venues to increase dataset coverage.
+
+                                                                         2
+
+Acronym  Venue Full Name                                                 1
+
+USENIX   USENIX Security Symposium                                       0 CNSUSENIXAsiaCCSACSAC  RAIDEuroS&P  SACSIGKDD CIKM  CCS WWW DIMVAInfoCOM NDSS  S&P
+S&P      IEEE Symposium on Security and Privacy                                                                    Venues
+CCS      ACM SIGSAC conference on computer and communica-
+         tions security                                           Figure 6: Plot of venue counts in paper overview.
+NDSS     Network and Distributed System Security Symposium
+EuroS&P  IEEE European symposium on security and privacy                 18
+ACSAC    Annual Computer Security Applications Conference
+AsiaCCS  ACM Asia conference on computer and communications              16
+         security
+SAC      ACM/SIGAPP Symposium on Applied Computing                       14
+CNS      IEEE Conference on Communications and Network Se-
+         curity                                                          12
+DIMVA    Detection of Intrusions and Malware, and Vulnerability
+         Assessment                                               count  10
+InfoCOM  IEEE International Conference on Computer Communi-
+         cations                                                            8
+WWW      World Wide Web Conference
+CIKM     Conference on Information and Knowledge Management                 6
+KDD      ACM SIGKDD Conference on Knowledge Discovery and
+         Data Mining                                                        4
+
+                                                                            2
+
+                                                                          0      2017  UNSW CICIDS 2018        ISCX 2012       CTU-13  Bot IoT TON-IoT
+                                                                         CICIDS
+                                                                                                               Datasets
+
+                                                                  Figure 7: Plot of dataset citation counts in paper overview.
+
+TABLE 12: List of venues considered for our selection of
+papers that use one of the 7 NIDS datasets treated in this
+work.
+

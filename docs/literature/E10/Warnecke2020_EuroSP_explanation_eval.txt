@@ -1,0 +1,1176 @@
+                                        Evaluating Explanation Methods
+                                          for Deep Learning in Security
+
+                                        Alexander Warnecke, Daniel Arp, Christian Wressnegger and Konrad Rieck
+
+                                                                Technische Universität Braunschweig, Germany
+                                                                   Karlsruhe Institute of Technology, Germany
+
+arXiv:1906.02108v4 [cs.LG] 27 Apr 2020  Abstract--Deep learning is increasingly used as a building           In contrast to other application domains of deep
+                                        block of security systems. Unfortunately, neural networks        learning, computer security poses particular challenges
+                                        are hard to interpret and typically opaque to the practitioner.  for the use of explanation methods. First, security tasks,
+                                        The machine learning community has started to address this       such as malware detection and binary code analysis,
+                                        problem by developing methods for explaining the predic-         require complex neural network architectures that are
+                                        tions of neural networks. While several of these approaches      challenging to investigate. Second, explanation methods in
+                                        have been successfully applied in the area of computer vision,   security do not only need to be accurate but also satisfy
+                                        their application in security has received little attention so   security-specific requirements, such as complete and robust
+                                        far. It is an open question which explanation methods are        explanations. As a result of these challenges, it is an
+                                        appropriate for computer security and what requirements          unanswered question which of the available explanation
+                                        they need to satisfy. In this paper, we introduce criteria       methods can be applied in security and what properties
+                                        for comparing and evaluating explanation methods in the          they need to possess for providing reliable results.
+                                        context of computer security. These cover general properties,
+                                        such as the accuracy of explanations, as well as security-           In this paper, we address this problem and develop
+                                        focused aspects, such as the completeness, efficiency, and       evaluation criteria for assessing and comparing explanation
+                                        robustness. Based on our criteria, we investigate six popular    methods in security. Our work provides a bridge between
+                                        explanation methods and assess their utility in security         deep learning in security and explanation methods devel-
+                                        systems for malware detection and vulnerability discovery.       oped for other application domains of machine learning.
+                                        We observe significant differences between the methods and       Consequently, our criteria for judging explanations cover
+                                        build on these to derive general recommendations for select-     general properties of deep learning as well as aspects that
+                                        ing and applying explanation methods in computer security.       are especially relevant to the domain of security.
+
+                                        1. Introduction                                                  General evaluation criteria. As general criteria, we con-
+                                                                                                         sider the descriptive accuracy and sparsity of explanations.
+                                            Over the last years, deep learning has been increasingly     These properties reflect how accurate and concise an ex-
+                                        recognized as an effective tool for computer security.           planation method captures relevant features of a prediction.
+                                        Different types of neural networks have been integrated          While accuracy is an evident criterion for obtaining reliable
+                                        into security systems, for example, for malware detec-           results, sparsity is another crucial constraint in security. In
+                                        tion [20, 23, 33], binary analysis [10, 41, 53], and vul-        contrast to computer vision, where an analyst can examine
+                                        nerability discovery [30]. Deep learning, however, suffers       an entire image, a security practitioner cannot investigate
+                                        from a severe drawback: Neural networks are hard to              large sets of features at once, and thus sparsity becomes
+                                        interpret and their decisions are opaque to practitioners.       an essential property when non-graphic data is analyzed.
+                                        Even simple tasks, such as determining which features
+                                        of an input contribute to a prediction, are challenging to       Security evaluation criteria. We define the completeness,
+                                        solve on neural networks. This lack of transparency is a         stability, robustness, and efficiency of explanations as
+                                        considerable problem in security, as black-box learning          security criteria. These properties ensure that reliable
+                                        systems are hard to audit and protect from attacks [7, 35].      explanations are available to a practitioner in all cases and
+                                                                                                         in reasonable time--requirements that are less important
+                                            The machine learning community has started to de-            in other areas of deep learning. For example, an attacker
+                                        velop methods for interpreting deep learning in computer         may expose pathologic inputs to a security system that
+                                        vision [e.g., 5, 43, 54]. These methods enable tracing back      mislead, corrupt, or slow down the computation of
+                                        the predictions of neural networks to individual regions         explanations. Note that the robustness of explanation
+                                        in images and thereby help to understand the decision            methods to adversarial examples is not well understood
+                                        process. These approaches have been further extended to          yet, and thus we base our analysis on the recent work by
+                                        also explain predictions on text and sequences [4, 21].          Zhang et al. [55] and Dombrowski et al. [14].
+                                        Surprisingly, this work has received little attention in
+                                        security and there exists only a single technique that has           With the help of these criteria, we analyze six recent
+                                        been investigated so far [21].                                   explanation methods and assess their performance in
+                                                                                                         different security tasks. To this end, we implement four
+                                                                                                         security systems from the literature that make use of deep
+                                                                                                         learning and enable detecting Android malware [20, 33],
+                                                                                                         malicious PDF files [50], and security vulnerabilities [30],
+respectively. When explaining the decisions of these             2. Explainable Deep Learning
+systems, we observe significant differences between the
+methods in all criteria. Some methods are not capable                Neural networks have been used in artificial intelli-
+of providing sparse results, whereas others struggle with        gence for over 50 years, yet concepts for explaining their
+structured security data or suffer from unstable outputs.        decisions have just recently started to be explored. This
+While the importance of the individual criteria depends          development has been driven by the remarkable progress
+on the particular task, we find that the methods IG [47]         of deep learning in several areas, such as image recogni-
+and LRP [5] comply best with all criteria and resemble           tion [28] and machine translation [48]. To embed our work
+general-purpose techniques for security systems.                 in this context, we briefly review two aspects of explainable
+                                                                 learning that are crucial for its application in security: the
+     To demonstrate the utility of explainable learning,         type of neural network and the explanation strategy.
+we also qualitatively examine the generated explanations.
+As an example for this investigation, Figure 1 shows             2.1. Neural Network Architectures
+three explanations for the system VulDeePecker [30] that
+identifies vulnerabilities in source code. While the first           Different architectures can be used for constructing a
+explanation method provides a nuanced representation             neural network, ranging from general-purpose networks to
+of the relevant features, the second method generates an         highly specific architectures. In the area of security, three
+unsharp explanation due to a lack of sparsity. The third         of these architectures are prevalent: multilayer perceptrons,
+approach provides an explanation that even contradicts the       convolutional neural networks, and recurrent neural net-
+first one. Note that the variables VAR2 and VAR3 receive a       works (see Figure 2). Consequently, we focus our study
+positive relevance (blue) in the first case and a negative       on these network types and refer the reader to the books
+relevance (orange) in the third.                                 by Rojas [37] and Goodfellow et al. [19] for a detailed
+                                                                 description of network architectures in general.
+1 c = split(arg[i],"=",&n);
+2 block_flgs = strcpy((xmalloc(strlen(c[1]) + 1)),c[1]);
+
+1 VAR0 = FUN0 ( VAR1 [ VAR2 ] , STR0 , & VAR3 ) ;
+2 VAR0 = strcpy ( ( FUN0 ( strlen ( VAR1 [ INT0 ] ) +
+
+               INT0 ) ) , VAR1 [ INT0 ] ) ;
+
+1 VAR0 = FUN0 ( VAR1 [ VAR2 ] , STR0 , & VAR3 ) ;                     (a) MLP layer (b) CNN layer (c) RNN layer
+2 VAR0 = strcpy ( ( FUN0 ( strlen ( VAR1 [ INT0 ] ) +
+                                                                 Figure 2: Overview of network architectures in security:
+               INT0 ) ) , VAR1 [ INT0 ] ) ;                      Multilayer perceptrons (MLP), convolutional neural net-
+                                                                 works (CNN), and recurrent neural networks (RNN).
+1 VAR0 = FUN0 ( VAR1 [ VAR2 ] , STR0 , & VAR3 ) ;
+2 VAR0 = strcpy ( ( FUN0 ( strlen ( VAR1 [ INT0 ] ) +            Multilayer Perceptrons (MLPs). Multilayer perceptrons,
+                                                                 also referred to as feedforward networks, are a classic and
+               INT0 ) ) , VAR1 [ INT0 ] ) ;                      general-purpose network architecture [38]. The network is
+                                                                 composed of multiple fully connected layers of neurons,
+Figure 1: Explanations for the prediction of the security        where the first and last layer correspond to the input
+system VulDeePecker on a code snippet from the original          and output of the network, respectively. MLPs have been
+dataset. From top to bottom: Original code, LRP, LEMNA,          successfully applied to a variety of security problems,
+and LIME.                                                        such as intrusion and malware detection [20, 23]. While
+                                                                 MLP architectures are not necessarily complex, explaining
+     Our evaluation highlights the need for comparing            the contribution of individual features is still difficult, as
+explanation methods and determining the best fit for a           several neurons impact the decision when passing through
+given security task. Furthermore, it also unveils a notable      the network layers.
+number of artifacts in the underlying datasets. For all of the
+four security tasks, we identify features that are unrelated     Convolutional Neural Networks (CNNs). These net-
+to security but strongly contribute to the predictions. As a     works share a similar architecture with MLPs, yet they
+consequence, we argue that explanation methods need              differ in the concept of convolution and pooling [29]. The
+to become an integral part of learning-based security            neurons in convolutional layers receive input only from
+systems--first, for understanding the decision process of        a local neighborhood of the previous layer. These neigh-
+deep learning and, second, for eliminating artifacts in the      borhoods overlap and create receptive fields that provide
+training datasets.                                               a powerful primitive for identifying spatial structure in
+                                                                 data. CNNs have thus been successfully used for detecting
+     The rest of this paper is organized as follows: We briefly  malicious patterns in the bytecode of Android applications
+review the technical background of explainable learning in       [33]. Due to the convolution and pooling layers, however,
+Section 2. The explanation methods and security systems          it is hard to explain the decisions of a CNN, as its output
+under test are described in Section 3. We introduce our          needs to be "unfolded" and "unpooled" for analysis.
+criteria for comparing explanation methods in Section 4
+and evaluate them in Section 5. Our qualitative analysis is
+presented in Section 6 and Section 7 concludes the paper.
+Recurrent Neural Networks (RNNs). Recurrent net-                            and can directly compute explanations for the function fN
+works, such as LSTM and GRU networks [9, 22], are                           on the structure of the network. In practice, predictions
+characterized by a recurrent structure, that is, some neurons               and explanations are often computed from within the same
+are connected in a loop. This structure enables memorizing                  system, such that the neural network is readily available
+information and allows RNNs to operate on sequences                         for generating explanations. This is usually the case for
+of data [16]. As a result, RNNs have been successfully                      stand-alone systems for malware detection, binary analysis,
+applied in security tasks involving sequential data, such as                and vulnerability discovery. However, several white-box
+the recognition of functions in native code [10, 41] or the                 methods are designed for specific network layouts from
+discovery of vulnerabilities in software [30]. Interpreting                 computer vision and not applicable to all considered
+the prediction of an RNN is also difficult, as the relevance                architectures [e.g., 43, 46, 54].
+of an input feature depends on the sequence of previously
+processed features.                                                             Black-box and white-box explanation methods often
+                                                                            share similarities with concepts of adversarial learning
+2.2. Explanation Strategies                                                 and feature selection, as these also aim at identifying
+                                                                            features related to the prediction of a classifier. However,
+    Given the different architectures and the complexity                    adversarial learning and feature selection pursue funda-
+of many neural networks, decoding the entire decision                       mentally different goals and cannot be directly applied for
+process is a challenging task that currently cannot be solved               explaining neural networks. We discuss the differences to
+adequately. However, there exist several recent methods                     these approaches for the interested reader in Appendix A.
+that enable explaining individual predictions of a neural
+network instead of the complete decision process [e.g.,                     3. Methods and Systems under Test
+5, 21, 36, 47, 54]. We focus on this form of explainable
+learning that can be formally defined as follows:                               Before presenting our criteria for evaluating explanation
+                                                                            methods, we first introduce the methods and systems under
+Definition 1. Given an input vector x = (x1, . . . , xd),                   test. In particular, we cover six methods for explaining
+a neural network N , and a prediction fN (x) = y, an                        predictions in Section 3.1 and present four security systems
+explanation method determines why the label y has been                      based on deep learning in Section 3.2. For more informa-
+selected by N . This explanation is given by a vector r =                   tion about explanation methods we do not evaluate in the
+(r1, . . . , rd) that describes the relevance of the dimensions             paper [e.g., 12, 17] we refer the reader to the Appendix B.
+of x for fN (x).
+                                                                            3.1. Explanation Methods
+    The computed relevance values r are typically real
+numbers and can be overlayed with the input in form                             Table 1 provides an overview of popular explanation
+of a heatmap, such that relevant features are visually                      methods along with their support for the different network
+highlighted. An example of this visualization is depicted                   architectures. As we are interested in explaining predictions
+in Figure 1. Positive relevance values are shown in blue                    of security systems, we select those methods for our
+and indicate importance towards the prediction fN (x),                      study that are applicable to all common architectures. In
+whereas negative values are given in orange and indicate                    the following, we briefly sketch the main idea of these
+importance against the prediction. We will use this color                   approaches for computing relevance vectors, illustrating
+scheme throughout the paper1.                                               the technical diversity of explanation methods.
+
+    Despite the variety of approaches for computing a                       Gradients and IG. One of the first white-box methods
+relevance vector for a given neural network and an input, all               to compute explanations for neural networks has been
+approaches can be broadly categorized into two explanation                  introduced by Simonyan et al. [43] and is based on
+strategies: black-box and white-box explanations.                           simple gradients. The output of the method is given by
+                                                                            ri = y/xi, which the authors call a saliency map.
+Black-box Explanations. These methods operate under a                       Here ri measures how much y changes with respect to xi.
+black-box setting that assumes no knowledge about the                       Sundararajan et al. [47] extend this approach and propose
+neural network and its parameters. Black-box methods                        Integrated Gradients (IG) that use a baseline x , for instance
+are an effective tool if no access to the neural network                    a vector of zeros, and calculate the shortest path from x
+is available, for example, when a learning service is
+audited remotely. Technically, black-box methods rest on an                 TABLE 1: Popular explanation methods. The support for
+approximation of the function fN , which enables them to                    different neural network architectures is indicated by .
+estimate how the dimensions of x contribute to a prediction.                Methods evaluated in this paper are indicated by *.
+Although black-box methods are a promising approach
+for explaining deep learning, they can be impaired by the                   Explanation methods                  MLP  CNN  RNN
+black-box setting and omit valuable information provided
+through the network architecture and parameters.                            Gradients* [43], IG* [47]                        
+                                                                            LRP* [5], DeepLift [42]                          
+White-box Explanations. These approaches operate under                      PatternNet, PatternAttribution [24]              ­
+the assumption that all parameters of a neural network are                  DeConvNet [54], GuidedBP [46]                    ­
+known and can be used for determining an explanation.                       CAM [56], GradCAM [8, 39]                        ­
+As a result, these methods do not rely on approximations                    RTIS [11], MASK [17]                             ­
+                                                                            LIME* [36], SHAP* [31], QII [12]                 
+   1. We use the blue-orange color scheme instead of the typical green-red  LEMNA* [21]                                      
+scheme to make our paper better accessible to color-blind readers.
+to x, given by x - x . To compute the relevance of xi, the          LEMNA. As last explanation method, we consider
+gradients with respect to xi are cumulated along this path          LEMNA, a black-box method specifically designed for
+yielding                                                            security applications [21]. It uses a mixture regression
+                                                                    model for approximation, that is, a weighted sum of K
+                   1  fN (x  + (x - x ))                            linear models:
+                                             d.
+ri = (xi - xi)               xi                                                                               K
+
+                0                                                                     f (x) = j(j · x + j).
+
+Both gradient-based methods can be applied to all relevant                                                   j=1
+network architectures and thus are considered in our
+comparative evaluation of explanation methods.                      The parameter K specifies the number of models, the
+                                                                    random variables = ( 1, . . . , K ) originate from a normal
+LRP and DeepLift. These popular white-box methods                   distribution i  N (0, ) and  = (1, . . . , K ) holds the
+determine the relevance of a prediction by performing a             weights for each model. The variables 1, . . . , K are the
+backward pass through the neural network, starting at               regression coefficients and can be interpreted as K linear
+the output layer and performing calculations until the              approximations of the decision boundary near fN (x).
+input layer is reached [5]. The central idea of layer-wise
+relevance propagation (LRP) is the use of a conservation            3.2. Security Systems
+property that needs to hold true during the backward pass.
+If ril is the relevance of the unit i in layer l of the neural          As field of application for the six explanation methods,
+network then                                                        we consider four recent security systems that employ deep
+                                                                    learning (see Table 2). The systems cover the three major
+   ri1 = ri2 = · · · = riL                                          architectures/types introduced in Section 2.1 and comprise
+                                                                    between 4 to 6 layers of different types.
+i                  i             i
+
+needs to hold true for all L layers. Similarly, DeepLift            TABLE 2: Overview of the considered security systems.
+performs a backward pass but takes a reference activation
+y = fN (x ) of a reference input x into account. The                System        Publication      Type  # Layers
+method enforces the conservation law,
+                                                                    Drebin+       ESORICS'17 [20]  MLP        4
+                          ri = y - y = y ,                          Mimicus+      CCS'18 [21]      MLP        4
+                                                                    DAMD          CODASPY'17 [33]  CNN        6
+                                 i                                  VulDeePecker  NDSS'18 [30]     RNN        5
+
+that is, the relevance assigned to the features must sum            Drebin+. The first system uses an MLP for identifying
+up to the difference between the outcome of x and x .               Android malware. The system has been proposed by Grosse
+Both approaches support explaining the decisions of feed-           et al. [20] and builds on features originally developed by
+forward, convolutional and recurrent neural networks [see           Arp et al. [3]. The network consists of two hidden layers,
+4]. However, as DeepLift and IG are closely related [2],            each comprising 200 neurons. The input features are stati-
+we focus our study on the method -LRP.                              cally extracted from Android applications and cover data
+                                                                    from the application's manifest, such as hardware details
+LIME and SHAP. Ribeiro et al. [36] introduce one of                 and requested permissions, as well as information based
+the first black-box methods for explaining neural networks          on the application's code, such as suspicious API calls
+that is further extended by Lundberg and Lee [31]. Both             and network addresses. To verify the correctness of our
+methods aim at approximating the decision function fN               implementation, we train the system on the original Drebin
+by creating a series of l perturbations of x, denoted as            dataset [3], where we use 75 % of the 129,013 Android
+x~1, . . . , x~l by setting entries in the vector x to 0 randomly.  application for training and 25 % for testing. Table 3 shows
+The methods then proceed by predicting a label fN (x~i) =           the results of this experiment, which are in line with the
+y~i for each x~i of the l perturbations. This sampling strategy     performance published by Grosse et al. [20].
+enables the methods to approximate the local neighborhood
+of fN at the point fN (x). LIME [36] approximates the               Mimicus+. The second system also uses an MLP but
+decision boundary by a weighted linear regression model,            is designed to detect malicious PDF documents. The
+                                                                    system is re-implemented based on the work of Guo
+                                  l                                 et al. [21] and builds on features originally introduced
+                                                                    by Smutz and Stavrou [45]. Our implementation uses
+           arg min x(x~i) fN (x~i) - g(x~i) 2,                      two hidden layers with 200 nodes each and is trained
+                                                                    with 135 features extracted from PDF documents. These
+                    gG i=1                                          features cover properties about the document structure,
+                                                                    such as the number of sections and fonts in the document,
+where G is the set of all linear functions and x is a               and are mapped to binary values as described by Guo et al.
+function indicating the difference between the input x and          [21]. For a full list of features, we refer the reader to the
+a perturbation x~. SHAP [31] follows the same approach              implementation by Srndic´ and Laskov [50]. For verifying
+but uses the SHAP kernel as weighting function x, which             our implementation, we make use of the original dataset
+is shown to create Shapley Values [40] when solving the             that contains 5,000 benign and 5,000 malicious PDF files
+regression. Shapley Values are a concept from game theory           and again split the dataset into 75 % for training and 25 %
+where the features act as players under the objective of
+finding a fair contribution of the features to the payout--in
+this case the prediction of the model. As both approaches
+can be applied to any learning model, we study them in
+our empirical evaluation.
+TABLE 3: Performance of the re-implemented security                       Mimicus+                          Drebin+
+
+systems on the original datasets.                               Gradient                       Gradient                       1.0
+                                                                      IG                             IG
+System        Accuracy Precision Recall F1-Score                LRP                            LRP
+
+Drebin+       0.980  0.926         0.924  0.925                  SHAP                           SHAP                          0.8
+Mimicus+      0.994  0.991         0.998  0.994                 Lemna                          Lemna
+DAMD          0.949  0.967         0.924  0.953                 LIME                           LIME
+VulDeePecker  0.908  0.837         0.802  0.819
+                                                                Gradient IG LRPSHALPemna LIME  Gradient IG LRPSHALPemna LIME  0.6
+
+for testing. Our results are shown in Table 3 and come                    VulDeePecker                      DAMD              0.4
+close to a perfect detection.
+                                                                Gradient                       Gradient
+DAMD. The third security system studied in our evaluation        IG                             IG
+uses a CNN for identifying malicious Android applica-           LRP                            LRP                            0.2
+tions [33]. The system processes the raw Dalvik bytecode
+of Android applications and its neural network is comprised     SHAP                           SHAP
+of six layers for embedding, convolution, and max-pooling       Lemna                          Lemna
+of the extracted instructions. As the system processes          LIME                           LIME
+entire applications, the number of features depends on
+the size of the applications. For a detailed description of     Gradient IG LRPSHALPemna LIME  Gradient IG LRPSHALPemna LIME
+this process, we refer the reader to the publication by
+McLaughlin et al. [33]. To replicate the original results,      Figure 3: Comparison of the top-10 features for the
+we apply the system to data from the Malware Genome             different explanation methods. An average value of 1
+Project [57]. This dataset consists of 2,123 applications in    indicates identical top-10 features and a value of 0 indicates
+total, with 863 benign and 1,260 malicious samples. We          no overlap.
+again split the dataset into 75 % of training and 25 % of
+testing data and obtain results similar to those presented      similar explanations, criteria for their comparison would
+in the original publication.                                    be less important and any suitable method could be
+                                                                chosen in practice.
+VulDeePecker. The fourth system uses an RNN for
+discovering vulnerabilities in source code [30]. The RNN            To answer this question, we investigate the top-k
+consists of five layers, uses 300 LSTM cells [22], and          features of the six explanation methods when explaining
+applies a word2vec embedding [34] with 200 dimensions           predictions of the security systems. That is, we compare
+for analyzing C/C++ code. As a preprocessing step, the          the set Ti of the k features with the highest relevance from
+source code is sliced into code gadgets that comprise short     method i with the set Tj of the k features with the highest
+snippets of tokens. The gadgets are truncated or padded         relevance from method j. In particular, we compute the
+to a length of 50 tokens. For verifying the correctness of      intersection size
+our implementation, we use the CWE-119 dataset, which
+consists of 39,757 code gadgets, with 10,444 gadgets corre-                         IS(i, j) = |Ti  Tj| ,                     (1)
+sponding to vulnerabilities. In line with the original study,                                            k
+we split the dataset into 80 % training and 20 % testing
+data, and attain a comparable accuracy.                         as a measure of similarity between the two methods. The
+                                                                intersection size lies between 0 and 1, where 0 indicates
+    The four selected security systems provide a diverse        no overlap and 1 corresponds to identical top-k features.
+view on the current use of deep learning in security.
+Drebin+ and Mimicus+ are examples of systems that make              A visualization of the intersection size averaged over
+use of MLPs for detecting malware. However, they differ in      the samples of the four datasets is shown in Figure 3.
+the dimensionality of the input: While Mimicus+ works on        We choose k = 10 according to a typical use case of
+a small set of engineered features, Drebin+ analyzes inputs     explainable learning: An expert investigates the top-10
+with thousands of dimensions. DAMD is an example of a           features to gain insights on a prediction. For DAMD,
+system using a CNN in security and capable of learning          we use k = 50, as the dataset is comprised of long
+from large inputs, whereas VulDeePecker makes use of an         opcode sequences. We observe that the top features of the
+RNN, similar to other learning-based approaches analyzing       explanation methods differ considerably. For example, in
+program code [e.g., 10, 41, 53].                                the case of VulDeePecker, all methods determine different
+                                                                top-10 features. While we notice some similarity between
+4. Evaluation Criteria                                          the methods, it becomes clear that the methods cannot be
+                                                                simply interchanged, and there is a need for measurable
+    In light of the broad range of available explanation        evaluation criteria.
+methods, the practitioner is in need of criteria for selecting
+the best method for a security task at hand. In this section,   4.1. General Criteria: Descriptive Accuracy
+we develop these criteria and demonstrate their utility in
+different examples. Before doing so, however, we address            As the first evaluation criteria, we introduce the de-
+another important question: Do the considered explanation       scriptive accuracy. This criterion reflects how accurate
+methods provide different results? If the methods generated     an explanation method captures relevant features of a
+                                                                prediction. As it is difficult to assess the relation between
+                                                                features and a prediction directly, we follow an indirect
+1 data = NULL;                                                TABLE 4: Explanations of LRP and LEMNA for a sample
+2 data = new wchar_t[50];                                     of the GoldDream family from the DAMD dataset.
+3 data[0] = L'\\0';
+4 wchar_t source[100];                                        Id LRP                LEMNA
+5 wmemset(source, L'C', 100-1);
+6 source[100-1] = L'\\0';                                     0 invoke-virtual       invoke-virtual
+7 memmove(data, source, 100*sizeof(wchar_t));                 1 move-result-object   move-result-object
+                                                              2 if-eqz               if-eqz
+                               (a) Original code              3 const-string         const-string
+                                                              4 invoke-virtual       invoke-virtual
+1 INT0 ] ;                                                    5 move-result-object   move-result-object
+2 VAR0 [ INT0 ] = STR0 ;                                      6 check-cast           check-cast
+3 wchar_t VAR0 [ INT0 ] ;                                     7 array-length         array-length
+4 wmemset ( VAR0 , STR0 , INT0 - INT1 ) ;                     8 new-array            new-array
+5 VAR0 [ INT0 - INT1 ] = STR0 ;                               9 const/4              const/4
+6 memmove ( VAR0 , VAR1 , INT0 * sizeof ( wchar_t ) ) ;       10 array-length        array-length
+                                                              11 if-ge               if-ge
+                           (b) Integrated Gradients           12 aget-object         aget-object
+
+1 INT0 ] ;                                                    4.2. General Criteria: Descriptive Sparsity
+2 VAR0 [ INT0 ] = STR0 ;
+3 wchar_t VAR0 [ INT0 ] ;                                         Assigning high relevance to features which impact a
+4 wmemset ( VAR0 , STR0 , INT0 - INT1 ) ;                     prediction is a necessary prerequisite for good explanations.
+5 VAR0 [ INT0 - INT1 ] = STR0 ;                               However, a human analyst can only process a limited
+6 memmove ( VAR0 , VAR1 , INT0 * sizeof ( wchar_t ) ) ;       number of these features, and thus we define the descriptive
+                                                              sparsity as a further criterion for comparing explanations
+                                    (c) LIME                  methods as follows:
+
+  Figure 4: Explanations for a program slice from the         Definition 3. The descriptive sparsity is measured by
+  VulDeePecker dataset using (b) Integrated Gradients and     scaling the relevance values to the range [-1, 1], computing
+  (c) LIME.                                                   a normalized histogram h of them and calculating the mass
+                                                              around zero (MAZ) defined by
+strategy and measure how removing the most relevant
+features changes the prediction of the neural network.                                                   r
+
+Definition 2. Given a sample x, the descriptive accuracy                  MAZ(r) = h(x)dx for r  [0, 1].
+(DA) is calculated by removing the k most relevant features
+x1, . . . , xk from the sample, computing the new prediction                                           -r
+using fN and measuring the score of the original prediction
+class c without the k features,                                   The MAZ can be thought of as a window which starts
+                                                              at 0 and grows uniformly into the positive and negative
+DAk  x, fN  = fN          x | x1 = 0, . . . , xk = 0   .      direction of the x axis. For each window, the fraction
+                                                              of relevance values that lies in the window is evaluated.
+                                                      c       Sparse explanations have a steep rise in MAZ close to
+                                                              0 and are flat around 1, as most of the features are not
+If we remove relevant features from a sample, the             marked as relevant. By contrast, dense explanations have
+                                                              a notable smaller slope close to 0, indicating a larger set
+accuracy should decrease, as the neural network has less      of relevant features. Consequently, explanation methods
+                                                              with a MAZ distribution peaking at 0 should be preferred
+information for making a correct prediction. The better       over methods with less pronounced distributions.
+
+the explanation, the quicker the accuracy will drop, as the       As an example of a sparse and dense explanation,
+                                                              we consider two explanations generated for a malicious
+removed features capture more context of the predictions.     Android application of the DAMD dataset. Table 4 shows
+                                                              a snapshot of these explanations, covering opcodes of the
+Consequently, explanation methods with a steep decline of     onReceive method. LRP provides a crisp representation in
+                                                              this setting, whereas LEMNA marks the entire snapshot as
+the descriptive accuracy provide better explanations than     relevant. If we normalize the relevance vectors to [-1, 1]
+                                                              and focus on features above 0.2, LRP returns only 14
+methods with a gradual decrease.                              relevant features for investigation, whereas LEMNA returns
+                                                              2,048 features, rendering a manual examination tedious.
+To demonstrate the utility of the descriptive accuracy,
+                                                                  It is important to note that the descriptive accuracy and
+we consider a sample from the VulDeePecker dataset,           the descriptive sparsity are not correlated and must both
+                                                              be satisfied by an effective explanation method. A method
+which is shown in Figure 4(a). The sample corresponds         marking all features as relevant while highlighting a few
+                                                              ones can be accurate but is clearly not sparse. Vice versa, a
+to a program slice and is passed to the neural network as     method assigning high relevance to very few meaningless
+                                                              features is sparse but not accurate.
+a sequence of tokens. Figures 4(b) and 4(c) depict these
+
+tokens overlayed with the explanations of the methods
+
+Integrated Gradients (IG) and LIME, respectively. Note
+
+that the VulDeePecker system truncates all code snippets
+
+to a length of 50 tokens before processing them through
+
+the neural network [30].
+
+The example shows a simple buffer overflow which
+
+originates from an incorrect calculation of the buffer
+
+size in line 7. The two explanation methods significantly
+
+differ when explaining the detection of this vulnerability.
+
+While IG highlights the wmemset call as important, LIME
+
+highlights the call to memmove and even marks wmemset
+
+as speaking against the detection. Measuring the descrip-
+
+tive accuracy can help to determine which of the two
+
+explanations reflects the prediction of the system better.
+TABLE 5: Explanations for the Android malware FakeInstaller generated for Drebin+ using Gradients and SHAP.
+
+Id Gradients                                                  SHAP
+
+0 feature::android.hardware.touchscreen                       feature::android.hardware.touchscreen
+
+1 intent::android.intent.category.LAUNCHER                    intent::android.intent.category.LAUNCHER
+
+2 real_permission::android.permission.INTERNET real_permission::android.permission.INTERNET
+
+3 api_call::android/webkit/WebView                            api_call::android/webkit/WebView
+
+4 intent::android.intent.action.MAIN                          intent::android.intent.action.MAIN
+
+5 url::translator.worldclockr.com                             url::translator.worldclockr.com
+
+6 url::translator.worldclockr.com/android.html url::translator.worldclockr.com/android.html
+
+7 permission::android.permission.INTERNET                     permission::android.permission.INTERNET
+
+8 activity::.Main                                             activity::.Main
+
+4.3. Security Criteria: Completeness                          TABLE 6: Two explanations from LEMNA for the same
+                                                              sample computed in different runs.
+    After introducing two generic evaluation criteria, we
+start focusing on aspects that are especially important for   Id LEMNA (Run 1)    LEMNA (Run 2)
+the area of security. In a security system, an explanation
+method must be capable of creating proper results in all      0 pos_page_min       pos_page_min
+possible situations. If some inputs, such as pathological     1 count_js           count_js
+data or corner cases, cannot be processed by an expla-        2 count_javascript   count_javascript
+nation method, an adversary may trick the method into         3 pos_acroform_min   pos_acroform_min
+producing degenerated results. Consequently, we propose       4 ratio_size_page    ratio_size_page
+completeness as the first security-specific criterion.        5 pos_image_min      pos_image_min
+                                                              6 count_obj          count_obj
+Definition 4. An explanation method is complete, if it
+can generate non-degenerated explanations for all possible              ...        ...
+input vectors of the prediction function fN .                                      pos_image_max
+                                                              27 pos_image_max     count_page
+    Several white-box methods are complete by definition,     28 count_page        len_stream_avg
+as they calculate relevance vectors directly from the         29 len_stream_avg    pos_page_avg
+weights of the neural network. For black-box methods, how-    30 pos_page_avg      count_stream
+ever, the situation is different: If a method approximates    31 count_stream      moddate_tz
+the prediction function fN using random perturbations,        32 moddate_tz        len_stream_max
+it may fail to derive a valid estimate of fN and return       33 len_stream_max    count_endstream
+degenerated explanations. We investigate this phenomenon      34 count_endstream
+in more detail in Section 5.4.
+                                                              That is, for any run i and j of the method, the intersection
+    As an example of this problem, Table 5 shows expla-       size of the top features Ti and Tj should be close to 1,
+nations generated by the methods Gradients and SHAP           that is, IS(i, j) > 1 - for some small threshold .
+for a benign Android application of the Drebin dataset.
+The Gradients explanation finds the touchscreen feature in        The stability of an explanation method can be empiri-
+combination with the launcher category and the internet       cally determined by running the methods multiple times
+permission as an explanation for the benign classification.   and computing the average intersection size, as explained
+SHAP, however, creates an explanation of zeros which          in the beginning of this section. White-box methods are
+provides no insights. The reason for this degenerated         deterministic by construction since they perform a fixed
+explanation is rooted in the random perturbations used by     sequence of computations for generating an explanation.
+SHAP. By flipping the value of features, these perturbations  Most black-box methods, however, require random pertur-
+aim at changing the class label of the input. As there exist  bations to compute their output which can lead to different
+far more benign features than malicious ones in the case      results for the same input. Table 6, for instance, shows the
+of Drebin+, the perturbations can fail to switch the label    output of LEMNA for a PDF document from the Mimicus+
+and prevent the linear regression to work resulting in a      dataset over two runs. Some of the most relevant features
+degenerated explanation.                                      from the first run receive very little relevance in the second
+                                                              run and vice versa, rendering the explanations unstable.
+4.4. Security Criteria: Stability                             We analyze these instabilities of the explanation methods
+                                                              in Section 5.5.
+    In addition to complete results, the explanations gen-
+erated in a security system need to be reliable. That is,     4.5. Security Criteria: Efficiency
+relevant features must not be affected by fluctuations and
+need to remain stable over time in order to be useful for         When operating a security system in practice, expla-
+an expert. As a consequence, we define stability as another   nations need to be available in reasonable time. While
+security-specific evaluation criterion.                       low run-time is not a strict requirement in general, time
+                                                              differences between minutes and milliseconds are still
+Definition 5. An explanation methods is stable, if the        significant. For example, when dealing with large amounts
+generated explanations do not vary between multiple runs.     of data, it might be desirable for the analyst to create
+explanations for every sample of an entire class. We thus       l = 500. The parameter S is set to 104 for Drebin+ and
+define efficiency as a further criterion for explanation        Mimicus+, as the underlying features are not sequential and
+methods in security applications.                               to 10-3 for the sequences of DAMD and VulDeePecker [see
+                                                                21]. Furthermore, we implement LIME with l = 500 per-
+Definition 6. We consider a method efficient if it enables      turbations, use the cosine similarity as proximity measure,
+providing explanations without delaying the typical work-       and employ the regression solver from the scipy package
+flow of an expert.                                              using L1 regularization. For SHAP we make use of the
+                                                                open-source implementation by Lundberg and Lee [31]
+    As the workflow depends on the particular security          including the KernelSHAP solver.
+task, we do not define concrete run-time numbers, yet we
+provide a negative example as an illustration. The run-         TABLE 7: Descriptive accuracy (DA) and sparsity (MAZ)
+time of the method LEMNA depends on the size of the             for the different explanation methods.
+inputs. For the largest sample of the DAMD dataset with
+530,000 features, it requires about one hour for computing      Method Drebin+ Mimicus+ DAMD VulDeePecker
+an explanation, which obstructs the workflow of inspecting
+Android malware severely.                                       LIME       0.580  0.257  0.919  0.571
+                                                                LEMNA      0.656  0.405  0.983  0.764
+4.6. Security Criteria: Robustness                              SHAP       0.891  0.565  0.966  0.869
+                                                                Gradients  0.472  0.213  0.858  0.856
+    As the last criterion, we consider the robustness of ex-    IG         0.446  0.206  0.499  0.574
+planation methods to attacks. Recently, several attacks [e.g.,  LRP        0.474  0.213  0.504  0.625
+14, 44, 55] have shown that explanation methods may
+suffer from adversarial perturbations and can be tricked        (a) Area under the DA curves from Figure 5.
+into returning incorrect relevance vectors, similarly to
+adversarial examples [7]. The objective of these attacks        Method Drebin+ Mimicus+ DAMD VulDeePecker
+is to disconnect the explanation from the underlying
+prediction, such that arbitrary relevance values can be         LIME       0.757  0.752  0.833  0.745
+generated that do not explain the behavior of the model.        LEMNA      0.681  0.727  0.625  0.416
+                                                                SHAP       0.783  0.716  0.713  0.813
+Definition 7. An explanation method is robust if the            Gradients  0.846  0.856  0.949  0.816
+computed relevance vector cannot be decoupled from the          IG         0.847  0.858  0.999  0.839
+prediction by an adversarial perturbation.                      LRP        0.846  0.856  0.964  0.827
+
+    Unfortunately, the robustness of explanation methods        (b) Area under MAZ curves from Figure 5.
+is still not well understood and, similarly to adversarial
+examples, guarantees and strong defenses have not been          5.2. Descriptive Accuracy
+established yet. To this end, we assess the robustness of
+the explanation methods based on the existing literature.           We start our evaluation by measuring the descriptive
+                                                                accuracy (DA) of the explanation methods as defined in
+5. Evaluation                                                   Section 4.1. In particular, we successively remove the
+                                                                most relevant features from the samples of the datasets
+    Equipped with evaluation criteria for comparing ex-         and measure the decrease in the classification score. For
+planation methods, we proceed to empirically investigate        Drebin+ and Mimicus+, we remove features by setting the
+these in different security tasks. To this end, we implement    corresponding dimensions to 0. For DAMD, we replace
+a comparison framework that integrates the six selected         the most relevant instructions with the no-op opcode, and
+explanation methods and four security systems.                  for VulDeePecker we substitute the selected tokens with
+                                                                an embedding-vector of zeros.
+5.1. Experimental Setup
+                                                                    The top row in Figure 5 shows the results of this
+White-box Explanations. For our comparison frame-               experiment. As the first observation, we find that the
+work, we make use of the iNNvestigate toolbox by                DA curves vary significantly between the explanation
+Alber et al. [1] that provides efficient implementations for    methods and security systems. However, the methods
+LRP, Gradients, and IG. For the security system VulDeeP-        IG and LRP consistently obtain strong results in all
+ecker, we use our own LRP implementation [51] based on          settings and show steep declines of the descriptive accuracy.
+the publication by Arras et al. [4]. In all experiments, we     Only on the VulDeePecker dataset, the black-box method
+set = 10-3 for LRP and use N = 64 steps for IG. Due             LIME can provide explanations with comparable accuracy.
+to the high dimensional embedding space of VulDeePecker,        Notably, for the DAMD dataset, IG and LRP are the only
+we choose a step count of N = 256 in the corresponding          methods to generate real impact on the outcome of the
+experiments.                                                    classifier. For Mimicus+, IG, LRP and Gradients achieve a
+                                                                perfect accuracy decline after only 25 features and thus the
+Black-box Explanations. We re-implement LEMNA in                white-box explanation methods outperform the black-box
+accordance to Guo et al. [21] and use the Python package        methods in this experiment.
+cvxpy [13] to solve the linear regression problem with
+Fused Lasso restriction [52]. We set the number of mixture          Table 7(a) shows the area under curve (AUC) for the
+models to K = 3 and the number of perturbations to              descriptive accuracy curves from Figure 5. We observe
+                                                                that IG is the best method over all datasets--lower values
+                                                                indicate better explanations--followed by LRP. In compar-
+                                                                ison to other methods it is up to 48 % better on average.
+     1.0  Drebin+                      1.0      Mimicus+                 1.0  VulDeePecker                 1.0  DAMD
+
+     0.8                               0.8                               0.8                               0.8
+
+ADA  0.6                          ADA  0.6                          ADA  0.6                          ADA  0.6
+
+     0.4                               0.4                               0.4                               0.4
+
+     0.2                               0.2                               0.2                               0.2
+
+     0.0 0 10 20 30 40                 0.0 0 10 20 30 40                 0.0 0 10 20 30 40                 0.0 0 100 200 300 400
+              # Removed features                # Removed features                # Removed features                # Removed features
+
+MAZ  1.0                          MAZ  1.0                          MAZ  1.0                          MAZ  1.0
+     0.8                               0.8                               0.8                               0.8
+     0.6                               0.6                               0.6                               0.6
+     0.4                               0.4                               0.4                               0.4
+     0.2                               0.2                               0.2                               0.2
+     0.00.00 0.25 0.50 0.75 1.00       0.00.00 0.25 0.50 0.75 1.00       0.00.00 0.25 0.50 0.75 1.00       0.00.00 0.25 0.50 0.75 1.00
+
+                  Interval size                     Interval size                     Interval size                     Interval size
+
+                                  LRP       IG  Gradient            LIME      LEMNA         KernelSHAP
+
+Figure 5: Descriptive accuracy and sparsity for the considered explanation methods. Top row: Average descriptive
+accuracy (ADA); bottom row: sparsity measured as mass around zero (MAZ).
+
+Intuitively, this considerable difference between the white-        been assigned a relevance close to 0, that is, the explanation
+box and black-box methods makes sense, as white-box                 is more sparse. We find that the best methods again are
+approaches can utilize internal information of the neural           white-box approaches, providing explanations that are up
+networks that are not available to black-box methods.               to 50 % sparser compared to the other methods in this
+                                                                    experiment.
+5.3. Descriptive Sparsity
+                                                                    5.4. Completeness of Explanations
+    We proceed by investigating the sparsity of the gen-
+erated explanations with the MAZ score defined in Sec-                  We further examine the completeness of the explana-
+tion 4.2. The second row in Figure 5 shows the result of            tions. As shown in Section 4.3, some explanation methods
+this experiment for all datasets and methods. We observe            can not calculate meaningful relevance values for all inputs.
+that the methods IG, LRP, and Gradients show the steepest           In particular, perturbation-based methods suffer from this
+slopes and assign the majority of features little relevance,        problem, since they determine a regression with labels
+which indicates a sparse distribution. By contrast, the other       derived from random perturbations. To investigate this
+explanation methods provide flat slopes of the MAZ close            problem, we monitor the creation of perturbations and
+to 0, as they generate relevance values with a broader              their labels for the different datasets.
+range and thus are less sparse.
+                                                                        When creating perturbations for some sample x it is
+    For Drebin+ and Mimicus+, we observe an almost                  essential for black-box methods that a fraction p of them
+identical level of sparsity for LRP, IG and Gradients               is classified as belonging to the opposite class of x. In an
+supporting the findings from Figure 3. Interestingly, for           optimal case one can achieve p  0.5, however during our
+VulDeePecker, the MAZ curve of LEMNA shows a strong                 experiments we find that 5 % can be sufficient to calculate
+increase close to 1, indicating that it assigns high relevance      a non-degenerated explanation in some cases. Figure 6
+to a lot of tokens. While this generally is undesirable,            shows for each value of p and all datasets the fraction
+in case of LEMNA, this is founded in the basic design               of samples remaining when enforcing a percentage p of
+and the use of the Fused Lasso constraint. In case of               perturbations from the opposite class.
+DAMD, we see a massive peak at 0 for IG, showing that
+it marks almost all features as irrelevant. According to the            In general, we observe that creating malicious perturba-
+previous experiment, however, it simultaneously provides            tions from benign samples is a hard problem, especially for
+a very good accuracy on this data. The resulting sparse             Drebin+ and DAMD. For example, in the Drebin+ dataset
+and accurate explanations are particularly advantageous for         only 31 % of the benign samples can obtain a p value
+a human analyst since the DAMD dataset contains samples             of 5 % which means that more than 65 % of the whole
+with up to 520,000 features. The explanations from IG               dataset suffer from degenerated explanations. A detailed
+provide a compressed yet accurate representation of the             calculation for all datasets with a p value of 5 % can be
+sequences which can be inspected easily.                            found in Table 12 in the Appendix C.
+
+    We summarize the performance on the MAZ metric                      The problem of incomplete explanations is rooted in the
+by calculating the area under curve and report it in                imbalance of features characterizing malicious and benign
+Table 7(b). A high AUC indicates that more features have            data in the datasets. While only few features make a sample
+                                                                    malicious, there exists a large variety of features turning
+1.0           Class-                                      1.0  Class+                      TABLE 8: Average intersection size between top features
+                                                                                           for multiple runs. Values close to one indicate greater
+0.8                                                       0.8                              stability.
+Samples remaining
+0.6                                    Samples remaining  0.6                              Method Drebin+ Mimicus+ DAMD VulDeePecker
+
+0.4                                                       0.4                              LIME       0.480       0.446       0.040       0.446
+                                                                                           LEMNA      0.4205      0.304       0.016       0.416
+0.2                                                       0.2                              SHAP       0.257       0.411       0.007       0.440
+                                                                                           Gradients  1.000       1.000       1.000       1.000
+0.00.0 0.2 0.4 0.6 0.8 1.0                                0.00.0 0.2 0.4 0.6 0.8 1.0       IG         1.000       1.000       1.000       1.000
+      Perturbations from Class+                                 Perturbations from Class-  LRP        1.000       1.000       1.000       1.000
+
+     Drebin+          Mimicus+                            VulDeePecker  DAMD
+
+Figure 6: Perturbation label statistics of the datasets. For                               IG and LRP can benefit from computations on a graphical
+each percentage of perturbations from the other class the                                  processing unit (GPU), therefore we report both results
+percentage of samples achieving this number is shown.                                      but use only the CPU results to achieve a fair comparison
+                                                                                           with the black-box methods.
+a sample benign. As a consequence, randomly setting
+malicious features to zero leads to a benign classification,                                   Table 9 shows the average run-time per input for all
+while setting benign features to zero usually does not                                     explanations methods and security systems. We observe
+impact the prediction. As a consequence, it is often not                                   that Gradients and LRP achieve the highest throughput in
+possible to explain predictions for benign applications and                                general beating the other methods by orders of magnitude.
+the analyst is stuck with an empty explanation.                                            This advantage arises from the fact that data can be
+                                                                                           processed batch-wise for methods like Gradients, IG, and
+    In summary, we argue that perturbation-based expla-                                    LRP, that is, explanations can be calculated for a set
+nation methods should only be used in security settings                                    of samples at the same time. The Mimicus+ dataset, for
+where incomplete explanations can be compensated by                                        example, can be processed in one batch resulting in a
+other means. In all other cases, one should refrain from                                   speed-up factor of more than 16,000× over the fastest
+using these black-box methods in the context of security.                                  black-box method. In general we note that the white-box
+                                                                                           methods Gradients and LRP achieve the fastest run-time
+5.5. Stability of Explanations                                                             since they require a single backwards-pass through the
+                                                                                           network. Moreover, computing these methods on a GPU
+    We proceed to evaluate the stability of the explanation                                results in additional speedups of a factor up to three.
+methods when processing inputs from the four security
+systems. To this end, we apply the explanations to the                                     TABLE 9: Run-time per sample in seconds. Note the range
+same samples over multiple runs and measure the average                                    of the different times from microseconds to minutes.
+intersection size between the runs.
+                                                                                           Method      Drebin+    Mimicus+      DAMD      VulDeePecker
+    Table 8 shows the average intersection size between
+the top k features for three runs of the methods as defined                                LIME       3.1 × 10-2  2.8 × 10-2  7.4 × 10-1    3.0 × 10-2
+in Equation 1. We use k = 10 for all datasets except                                       LEMNA      4.6         2.6         6.9 × 102     6.1
+for DAMD where we use k = 50 due to the larger input                                       SHAP       9.1         4.3 × 10-1  4.5           5.0
+space. Since the outputs of Gradients, IG, and LRP are                                     Gradients  8.1 × 10-3  7.8 × 10-6  1.1 × 10-2    7.6 × 10-4
+deterministic, they reach the perfect score of 1.0 in all                                  IG         1.1 × 10-1  5.4 × 10-5  6.9 × 10-1    4.0 × 10-1
+settings and thus do not suffer from limitations concerning                                LRP        8.4 × 10-3  1.7 × 10-6  1.3 × 10-2    2.9 × 10-2
+stability.
+                                                                                           GPU         Drebin+    Mimicus+      DAMD      VulDeePecker
+    For the perturbation-based methods, however, stability
+poses a severe problem since none of those methods obtains                                 Gradients  7.4 × 10-3  3.9 × 10-6  3.5 × 10-3    3.0 × 10-4
+a intersection size of more than 0.5. This indicates that                                  IG         1.5 × 10-2  3.9 × 10-5  3.0 × 10-1    1.3 × 10-1
+on average half of the top features do not overlap when                                    LRP        7.3 × 10-3  1.6 × 10-6  7.8 × 10-3    1.1 × 10-2
+computing explanations on the same input. Furthermore,
+we see that the assumption of locality of the perturbation-                                    The run-time of the black-box methods increases for
+based methods does not apply for all models under test,                                    high dimensional datasets, especially DAMD, since the
+since the output is highly dependent on the perturbations                                  regression problems need to be solved in higher dimensions.
+used to approximate the decision boundary. Therefore, the                                  While the speed-up factors are already enormous, we have
+best methods for the stability criterion beat the perturbation-                            not even included the creation of perturbations and their
+based methods by a factor of at least 2.5 on all datasets.                                 classification, which consume additional run-time as well.
+
+5.6. Efficiency of Explanations                                                            5.7. Robustness of Explanations
+
+    We finally examine the efficiency of the different                                         Recently, multiple authors have shown that adversarial
+explanation methods. Our experiments are performed on                                      perturbations are also applicable against explanation meth-
+a regular server system with an Intel Xeon E5 v3 CPU                                       ods and can manipulate the generated relevance values.
+at 2.6 GHz. It is noteworthy that the methods Gradients,                                   Given a classification function f , an input x and a target
+                                                                                           class ct the goal of an adversarial perturbation is to find
+                                                                                           x~ = x +  such that  is minimal but at the same time
+                                                                                           f (x~) = ct = f (x).
+TABLE 10: Results of the evaluated explanation methods. The last column summarizes these metrics in a rating
+comprising three levels: strong( ), medium ( ), and weak ( ).
+
+Explanation Method  Accuracy  Sparsity  Completeness             Stability  Efficiency    Robustness  Overall Rating
+
+LIME                 0.582     0.772            ­                 0.353     2.1 × 10-1 s
+LEMNA                0.702     0.612            ­                 0.289
+SHAP                 0.823     0.757            ­                 0.279     1.8 × 102 s
+Gradients            0.600     0.867                              1.000
+IG                   0.431     0.886                              1.000     4.8  s
+LRP                  0.454     0.873                              1.000
+                                                                            5.0 × 10-3 s
+
+                                                                            3.0 × 10-1 s
+
+                                                                            5.0 × 10-2 s
+
+    For an explanation method gf (x) Zhang et al. [55]           5.8. Summary
+propose to solve
+                                                                     A strong explanation method is expected to achieve
+min dp f (x~), ct + de gf (x~), gf (x) ,  (2)                    good results for each criterion and on each dataset. For
+                                                                 example, we have seen that the Gradients method computes
+                                                                 sparse results in a decent amount of time. The features,
+where dp and de are distance measures for classes and            however, are not accurate on the DAMD and VulDeePecker
+explanations of f . The crafted input x~ is misclassified by     dataset. Equally, the relevance values of SHAP for the
+the network but keeps an explanation very close to the one       Drebin+ dataset are sparser than those from LEMNA but
+of x. Dombrowski et al. [14] show that many white-box            suffer from instability. To provide an overview, we average
+methods can be tricked to produce an arbitrary explanation       the performance of all methods over the four datasets and
+et without changing the classification by solving                summarize the results in Table 10.
+
+min de gf (x~), et + dp f (x~), f (x) .   (3)                        For each of the six evaluation criteria, we assign each
+                                                                 method one of the following three categories: , , and .
+                                                                 The category is given to the best explanation method and
+    While the aforementioned attacks are constructed for         other methods with a similar performance. The category
+white-box methods, Slack et al. [44] have recently pro-          is assigned to the worst method and methods performing
+posed an attack against LIME and SHAP. They show                 equally bad. Finally, the category is given to methods
+that the perturbations, which have to be classified to           that lie between the best and worst methods.
+create explanations, deviate strongly from the original
+data distribution and hence are easily distinguishable from          Based on Table 10, we can see that white-box expla-
+original data samples. With this knowledge an adversary          nation methods achieve a better ranking than black-box
+can use a different model f~ to classify the perturbations       methods in all evaluation criteria. Due to the direct access
+and create arbitrary explanations to hide potential biases       to the parameters of the neural network, these methods
+of the original model. Although LEMNA is not considered          can better analyze the prediction function and are able
+by Slack et al. [44], it can be attacked likewise since it       to identify relevant features. In particular, IG and LRP
+relies on perturbation labels as well.                           are the best methods overall regarding our evaluation
+                                                                 criteria. They compute results in less than 50 ms in our
+    The white-box attacks by Zhang et al. [55] and Dom-          benchmark, mark only few features as relevant, and the
+browski et al. [14] require access to the model parameters       selected features have great impact on the decision of
+which is a technical hurdle in practice. Similarly, however,     the classifier. These methods also provide deterministic
+the black-box attack by Slack et al. [44] needs to bypass the    results and do not suffer from incompleteness. As a result,
+classification process of the perturbations to create arbitrary  we recommend to use these methods for explaining deep
+explanations which is equally difficult. A further problem       learning in security. However, if white-box access is not
+of all attacks in the security domain are the discrete           available, we recommend the black-box method LIME as
+input features: For images, an adversarial perturbation  is      it shows the best performance in our experiments or to
+typically small and imperceptible, while binary features,        apply model stealing as shown in the following Section 5.9
+as in the Drebin+ dataset, require larger changes with           to enable the use of white-box methods.
+||  1. Similarly, for VulDeePecker and DAMD, a
+direct application of existing attacks will likely result in         In general, whether white-box or black-box methods
+broken code or invalid behavior. Adapting these attacks          are applicable also depends on who is generating the
+seems possible but requires further research on adversarial      explanations: If the developer of a security system wants
+learning in structured domains.                                  to investigate its prediction, direct access to all model
+                                                                 parameters is typically available and white-box methods
+    Based on this analysis, we conclude that explanation         can be applied easily. Similarly, if the learning models
+methods are not robust and vulnerable to different attacks.      are shared between practitioners, white-box approaches
+Still, these attacks require access to specific parts of the     are also the method of choice. If the learning model,
+victim system as well as further extenions to work in            however, is trained by a remote party, such as a machine-
+discrete domains. As a consequence, the robustness of the        learning-as-a-service providers, only black-box methods
+methods is difficult to assess and further work is needed        are applicable. Likewise, if an auditor or security tester
+to establish a better understanding of this threat.              inspects a proprietary system, black-box methods also
+                                                                 become handy, as they do not require reverse-engineering
+                                                                 and extracting model parameters.
+        Top-10-Drebin+                      Top-10-Mimicus+ 1.0          TABLE 11: Top-5 features for the Mimicus+ dataset
+                                                                         determined using IG. The right columns show the frequency
+Original                          Original                          0.8  in benign and malicious PDF documents, respectively.
+
+1-layer                           1-layer                           0.6
+
+2-layers                          2-layers                          0.4  Class Top 5 Feature Benign  Malicious
+
+3-layers                          3-layers                          0.2  ­  count_font     98.4 %      20.8 %
+                                                                                                       16.6 %
+                                                                         ­ producer_mismatch 97.5 %
+                                                                                                         4.8 %
+Original 1-layer2-layers3-layers  Original 1-layer2-layers3-layers  0.0  ­  title_num      68.6 %        2.8 %
+                                                                                                         4.8 %
+                                                                         ­  pdfid1_num     81.5 %      93.4 %
+
+                                                                         ­  title_uc       68.6 %      88.0 %
+                                                                                                       83.4 %
+Figure 7: Intersection size of the Top-10 features of                    ­  pos_eof_min    100.0 %     97.7 %
+explanations obtained from models that were stolen from                                               100.0 %
+the original model of the Drebin+ and Mimicus+ dataset.                  + count_javascript 6.0 %      99.6 %
+                                                                                                       99.9 %
+                                                                         + count_js        5.2 %       73.8 %
+
+                                                                         +  count_trailer  89.3 %
+
+                                                                         +  pos_page_avg   100.0 %
+
+5.9. Model Stealing for White-Box Explanations                           +  count_endobj   100.0 %
+
+    Our experiments show that practitioners from the                     +  createdate_tz  85.5 %
+security domain should favor white-box methods over
+black-box methods when aiming to explain neural networks.                +  count_action   16.4 %
+However, there are cases when access to the parameters of
+the system is not available and white-box methods can not                Moreover, we publish the generated explanations from all
+be used. Instead of using black-box methods one could                    datasets and methods on the project's website2 in order to
+also use model stealing to obtain an approximation of                    foster future research.
+the original network[49]. This approach assumes that the
+user can predict an unlimited number of samples with the                 6.1. Insights on Mimicus+
+model to be explained. The obtained predictions can then
+be used to train a surrogate model which might have a                        When inspecting explanations for the Mimicus+ system,
+different architecture but a similar behavior.                           we observe that the features for detecting malware are
+                                                                         dominated by count_javascript and count_js, which
+    To evaluate the differences between the explanations                 both stand for the number of JavaScript elements in
+of surrogate models to the original ones we conduct an                   the document. The strong impact of these elements is
+experiment on the Drebin+ and Mimicus+ datasets as                       meaningful, as JavaScript is frequently used in malicious
+follows: We use the predictions of the original model                    PDF documents [27]. However, we also identify features
+from Grosse et al. [20] which has two dense layers with                  in the explanations that are non-intuitive. For example,
+200 units each and use these predictions to train three                  features like count_trailer that measures the number of
+surrogate models. The number of layers is varied to be                   trailer sections in the document or count_box_letter that
+[1, 2, 3] and the number of units in each layer is always                counts the number of US letter sized boxes can hardly
+200 resulting in models with higher, lower and the original              be related to security and rather constitute artifacts in the
+complexity. For each model we calculate explanations via                 dataset captured by the learning process.
+LRP and compute the intersection size given by Equation 1
+for k = 10.                                                                  To further investigate the impact of JavaScript features
+                                                                         on the neural network, we determine the distribution of
+    The results in Figure 7 show that the models de-                     the top 5 features from the method IG for each class in
+liver similar explanations to the original model (IS0.7)                 the entire dataset. It turns out that JavaScript appears in
+although having different architectures for the Drebin+                  88 % of the malicious documents, whereas only about 6 %
+dataset. However, the similarity between the stolen models               of the benign samples make use of it (see Table 11).
+is clearly higher (IS0.85). For the Mimicus+ dataset,                    This makes JavaScript an extremely discriminating feature
+we observe a general stability of the learned features at                for the dataset. From a security perspective, this is an
+a lower level (IS0.55). These results indicate that the                  unsatisfying result, as the neural network of Mimicus+
+explanations of the stolen models are better than those                  relies on a few indicators for detecting the malicious code
+obtained from black-box methods (see Figure 3) but still                 in the documents. An attacker could potentially evade
+deviate from the original model, i.e., there is no global                Mimicus+ by not using JavaScript or obfuscating the
+transferability between the explanations. At all, model                  JavaScript elements in the document.
+stealing can be considered a good alternative to the usage
+of black-box explanation methods.                                        6.2. Insights on Drebin+
+
+6. Insights on the Datasets                                                  During the analysis of the Drebin+ dataset, we notice
+                                                                         that several benign applications are characterized by the
+    During the experiments for this paper, we have ana-                  hardware feature touchscreen, the intent filter launcher,
+lyzed various explanations of security systems--not only                 and the permission INTERNET. These features frequently
+quantitatively as discussed in Section 5 but also qual-                  occur in benign and malicious applications in the Drebin+
+itatively from the perspective of a security analyst. In                 dataset and are not particularly descriptive for benignity.
+this section, we summarize our observations and discuss                  Note that the interpretation of features speaking for benign
+insights related to the role of deep learning in security.
+                                                                            2. http://explain-mlsec.org
+applications is challenging due to the broader scope and       becomes tractable with moderate effort using these methods
+the difficulty in defining benignity. We conclude that the     and we are able to investigate the opcodes with the highest
+three features together form an artifact in the dataset that   relevance in detail. We observe that the relevant opcode
+provides an indicator for detecting benign applications.       sequences are linked to the malicious functionality.
+
+    For malicious Android applications, the situation is           As an example, Table 4 depicts the opcode sequence,
+different: The explanation methods return highly relevant      that is found in all samples of the GoldDream family.Taking
+features that can be linked to the functionality of the        a closer look, this sequence occurs in the onReceive
+malware. For instance, the requested permission SEND_SMS       method of the com.GoldDream.zj.zjReceiver class. In
+or features related to accessing sensitive information, such   this function, the malware intercepts incoming SMS and
+as the permission READ_PHONE_STATE and the API call            phone calls and stores the information in local files before
+getSimCountryIso, receive consistently high scores in our      sending them to an external server. Similarly, we can
+investigartion. These features are well in line with common    interpret the explanations of the other two malware fami-
+malware for Android, such as the FakeInstaller family [32],    lies, where functionality related to exploits and persistent
+which is known to obtain money from victims by secretly        installation is highlighted in the Dalvik opcode sequences.
+sending text messages (SMS) to premium services. Our
+analysis shows that the MLP network employed in Drebin+            For all members of each malware family, the opcode
+has captured indicative features directly related to the       sequences identified using the explanation methods LRP
+underlying malicious activities.                               and IG are identical, which demonstrates that the CNN in
+                                                               the DAMD system has learned an discriminative pattern
+6.3. Insights on VulDeePecker                                  from the underlying opcode representation.
+
+    In contrast to the datasets considered before, the fea-    7. Conclusion
+tures processed by VulDeePecker resemble lexical tokens
+and are strongly interconnected on a syntactical level.            The increasing application of deep learning in security
+This becomes apparent in the explanations of the method        renders means for explaining their decisions vitally impor-
+Integrated Gradients in Figure 4, where adjacent tokens        tant. While there exist a wide range of explanation methods
+have mostly equal colors. Moreover, orange and blue            from the area of computer vision and machine learning,
+colored features in the explanation are often separated        it has been unclear which of these methods are suitable
+by tokens with no color, indicating a gradual separation       for security systems. We have addressed this problem and
+of positive and negative relevance values.                     propose evaluation criteria that enable a practitioner to
+                                                               compare and select explanation methods in the context of
+    During our analysis, we notice that it is still difficult  security. While the importance of these criteria depends
+for a human analyst to benefit from the highlighted tokens.    on the particular security task, we find that the methods
+First, an analyst interprets the source code rather than the   Integrated Gradients and LRP comply best with all require-
+extracted tokens and thus maintains a different view on        ments. Hence, we generally recommend these methods for
+the data. In Figure 4, for example, the interpretation of the  explaining predictions in security systems.
+highlighted INT0 and INT1 tokens as buffer sizes of 50 and
+100 wide characters is misleading, since the neural net-           Aside from our evaluation of explanation methods,
+work is not aware of this relation. Second, VulDeePecker       we reveal problems in the general application of deep
+truncates essential parts of the code. In Figure 4, during     learning in security. For all considered systems under test,
+the initialization of the destination buffer, for instance,    we identify artifacts that substantially contribute to the
+only the size remains as part of the input. Third, the large   overall prediction, but are unrelated to the security task.
+amount of highlighted tokens like semicolons, brackets,        Several of these artifacts are rooted in peculiarities of the
+and equality signs seems to indicate that VulDeePecker         data. It is likely that the employed neural networks overfit
+overfits to the training data at hand.                         the data rather than solving the underlying task. We thus
+                                                               conclude that explanations need to become an integral
+    Given the truncated program slices and the seemingly       part of any deep learning system to identify artifacts in
+unrelated tokens marked as relevant, we conclude that          the training data and to keep the learning focused on the
+the VulDeePecker system might benefit from extending           targeted security problem.
+the learning strategy to longer sequences and cleansing
+the training data to remove artifacts that are irrelevant for      Our study is a first step for integrating explainable
+vulnerability discovery.                                       learning in security systems. We hope to foster a series of
+                                                               research that applies and extends explanation methods, such
+6.4. Insights on DAMD                                          that deep learning becomes more transparent in computer
+                                                               security. To support this development, we make all our
+    Finally, we consider Android applications from the         implementations and datasets publicly available.
+DAMD dataset. Due to the difficulty of analyzing raw
+Dalvik bytecode, we guide our analysis of the dataset by in-   Acknowledgements
+specting malicious applications from three popular Android
+malware families: GoldDream [26], DroidKungFu [25],            The authors gratefully acknowledge funding from the
+and DroidDream [18]. These families exfiltrate sensitive       German Federal Ministry of Education and Research
+data and run exploits to take full control of the device.      (BMBF) under the projects VAMOS (FKZ 16KIS0534)
+                                                               and BIFOLD (FKZ 01IS18025B). Furthermore, the authors
+    In our analysis of the Dalvik bytecode, we benefit         acknowledge funding by the Deutsche Forschungsgemein-
+from the sparsity of the explanations from LRP and IG as       schaft (DFG, German Research Foundation) under Ger-
+explained in Section 5.3. Analyzing all relevant features      many's Excellence Strategy EXC 2092 CASA-390781972.
+References                                                           ermann, K.-R. Müller, and P. Kessel. Explanations
+                                                                     can be manipulated and geometry is to blame. In
+[1] M. Alber, S. Lapuschkin, P. Seegerer, M. Hägele,                 Advances in Neural Information Proccessing Systems
+      K. T. Schütt, G. Montavon, W. Samek, K.-R. Müller,             (NIPS), 2019.
+      S. Dähne, and P.-J. Kindermans. iNNvestigate neural      [15] R. O. Duda, P. E. Hart, and D. G. Stork. Pattern
+      networks! Technical Report abs/1808.04260, Com-                classification. John Wiley & Sons, second edition,
+      puting Research Repository (CoRR), 2018.                       2000.
+                                                               [16] J. L. Elman. Finding structure in time. Cognitive
+[2] M. Ancona, E. Ceolini, C. Öztireli, and M. Gross.                Science, 14(2):179­211, 1990.
+      Towards better understanding of gradient-based at-       [17] R. C. Fong and A. Vedaldi. Interpretable explanations
+      tribution methods for deep neural networks. In In-             of black boxes by meaningful perturbation. In IEEE
+      ternational Conference on Learning Representations,            International Conference on Computer Vision, pages
+      ICLR, 2018.                                                    3449­3457, 2017.
+                                                               [18] J. Foremost. DroidDream mobile malware.
+[3] D. Arp, M. Spreitzenbarth, M. Hübner, H. Gascon,                 https://www.virusbulletin.com/virusbulletin/2012/
+      and K. Rieck. Drebin: Efficient and explainable                03/droiddream-mobile-malware, 2012. (Online;
+      detection of Android malware in your pocket. In                accessed 14-February-2019).
+      Proc. of the Network and Distributed System Security     [19] I. Goodfellow, Y. Bengio, and A. Courville. Deep
+      Symposium (NDSS), Feb. 2014.                                   Learning. MIT Press, 2016.
+                                                               [20] K. Grosse, N. Papernot, P. Manoharan, M. Backes,
+[4] L. Arras, F. Horn, G. Montavon, K.-R. Müller, and                and P. D. McDaniel. Adversarial examples for mal-
+      W. Samek. "what is relevant in a text document?":              ware detection. In Proc. of the European Symposium
+      An interpretable machine learning approach. PLoS               on Research in Computer Security (ESORICS), pages
+      ONE, 12(8), Aug. 2017.                                         62­79, 2017.
+                                                               [21] W. Guo, D. Mu, J. Xu, P. Su, G. Wang, and X. Xing.
+[5] S. Bach, A. Binder, G. Montavon, F. Klauschen, K.-R.             LEMNA: Explaining deep learning based security
+      Müller, and W. Samek. On pixel-wise explanations for           applications. In Proc. of the ACM Conference on
+      non-linear classifier decisions by layer-wise relevance        Computer and Communications Security (CCS), pages
+      propagation. PLoS ONE, 10(7), July 2015.                       364­379, 2018.
+                                                               [22] S. Hochreiter and J. Schmidhuber. Long short-term
+[6] N. Carlini. Is AmI (attacks meet interpretability)               memory. Neural Computation, 9:1735­1780, 1997.
+      robust to adversarial examples? Technical Report         [23] W. Huang and J. W. Stokes. MtNet: A multi-task
+      abs/1902.02322, Computing Research Repository                  neural network for dynamic malware classification.
+      (CoRR), 2019.                                                  In Proc. of the Conference on Detection of Intrusions
+                                                                     and Malware & Vulnerability Assessment (DIMVA),
+[7] N. Carlini and D. A. Wagner. Towards evaluating the              pages 399­418, 2016.
+      robustness of neural networks. In Proc. of the IEEE      [24] P. jan Kindermans, K. T. Schütt, M. Alber, K.-R.
+      Symposium on Security and Privacy, pages 39­57,                Müller, D. Erhan, B. Kim, and S. Dähne. Learning
+      2017.                                                          how to explain neural networks: Patternnet and patter-
+                                                                     nattribution. In Proc. of the International Conference
+[8] A. Chattopadhyay, A. Sarkar, P. Howlader, and V. N.              on Learning Representations (ICLR), 2018.
+      Balasubramanian. Grad-cam++: Generalized gradient-       [25] X. Jiang. Security Alert: New sophisticated Android
+      based visual explanations for deep convolutional               malware DroidKungFu found in alternative chinese
+      networks. In 2018 IEEE Winter Conference on                    App markets. https://www.csc2.ncsu.edu/faculty/
+      Applications of Computer Vision, WACV 2018, Lake               xjiang4/DroidKungFu.html, 2011. (Online; accessed
+      Tahoe, NV, USA, March 12-15, 2018, pages 839­847,              14-February-2019).
+      2018.                                                    [26] X. Jiang. Security Alert: New Android mal-
+                                                                     ware GoldDream found in alternative app mar-
+[9] K. Cho, B. van Merrienboer, Ç. Gülçehre,                         kets. https://www.csc2.ncsu.edu/faculty/xjiang4/
+      F. Bougares, H. Schwenk, and Y. Bengio. Learning               GoldDream/, 2011. (Online; accessed 14-February-
+      phrase representations using RNN encoder-decoder               2019).
+      for statistical machine translation. Technical Report    [27] A. Kapravelos, Y. Shoshitaishvili, M. Cova,
+      abs/1606.04435, Computing Research Repository                  C. Kruegel, and G. Vigna. Revolver: An automated
+      (CoRR), 2014.                                                  approach to the detection of evasive web-based mal-
+                                                                     ware. In Proc. of the USENIX Security Symposium,
+[10] Z. L. Chua, S. Shen, P. Saxena, and Z. Liang. Neural            pages 637­651, Aug. 2013.
+      nets can learn function type signatures from binaries.   [28] A. Krizhevsky, I. Sutskever, and G. E. Hinton. Im-
+      In Proc. of the USENIX Security Symposium, pages               agenet classification with deep convolutional neu-
+      99­116, 2017.                                                  ral networks. In Advances in Neural Information
+                                                                     Proccessing Systems (NIPS). Curran Associates, Inc.,
+[11] P. Dabkowski and Y. Gal. Real time image saliency               2012.
+      for black box classifiers. In Advances in Neural         [29] Y. LeCun and Y. Bengio. Convolutional networks for
+      Information Proccessing Systems (NIPS), pages 6967­            images, speech, and time-series. In The Handbook
+      6976. 2017.
+
+[12] A. Datta, S. Sen, and Y. Zick. Algorithmic trans-
+      parency via quantitative input influence: Theory and
+      experiments with learning systems. In 2016 IEEE
+      Symposium on Security and Privacy, pages 598­617,
+      2016.
+
+[13] S. Diamond and S. Boyd. CVXPY: A Python-
+      embedded modeling language for convex optimiza-
+      tion. Journal of Machine Learning Research, 2016.
+
+[14] A.-K. Dombrowski, M. Alber, C. J. Anders, M. Ack-
+      of Brain Theory and Neural Networks. MIT, 1995.                tacks on post hoc explanation methods. In AAAI/ACM
+[30] Z. Li, D. Zou, S. Xu, X. Ou, H. Jin, S. Wang, Z. Deng,          Conference on Artificial Intelligence , Ethics, and
+                                                                     Society (AIES), 2019.
+      and Y. Zhong. Vuldeepecker: A deep learning-based        [45] C. Smutz and A. Stavrou. Malicious PDF detection
+      system for vulnerability detection. In Proc. of the            using metadata and structural features. In Proc. of the
+      Network and Distributed System Security Symposium              Annual Computer Security Applications Conference
+      (NDSS), 2018.                                                  (ACSAC), pages 239­248, 2012.
+[31] S. M. Lundberg and S.-I. Lee. A unified approach to       [46] J. Springenberg, A. Dosovitskiy, T. Brox, and
+      interpreting model predictions. In Advances in Neural          M. Riedmiller. Striving for simplicity: The all
+      Information Proccessing Systems (NIPS), pages 4765­            convolutional net. In ICLR (workshop track), 2015.
+      4774. 2017.                                              [47] M. Sundararajan, A. Taly, and Q. Yan. Axiomatic
+[32] McAfee. Android/FakeInstaller.L. https://home.                  attribution for deep networks. In Proceedings of the
+      mcafee.com/virusinfo/, 2012. (Online; accessed 1-              34th International Conference on Machine Learning,
+      August-2018).                                                  pages 3319­3328, 2017.
+[33] N. McLaughlin, J. M. del RincÃs¸n, B. Kang, S. Y.         [48] I. Sutskever, O. Vinyals, and Q. V. Le. Sequence to
+      Yerima, P. C. Miller, S. Sezer, Y. Safaei, E. Trickel,         sequence learning with neural networks. In Advances
+      Z. Zhao, A. DoupÃl', and G.-J. Ahn. Deep android               in Neural Information Proccessing Systems (NIPS),
+      malware detection. In Proc. of the ACM Confer-                 pages 3104­3112, 2014.
+      ence on Data and Application Security and Privacy        [49] F. Tramèr, F. Zhang, A. Juels, M. K. Reiter,
+      (CODASPY), pages 301­308, 2017.                                and T. Ristenpart. Stealing machine learning
+[34] T. Mikolov, K. Chen, G. Corrado, and J. Dean.                   models via prediction apis. In 25th USENIX
+      Efficient estimation of word representations in vector         Security Symposium (USENIX Security 16), pages
+      space. In Proc. of the International Conference on             601­618, Austin, TX, Aug. 2016. USENIX
+      Learning Representations (ICLR Workshop), 2013.                Association. ISBN 978-1-931971-32-4. URL
+[35] N. Papernot, P. D. McDaniel, A. Sinha, and M. P.                https://www.usenix.org/conference/usenixsecurity16/
+      Wellman. Sok: Security and privacy in machine                  technical-sessions/presentation/tramer.
+      learning. In Proc. of the IEEE European Symposium        [50] N. Srndic´ and P. Laskov. Practical evasion of a
+      on Security and Privacy (EuroS&P), pages 399­414,              learning-based classifier: A case study. In Proc. of
+      2018.                                                          the IEEE Symposium on Security and Privacy, pages
+[36] M. T. Ribeiro, S. Singh, and C. Guestrin. "why                  197­211, 2014.
+      should i trust you?": Explaining the predictions         [51] A. Warnecke. Layerwise Relevance Propaga-
+      of any classifier. In Proc. of the ACM SIGKDD                  tion for LSTMs. https://github.com/alewarne/
+      International Conference On Knowledge Discovery                Layerwise-Relevance-Propagation-for-LSTMs, .
+      and Data Mining (KDD), 2016.                             [52] A. Warnecke. Explain Security DNNs. https://github.
+[37] R. Rojas. Neural Networks: A Systematic Approach.               com/alewarne/ExplainSecurityDNNs, .
+      Springer-Verlag, Berlin, Deutschland, 1996. ISBN         [53] X. Xu, C. Liu, Q. Feng, H. Yin, L. Song, and
+      3-450-60505-3.                                                 D. Song. Neural network-based graph embedding
+[38] D. E. Rumelhart, G. E. Hinton, and R. J. Williams.              for cross-platform binary code similarity detection.
+      Learning internal representations by error propagation.        In Proc. of the ACM Conference on Computer and
+      Parallel distributed processing: Explorations in the           Communications Security (CCS), pages 363­376,
+      microstructure of cognition, 1(Foundation), 1986.              2017.
+[39] R. R. Selvaraju, M. Cogswell, A. Das, R. Vedan-           [54] M. D. Zeiler and R. Fergus. Visualizing and under-
+      tam, D. Parikh, and D. Batra. Grad-cam: Visual                 standing convolutional networks. In Computer Vision
+      explanations from deep networks via gradient-based             ­ ECCV 2014, pages 818­833. Springer International
+      localization. In The IEEE International Conference             Publishing, 2014.
+      on Computer Vision (ICCV), pages 618­626, Oct            [55] X. Zhang, N. Wang, H. Shen, S. Ji, X. Luo, and
+      2017.                                                          T. Wang. Interpretable deep learning under fire. In
+[40] L. Shapley. A value for n-person games. 1953.                   Proc. of USENIX Security Symposium, 2019.
+[41] E. C. R. Shin, D. Song, and R. Moazzezi. Recog-           [56] B. Zhou, A. Khosla, A. Lapedriza, A. Oliva, and
+      nizing functions in binaries with neural networks.             A. Torralba. Learning deep features for discriminative
+      In Proc. of the USENIX Security Symposium, pages               localization. In IEEE Conference on Computer Vision
+      611­626, 2015.                                                 and Pattern Recognition (CVPR), pages 2921­2929,
+[42] A. Shrikumar, P. Greenside, and A. Kundaje. Learn-              2016.
+      ing important features through propagating activation    [57] Y. Zhou and X. Jiang. Dissecting android malware:
+      differences. In Proc. of the International Conference          Characterization and evolution. In Proc. of the IEEE
+      on Machine Learning (ICML), pages 3145­3153,                   Symposium on Security and Privacy, pages 95­109,
+      2017.                                                          2012.
+[43] K. Simonyan, A. Vedaldi, and A. Zisserman. Deep
+      inside convolutional networks: Visualising image
+      classification models and saliency maps. In Proc.
+      of the International Conference on Learning Repre-
+      sentations (ICLR), 2014.
+[44] D. Slack, S. Hilgard, E. Jia, S. Singh, and
+      H. Lakkaraju. Fooling lime and shap: Adversarial at-
+Appendix                                                       DeConvNet and GuidedBackProp. These methods aim at
+                                                               reconstructing an input x given output y, that is, mapping y
+1. Related Concepts                                            back to the input space. To this end, the authors present
+                                                               an approach to revert the computations of a convolutional
+    Some of the considered explanations methods share          layer followed by a rectified linear unit (ReLu) and max-
+similarities with techniques of adversarial examples and       pooling, which is the essential sequence of layers in neural
+feature selection. While these similarities result from an     networks for image classification. Similar to LRP and
+analogous analysis of the prediction function fN , the         DeepLift, both methods perform a backwards pass through
+underlying objectives are fundamentally different from         the network. The major drawback of these methods is
+explainable learning and cannot be transferred easily. In the  again the restriction to convolutional neural networks.
+following, we briefly highlight these different objectives:
+                                                               CAM, GradCAM, and GradCAM++. These three white-
+Adversarial examples. Adversarial examples are con-
+structed by determining a minimal perturbation  such           box methods compute relevance scores by accessing the
+that fN (x + ) = fN (x) for a given neural network
+N and an input vector x [7, 35]. The perturbation              output of the last convolutional layer in a CNN and
+encodes which features need to be modified to change
+the prediction. However, the perturbation does not explain     performing global average pooling. Given the activations
+why x was given the label y by the neural network.
+The Gradients explanation method described in Section 3        aki of the k-th channel at unit i, GradCam learn weights
+shares similarities with some attacks generating adversarial   wk such that
+examples, as the gradient fN /xi is used to quantify
+the difference of fN when changing a feature xi slightly.      y              wk aki .
+Still, algorithms for determining adversarial examples are
+insufficient for computing reasonable explanations.                       ik
+
+    Note that we deliberately do not study adversarial         That is, the classification is modeled as a linear combination
+examples in this paper. Techniques for attacking and           of the activations of the last layer of all channels and finally
+defending learning algorithms are orthogonal to our work.      ri = k wkaki. GradCam and GradCam++ extend this
+These techniques can be augmented using explanations,          approach by including specific gradients in this calculation.
+yet it is completely open how this can be done in a secure     All three methods are only applicable if the neural network
+manner. Recent defenses for adversarial examples based         uses a convolutional layer as the final layer. While this
+on explanations have proven to be totally ineffective [6].     setting is common in image recognition, it is rarely used
+                                                               in security applications and thus we do not analyze these
+Feature selection. This concept aims at reducing the           methods.
+dimensionality of a learning problem by selecting a subset
+of discriminative features [15]. At a first glance, features   RTIS and MASK. These methods compute relevance
+determined through feature selection seem like a good fit      scores by solving an optimization problem for a mask m.
+for explanation. While the selected features can be investi-   A mask m is applied to x as m  x in order to affect x,
+gated and often capture characteristics of the underlying      for example by setting features to zero. To this end, Fong
+data, they are determined independent from a particular        and Vedaldi [17] propose the optimization problem
+learning model. As a result, feature selection methods
+cannot be direclty applied for explaining the decision of a              m = arg min  1 - m 1 + fN (m  x),
+neural network.
+                                                                                         m[0,1]d
+2. Incompatible Explanation Methods
+                                                               which determines a sparse mask, that identifies relevant
+    Several explanation methods are not suitable for general   features of x. This can be solved using gradient descent,
+application in security, as they do not support common         which thus makes these white-box approaches. However,
+architectures of neural networks used in this area (see Ta-    solving the equation above often leads to noisy results
+ble 1). We do not consider these methods in our evaluation,    which is why RTIS and MASK add additional terms to
+yet for completeness we provide a short overview of these      achieve smooth solutions using regularization and blurring.
+methods in the following.                                      These concepts, however, are only applicable for images
+                                                               and cannot be transferred to other types of features.
+PatternNet and PatternAttribution. These white-box
+methods are inspired by the explanation of linear models.      Quantitative Input Influence. This method is another
+While PatternNet determines gradients and replaces neural      black-box approach which calculates relevances by chang-
+network weights by so-called informative directions, Patter-   ing input features and calculating the difference between
+nAttribution builds on the LRP framework and computes          the outcomes. Let X-iUi be the random variable with
+explanations relative to so-called root points whose output    the ith input of X being replaced by a random value
+are 0. Both approaches are restricted to feed-forward and      that is drawn from the distribution of feature xi. Then
+convolutional networks. Recurrent neural networks are not      the relevance of feature i for a classification to class c is
+supported.                                                     given by
+
+                                                                              ri = E fN (X-iUi) = c|X = x .
+
+                                                               However, when the features of X are binary like in some
+                                                               of our datasets this equation becomes
+
+                                                                       1  fN (x¬i) = c
+                                                               ri = 0     else
+    As noted by Datta et al. [12] this results in many
+features receiving a relevance of zero which has no
+meaning. We notice that even the extension to sets proposed
+by Datta et al. [12] does not solve this problem since it is
+highly related to degenerated explanations as discussed in
+Section 5.4.
+
+3. Completeness of Datasets: Example calculation
+
+    In Section 5.4 we discussed the problem of incomplete
+or degenerated explanations from black-box methods that
+can occur when there are not enough labels from the
+opposite class in the perturbations. Here we give an
+concrete example when enforcing 5 % of the labels to
+be from the opposite class.
+
+    Table 12 shows the results of this experiment. On
+average, 29 % of the samples cannot be explained well,
+as the computed perturbations contain too few instances
+from the opposite class. In particular, we observe that
+creating malicious perturbations from benign samples is a
+hard problem in the case of Drebin+ and DAMD, where
+only 32.6 % and 2.8 % of the benign samples achieve
+sufficient perturbations from the opposite class.
+
+TABLE 12: Incomplete explanations of black-box methods.
+First two columns: Samples remaining when enforcing at
+least 5 % perturbations of opposite class.
+
+System        Class-  Class+  Incomplete
+
+Drebin+       24.2 %  97.1 %     66.3 %
+Mimicus+      73.5 %  98.9 %     14.2 %
+VulDeePecker  90.5 %  99.8 %      7.1 %
+DAMD           5.9 %  94.8 %     44.9 %
+
+Average       48.3 %  97.7 %      33.15 %
+

@@ -1,0 +1,5 @@
+usage: shap_e9.py [-h] [--only [ONLY ...]]
+
+options:
+  -h, --help         show this help message and exit
+  --only [ONLY ...]  restrict to protocol:model:seed items, e.g. fold:RF:2

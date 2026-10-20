@@ -1,0 +1,17 @@
+usage: e5_pipeline_select.py [-h] [--config CONFIG]
+                             [--models MODELS [MODELS ...]] [--out OUT]
+                             [--single-cell] [--fold FOLD]
+                             [--feature-set FEATURE_SET] [--seed SEED]
+                             [--dry-run]
+
+options:
+  -h, --help            show this help message and exit
+  --config CONFIG
+  --models MODELS [MODELS ...]
+  --out OUT
+  --single-cell         run exactly one recorded cell (E27)
+  --fold FOLD           fold id, e.g. 03-19 (single-cell mode)
+  --feature-set FEATURE_SET
+                        feature-set name from the config (single-cell mode)
+  --seed SEED           seed (single-cell mode)
+  --dry-run             list cells that would run; fit nothing, write nothing

@@ -1,0 +1,9 @@
+usage: shap_e3e6_summarize.py [-h] [--out-dir OUT_DIR]
+
+E3/E6 SHAP summary. Without --out-dir the outputs go to the original location
+(unchanged behaviour).
+
+options:
+  -h, --help         show this help message and exit
+  --out-dir OUT_DIR  new or empty directory for the outputs; existing files
+                     are never overwritten

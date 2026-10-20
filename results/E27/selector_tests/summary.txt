@@ -1,0 +1,13 @@
+00_help exit=0 usage=1
+01_partial_without_flag exit=1 :: --fold/--feature-set/--seed require --single-cell
+02_missing_seed exit=1 :: --single-cell requires --fold, --feature-set and --seed
+03_two_models exit=1 :: --single-cell requires exactly one --models value
+04_unknown_fs exit=1 :: unknown feature set 'ALL26_M5_SRC'
+05_unknown_seed exit=1 :: seed 7 not in config seeds [0, 1, 2, 3, 4]
+06_dummy_m4 exit=1 :: DUMMY runs only with ALL26 in E5
+07_out_exists exit=1 :: refusing: results\E5\runs.jsonl exists
+08_dir_not_empty exit=1 :: refusing: output directory <PROJECT>\results\E5 is not empty
+09_dry_default_all exit=0 :: DRY RUN: 330 cell(s) would run
+10_dry_single exit=0 :: DRY RUN: 1 cell(s) would run
+11_dry_unknown_fold exit=1 :: unknown fold '03-21'; available ['03-15', '03-16', '03-17', '03-18', '03-19', '03-20']
+12_dry_default_out_existing exit=0 :: DRY RUN: 0 cell(s) would run

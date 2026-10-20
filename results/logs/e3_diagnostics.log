@@ -1,0 +1,664 @@
+{
+ "label_distribution": {
+  "full_before": {
+   "Denial of Service": {
+    "n": 6425161,
+    "pct": 21.312
+   },
+   "None": {
+    "n": 19552134,
+    "pct": 64.855
+   },
+   "Port Scanning": {
+    "n": 4170392,
+    "pct": 13.833
+   }
+  },
+  "full_after": {
+   "Denial of Service": {
+    "n": 5138973,
+    "pct": 21.097
+   },
+   "None": {
+    "n": 15049330,
+    "pct": 61.783
+   },
+   "Port Scanning": {
+    "n": 4170194,
+    "pct": 17.12
+   }
+  },
+  "sample5_before": {
+   "Denial of Service": {
+    "n": 321153,
+    "pct": 21.325
+   },
+   "None": {
+    "n": 976336,
+    "pct": 64.829
+   },
+   "Port Scanning": {
+    "n": 208525,
+    "pct": 13.846
+   }
+  },
+  "sample5_after": {
+   "Denial of Service": {
+    "n": 257176,
+    "pct": 21.123
+   },
+   "None": {
+    "n": 751845,
+    "pct": 61.751
+   },
+   "Port Scanning": {
+    "n": 208518,
+    "pct": 17.126
+   }
+  },
+  "sample1_before": {
+   "Denial of Service": {
+    "n": 64102,
+    "pct": 21.263
+   },
+   "None": {
+    "n": 195731,
+    "pct": 64.925
+   },
+   "Port Scanning": {
+    "n": 41639,
+    "pct": 13.812
+   }
+  },
+  "sample1_after": {
+   "Denial of Service": {
+    "n": 51347,
+    "pct": 21.066
+   },
+   "None": {
+    "n": 150758,
+    "pct": 61.851
+   },
+   "Port Scanning": {
+    "n": 41638,
+    "pct": 17.083
+   }
+  },
+  "sample1_removed_by_file": {
+   "normal-03-18-2022-19-25-48.csv": 23520,
+   "normal-03-18-2022-19-17-31.csv": 21453,
+   "dos-03-18-2022-19-27-05.csv": 12755,
+   "portscanning-03-18-2022-19-27-05.csv": 1
+  }
+ },
+ "flow_id": {
+  "frac_TOTAL_FLOWS_EXP_eq_FLOW_ID_per_file": {
+   "dos-03-15-2022-15-44-32.csv": 1.0,
+   "dos-03-16-2022-13-45-18.csv": 1.0,
+   "dos-03-17-2022-16-22-53.csv": 1.0,
+   "dos-03-18-2022-19-27-05.csv": 1.0,
+   "dos-03-19-2022-20-01-53.csv": 1.0,
+   "dos-03-20-2022-14-27-54.csv": 1.0,
+   "normal-03-15-2022-15-43-44.csv": 1.0,
+   "normal-03-16-2022-13-44-27.csv": 1.0,
+   "normal-03-17-2022-16-21-30.csv": 1.0,
+   "normal-03-18-2022-19-17-31.csv": 1.0,
+   "normal-03-18-2022-19-25-48.csv": 1.0,
+   "normal-03-19-2022-20-01-16.csv": 1.0,
+   "normal-03-20-2022-14-27-30.csv": 1.0,
+   "portscanning-03-15-2022-15-44-06.csv": 1.0,
+   "portscanning-03-16-2022-13-44-50.csv": 1.0,
+   "portscanning-03-17-2022-16-22-53.csv": 1.0,
+   "portscanning-03-18-2022-19-27-05.csv": 1.0,
+   "portscanning-03-19-2022-20-01-45.csv": 1.0,
+   "portscanning-03-20-2022-14-27-49.csv": 1.0
+  },
+  "rows_after_dedup": 24358497,
+  "unique_flow_ids_after_dedup": 23917645,
+  "flow_ids_occurring_more_than_once_after_dedup": 440852,
+  "max_occurrences_of_one_flow_id": 2,
+  "per_file_within_file": {
+   "dos-03-15-2022-15-44-32.csv": {
+    "rows": 51054,
+    "unique_flow_ids": 50589,
+    "within_file_identical_rows": 0
+   },
+   "dos-03-16-2022-13-45-18.csv": {
+    "rows": 24422,
+    "unique_flow_ids": 24422,
+    "within_file_identical_rows": 0
+   },
+   "dos-03-17-2022-16-22-53.csv": {
+    "rows": 1286188,
+    "unique_flow_ids": 1286188,
+    "within_file_identical_rows": 0
+   },
+   "dos-03-18-2022-19-27-05.csv": {
+    "rows": 2573974,
+    "unique_flow_ids": 2573974,
+    "within_file_identical_rows": 0
+   },
+   "dos-03-19-2022-20-01-53.csv": {
+    "rows": 1297004,
+    "unique_flow_ids": 1288976,
+    "within_file_identical_rows": 0
+   },
+   "dos-03-20-2022-14-27-54.csv": {
+    "rows": 1192519,
+    "unique_flow_ids": 1192519,
+    "within_file_identical_rows": 0
+   },
+   "normal-03-15-2022-15-43-44.csv": {
+    "rows": 1316832,
+    "unique_flow_ids": 1312736,
+    "within_file_identical_rows": 6
+   },
+   "normal-03-16-2022-13-44-27.csv": {
+    "rows": 1448637,
+    "unique_flow_ids": 1031476,
+    "within_file_identical_rows": 0
+   },
+   "normal-03-17-2022-16-21-30.csv": {
+    "rows": 4502798,
+    "unique_flow_ids": 4500251,
+    "within_file_identical_rows": 0
+   },
+   "normal-03-18-2022-19-17-31.csv": {
+    "rows": 5000001,
+    "unique_flow_ids": 4998271,
+    "within_file_identical_rows": 0
+   },
+   "normal-03-18-2022-19-25-48.csv": {
+    "rows": 4588221,
+    "unique_flow_ids": 4583067,
+    "within_file_identical_rows": 0
+   },
+   "normal-03-19-2022-20-01-16.csv": {
+    "rows": 1661764,
+    "unique_flow_ids": 1657763,
+    "within_file_identical_rows": 0
+   },
+   "normal-03-20-2022-14-27-30.csv": {
+    "rows": 1033881,
+    "unique_flow_ids": 1033881,
+    "within_file_identical_rows": 0
+   },
+   "portscanning-03-15-2022-15-44-06.csv": {
+    "rows": 1658370,
+    "unique_flow_ids": 1658370,
+    "within_file_identical_rows": 0
+   },
+   "portscanning-03-16-2022-13-44-50.csv": {
+    "rows": 1754219,
+    "unique_flow_ids": 1754219,
+    "within_file_identical_rows": 0
+   },
+   "portscanning-03-17-2022-16-22-53.csv": {
+    "rows": 198,
+    "unique_flow_ids": 198,
+    "within_file_identical_rows": 0
+   },
+   "portscanning-03-18-2022-19-27-05.csv": {
+    "rows": 396,
+    "unique_flow_ids": 396,
+    "within_file_identical_rows": 0
+   },
+   "portscanning-03-19-2022-20-01-45.csv": {
+    "rows": 465907,
+    "unique_flow_ids": 465907,
+    "within_file_identical_rows": 0
+   },
+   "portscanning-03-20-2022-14-27-49.csv": {
+    "rows": 291302,
+    "unique_flow_ids": 291302,
+    "within_file_identical_rows": 0
+   }
+  },
+  "sample1_dedup_unique_ratio": 0.9998194819953804,
+  "spearman_FLOW_ID_vs_FIRST_SWITCHED_within_file_median": 0.9999972352071336
+ },
+ "switched": {
+  "documented_meaning": {
+   "RFC3954_sec8": "FIRST/LAST_SWITCHED: sysUptime in msec at which the first/last packet of this Flow was switched",
+   "nProbe_IE": "SysUptime (msec) of the first/last flow pkt; epoch fields are FLOW_START_SEC/FLOW_END_SEC (not in this dataset)",
+   "XAI-IDS_Table1": "SysUptime of First/Last Flow Packet",
+   "Sensors2021_Table6": "Time of appearance of the first flow"
+  },
+  "dtype_in_csv": "integer tokens",
+  "range_full_data": {
+   "dos-03-15-2022-15-44-32.csv": {
+    "FIRST_SWITCHED": [
+     1647344534.0,
+     1647345599.0
+    ],
+    "LAST_SWITCHED": [
+     1647344604.0,
+     1647345602.0
+    ]
+   },
+   "dos-03-16-2022-13-45-18.csv": {
+    "FIRST_SWITCHED": [
+     1647421201.0,
+     1647421477.0
+    ],
+    "LAST_SWITCHED": [
+     1647421204.0,
+     1647421480.0
+    ]
+   },
+   "dos-03-17-2022-16-22-53.csv": {
+    "FIRST_SWITCHED": [
+     1647507601.0,
+     1647518401.0
+    ],
+    "LAST_SWITCHED": [
+     1647507604.0,
+     1647518401.0
+    ]
+   },
+   "dos-03-18-2022-19-27-05.csv": {
+    "FIRST_SWITCHED": [
+     1647507601.0,
+     1647604801.0
+    ],
+    "LAST_SWITCHED": [
+     1647507604.0,
+     1647604801.0
+    ]
+   },
+   "dos-03-19-2022-20-01-53.csv": {
+    "FIRST_SWITCHED": [
+     1647680401.0,
+     1647691201.0
+    ],
+    "LAST_SWITCHED": [
+     1647680404.0,
+     1647691201.0
+    ]
+   },
+   "dos-03-20-2022-14-27-54.csv": {
+    "FIRST_SWITCHED": [
+     1647766802.0,
+     1647777601.0
+    ],
+    "LAST_SWITCHED": [
+     1647766805.0,
+     1647777601.0
+    ]
+   },
+   "normal-03-15-2022-15-43-44.csv": {
+    "FIRST_SWITCHED": [
+     1647329727.0,
+     1647355185.0
+    ],
+    "LAST_SWITCHED": [
+     1647329817.0,
+     1647355214.0
+    ]
+   },
+   "normal-03-16-2022-13-44-27.csv": {
+    "FIRST_SWITCHED": [
+     1647372973.0,
+     1647421480.0
+    ],
+    "LAST_SWITCHED": [
+     1647373063.0,
+     1647421508.0
+    ]
+   },
+   "normal-03-17-2022-16-21-30.csv": {
+    "FIRST_SWITCHED": [
+     1647434727.0,
+     1647530078.0
+    ],
+    "LAST_SWITCHED": [
+     1647434817.0,
+     1647530108.0
+    ]
+   },
+   "normal-03-18-2022-19-17-31.csv": {
+    "FIRST_SWITCHED": [
+     1647434727.0,
+     1647622072.0
+    ],
+    "LAST_SWITCHED": [
+     1647434817.0,
+     1647622101.0
+    ]
+   },
+   "normal-03-18-2022-19-25-48.csv": {
+    "FIRST_SWITCHED": [
+     1647441336.0,
+     1647626587.0
+    ],
+    "LAST_SWITCHED": [
+     1647441425.0,
+     1647626613.0
+    ]
+   },
+   "normal-03-19-2022-20-01-16.csv": {
+    "FIRST_SWITCHED": [
+     1647674643.0,
+     1647716221.0
+    ],
+    "LAST_SWITCHED": [
+     1647674732.0,
+     1647716248.0
+    ]
+   },
+   "normal-03-20-2022-14-27-30.csv": {
+    "FIRST_SWITCHED": [
+     1647751983.0,
+     1647782652.0
+    ],
+    "LAST_SWITCHED": [
+     1647752069.0,
+     1647782681.0
+    ]
+   },
+   "portscanning-03-15-2022-15-44-06.csv": {
+    "FIRST_SWITCHED": [
+     1647331201.0,
+     1647332373.0
+    ],
+    "LAST_SWITCHED": [
+     1647331201.0,
+     1647332373.0
+    ]
+   },
+   "portscanning-03-16-2022-13-44-50.csv": {
+    "FIRST_SWITCHED": [
+     1647418816.0,
+     1647421480.0
+    ],
+    "LAST_SWITCHED": [
+     1647418846.0,
+     1647421480.0
+    ]
+   },
+   "portscanning-03-17-2022-16-22-53.csv": {
+    "FIRST_SWITCHED": [
+     1647505216.0,
+     1647513592.0
+    ],
+    "LAST_SWITCHED": [
+     1647505246.0,
+     1647513596.0
+    ]
+   },
+   "portscanning-03-18-2022-19-27-05.csv": {
+    "FIRST_SWITCHED": [
+     1647505216.0,
+     1647599992.0
+    ],
+    "LAST_SWITCHED": [
+     1647505246.0,
+     1647599996.0
+    ]
+   },
+   "portscanning-03-19-2022-20-01-45.csv": {
+    "FIRST_SWITCHED": [
+     1647678016.0,
+     1647687300.0
+    ],
+    "LAST_SWITCHED": [
+     1647678046.0,
+     1647687300.0
+    ]
+   },
+   "portscanning-03-20-2022-14-27-49.csv": {
+    "FIRST_SWITCHED": [
+     1647764416.0,
+     1647773700.0
+    ],
+    "LAST_SWITCHED": [
+     1647764446.0,
+     1647773700.0
+    ]
+   }
+  },
+  "if_milliseconds_uptime_value_equals_days": 19.06,
+  "if_seconds_uptime_value_equals_years": 52.2,
+  "unit_test_flows_with_duration_ge_2s": {
+   "n": 305280,
+   "frac_consistent_with_seconds": 1.0,
+   "frac_consistent_with_milliseconds": 0.0
+  },
+  "ANALYSIS_TIMESTAMP_minus_LAST_SWITCHED_seconds_quantiles": {
+   "0.0": -2.0,
+   "0.01": 29.0,
+   "0.5": 64.0,
+   "0.99": 6678.0,
+   "1.0": 16964.0
+  },
+  "epoch_date_equals_filename_date_frac": 0.9000401629845122,
+  "epoch_date_equals_filename_date_by_file": {
+   "dos-03-15-2022-15-44-32.csv": 1.0,
+   "dos-03-16-2022-13-45-18.csv": 1.0,
+   "dos-03-17-2022-16-22-53.csv": 1.0,
+   "dos-03-18-2022-19-27-05.csv": 1.0,
+   "dos-03-19-2022-20-01-53.csv": 1.0,
+   "dos-03-20-2022-14-27-54.csv": 1.0,
+   "normal-03-15-2022-15-43-44.csv": 1.0,
+   "normal-03-16-2022-13-44-27.csv": 0.9696,
+   "normal-03-17-2022-16-21-30.csv": 0.6572,
+   "normal-03-18-2022-19-17-31.csv": 0.7508,
+   "normal-03-18-2022-19-25-48.csv": 0.939,
+   "normal-03-19-2022-20-01-16.csv": 1.0,
+   "normal-03-20-2022-14-27-30.csv": 1.0,
+   "portscanning-03-15-2022-15-44-06.csv": 1.0,
+   "portscanning-03-16-2022-13-44-50.csv": 1.0,
+   "portscanning-03-17-2022-16-22-53.csv": 1.0,
+   "portscanning-03-18-2022-19-27-05.csv": 1.0,
+   "portscanning-03-19-2022-20-01-45.csv": 1.0,
+   "portscanning-03-20-2022-14-27-49.csv": 1.0
+  },
+  "min_FIRST_SWITCHED_per_file": {
+   "dos-03-15-2022-15-44-32.csv": 1647344534,
+   "dos-03-16-2022-13-45-18.csv": 1647421202,
+   "dos-03-17-2022-16-22-53.csv": 1647507602,
+   "dos-03-18-2022-19-27-05.csv": 1647594001,
+   "dos-03-19-2022-20-01-53.csv": 1647680401,
+   "dos-03-20-2022-14-27-54.csv": 1647766802,
+   "normal-03-15-2022-15-43-44.csv": 1647329743,
+   "normal-03-16-2022-13-44-27.csv": 1647373001,
+   "normal-03-17-2022-16-21-30.csv": 1647434727,
+   "normal-03-18-2022-19-17-31.csv": 1647542830,
+   "normal-03-18-2022-19-25-48.csv": 1647529991,
+   "normal-03-19-2022-20-01-16.csv": 1647674662,
+   "normal-03-20-2022-14-27-30.csv": 1647751998,
+   "portscanning-03-15-2022-15-44-06.csv": 1647331202,
+   "portscanning-03-16-2022-13-44-50.csv": 1647418816,
+   "portscanning-03-17-2022-16-22-53.csv": 1647505914,
+   "portscanning-03-18-2022-19-27-05.csv": 1647592252,
+   "portscanning-03-19-2022-20-01-45.csv": 1647678661,
+   "portscanning-03-20-2022-14-27-49.csv": 1647765082
+  }
+ },
+ "label_generation": {
+  "one_class_per_file": true,
+  "hour_of_day_quantiles_under_epoch_utc_hypothesis": {
+   "dos-03-15-2022-15-44-32.csv": {
+    "0.0": 11.7,
+    "0.01": 11.7,
+    "0.99": 11.97,
+    "1.0": 11.97
+   },
+   "dos-03-16-2022-13-45-18.csv": {
+    "0.0": 9.0,
+    "0.01": 9.0,
+    "0.99": 9.07,
+    "1.0": 9.07
+   },
+   "dos-03-17-2022-16-22-53.csv": {
+    "0.0": 9.0,
+    "0.01": 9.02,
+    "0.99": 11.97,
+    "1.0": 12.0
+   },
+   "dos-03-18-2022-19-27-05.csv": {
+    "0.0": 9.0,
+    "0.01": 9.02,
+    "0.99": 11.97,
+    "1.0": 12.0
+   },
+   "dos-03-19-2022-20-01-53.csv": {
+    "0.0": 9.0,
+    "0.01": 9.02,
+    "0.99": 11.97,
+    "1.0": 12.0
+   },
+   "dos-03-20-2022-14-27-54.csv": {
+    "0.0": 9.0,
+    "0.01": 9.02,
+    "0.99": 11.97,
+    "1.0": 12.0
+   },
+   "normal-03-15-2022-15-43-44.csv": {
+    "0.0": 7.58,
+    "0.01": 7.65,
+    "0.99": 14.6,
+    "1.0": 14.65
+   },
+   "normal-03-16-2022-13-44-27.csv": {
+    "0.0": 5.73,
+    "0.01": 5.85,
+    "0.99": 19.82,
+    "1.0": 19.9
+   },
+   "normal-03-17-2022-16-21-30.csv": {
+    "0.0": 5.7,
+    "0.01": 6.0,
+    "0.99": 16.73,
+    "1.0": 16.87
+   },
+   "normal-03-18-2022-19-17-31.csv": {
+    "0.0": 0.0,
+    "0.01": 0.18,
+    "0.99": 23.78,
+    "1.0": 23.98
+   },
+   "normal-03-18-2022-19-25-48.csv": {
+    "0.0": 1.32,
+    "0.01": 1.52,
+    "0.99": 18.65,
+    "1.0": 18.8
+   },
+   "normal-03-19-2022-20-01-16.csv": {
+    "0.0": 7.4,
+    "0.01": 7.57,
+    "0.99": 18.82,
+    "1.0": 18.95
+   },
+   "normal-03-20-2022-14-27-30.csv": {
+    "0.0": 4.88,
+    "0.01": 4.98,
+    "0.99": 13.32,
+    "1.0": 13.4
+   },
+   "portscanning-03-15-2022-15-44-06.csv": {
+    "0.0": 8.0,
+    "0.01": 8.0,
+    "0.99": 8.32,
+    "1.0": 8.32
+   },
+   "portscanning-03-16-2022-13-44-50.csv": {
+    "0.0": 8.33,
+    "0.01": 8.75,
+    "0.99": 9.07,
+    "1.0": 9.07
+   },
+   "portscanning-03-17-2022-16-22-53.csv": {
+    "0.0": 8.52,
+    "0.01": 8.52,
+    "0.99": 10.6,
+    "1.0": 10.6
+   },
+   "portscanning-03-18-2022-19-27-05.csv": {
+    "0.0": 8.5,
+    "0.01": 8.51,
+    "0.99": 10.63,
+    "1.0": 10.63
+   },
+   "portscanning-03-19-2022-20-01-45.csv": {
+    "0.0": 8.52,
+    "0.01": 8.75,
+    "0.99": 10.9,
+    "1.0": 10.92
+   },
+   "portscanning-03-20-2022-14-27-49.csv": {
+    "0.0": 8.52,
+    "0.01": 8.75,
+    "0.99": 10.9,
+    "1.0": 10.92
+   }
+  },
+  "top_ip_shares_by_class": {
+   "Denial of Service": {
+    "top_src": {
+     "10.114.241.191": 1.0
+    },
+    "top_dst": {
+     "10.114.224.73": 1.0
+    }
+   },
+   "None": {
+    "top_src": {
+     "10.114.225.205": 0.1377,
+     "10.114.225.206": 0.1355,
+     "10.114.226.5": 0.1223
+    },
+    "top_dst": {
+     "10.114.226.5": 0.251,
+     "10.114.241.113": 0.0238,
+     "8.8.8.8": 0.0191
+    }
+   },
+   "Port Scanning": {
+    "top_src": {
+     "10.114.241.166": 1.0
+    },
+    "top_dst": {
+     "10.114.224.63": 0.098,
+     "10.114.224.203": 0.0974,
+     "10.114.224.53": 0.0968
+    }
+   }
+  },
+  "ANOMALY_in_dedup_sample": {
+   "dos-03-19-2022-20-01-53.csv": {
+    "n": 65139,
+    "frac_ANOMALY_1": 1.0
+   },
+   "dos-03-20-2022-14-27-54.csv": {
+    "n": 59577,
+    "frac_ANOMALY_1": 0.9376
+   },
+   "normal-03-19-2022-20-01-16.csv": {
+    "n": 83099,
+    "frac_ANOMALY_1": 0.0236
+   },
+   "normal-03-20-2022-14-27-30.csv": {
+    "n": 51527,
+    "frac_ANOMALY_1": 0.0262
+   },
+   "portscanning-03-19-2022-20-01-45.csv": {
+    "n": 23387,
+    "frac_ANOMALY_1": 0.8099
+   },
+   "portscanning-03-20-2022-14-27-49.csv": {
+    "n": 14554,
+    "frac_ANOMALY_1": 0.6214
+   }
+  }
+ },
+ "E1_dataset": {
+  "definition": "dedup_v1 sample, SAMPLE_U < 0.01",
+  "rows": 243743,
+  "labels": {
+   "Denial of Service": 51347,
+   "None": 150758,
+   "Port Scanning": 41638
+  }
+ }
+}

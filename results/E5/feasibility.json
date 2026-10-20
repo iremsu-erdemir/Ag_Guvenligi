@@ -1,0 +1,796 @@
+{
+ "group_definition": "capture day from file name (MM-DD); record-level dedup_v1 data",
+ "per_file": [
+  {
+   "file": "dos-03-15-2022-15-44-32.csv",
+   "day": "03-15",
+   "cls": "Denial of Service",
+   "n": 51054,
+   "n_1pct": 516.0,
+   "n_5pct": 2603
+  },
+  {
+   "file": "dos-03-16-2022-13-45-18.csv",
+   "day": "03-16",
+   "cls": "Denial of Service",
+   "n": 24422,
+   "n_1pct": 217.0,
+   "n_5pct": 1210
+  },
+  {
+   "file": "dos-03-17-2022-16-22-53.csv",
+   "day": "03-17",
+   "cls": "Denial of Service",
+   "n": 1286188,
+   "n_1pct": 12672.0,
+   "n_5pct": 64292
+  },
+  {
+   "file": "dos-03-18-2022-19-27-05.csv",
+   "day": "03-18",
+   "cls": "Denial of Service",
+   "n": 1287786,
+   "n_1pct": 13049.0,
+   "n_5pct": 64355
+  },
+  {
+   "file": "dos-03-19-2022-20-01-53.csv",
+   "day": "03-19",
+   "cls": "Denial of Service",
+   "n": 1297004,
+   "n_1pct": 13094.0,
+   "n_5pct": 65139
+  },
+  {
+   "file": "dos-03-20-2022-14-27-54.csv",
+   "day": "03-20",
+   "cls": "Denial of Service",
+   "n": 1192519,
+   "n_1pct": 11799.0,
+   "n_5pct": 59577
+  },
+  {
+   "file": "normal-03-15-2022-15-43-44.csv",
+   "day": "03-15",
+   "cls": "None",
+   "n": 1316826,
+   "n_1pct": 13221.0,
+   "n_5pct": 65720
+  },
+  {
+   "file": "normal-03-16-2022-13-44-27.csv",
+   "day": "03-16",
+   "cls": "None",
+   "n": 1448637,
+   "n_1pct": 14487.0,
+   "n_5pct": 72156
+  },
+  {
+   "file": "normal-03-17-2022-16-21-30.csv",
+   "day": "03-17",
+   "cls": "None",
+   "n": 4502798,
+   "n_1pct": 44983.0,
+   "n_5pct": 224682
+  },
+  {
+   "file": "normal-03-18-2022-19-17-31.csv",
+   "day": "03-18",
+   "cls": "None",
+   "n": 2862192,
+   "n_1pct": 28614.0,
+   "n_5pct": 143180
+  },
+  {
+   "file": "normal-03-18-2022-19-25-48.csv",
+   "day": "03-18",
+   "cls": "None",
+   "n": 2223232,
+   "n_1pct": 22393.0,
+   "n_5pct": 111481
+  },
+  {
+   "file": "normal-03-19-2022-20-01-16.csv",
+   "day": "03-19",
+   "cls": "None",
+   "n": 1661764,
+   "n_1pct": 16862.0,
+   "n_5pct": 83099
+  },
+  {
+   "file": "normal-03-20-2022-14-27-30.csv",
+   "day": "03-20",
+   "cls": "None",
+   "n": 1033881,
+   "n_1pct": 10198.0,
+   "n_5pct": 51527
+  },
+  {
+   "file": "portscanning-03-15-2022-15-44-06.csv",
+   "day": "03-15",
+   "cls": "Port Scanning",
+   "n": 1658370,
+   "n_1pct": 16648.0,
+   "n_5pct": 82922
+  },
+  {
+   "file": "portscanning-03-16-2022-13-44-50.csv",
+   "day": "03-16",
+   "cls": "Port Scanning",
+   "n": 1754219,
+   "n_1pct": 17364.0,
+   "n_5pct": 87639
+  },
+  {
+   "file": "portscanning-03-17-2022-16-22-53.csv",
+   "day": "03-17",
+   "cls": "Port Scanning",
+   "n": 198,
+   "n_1pct": 2.0,
+   "n_5pct": 11
+  },
+  {
+   "file": "portscanning-03-18-2022-19-27-05.csv",
+   "day": "03-18",
+   "cls": "Port Scanning",
+   "n": 198,
+   "n_1pct": 0.0,
+   "n_5pct": 5
+  },
+  {
+   "file": "portscanning-03-19-2022-20-01-45.csv",
+   "day": "03-19",
+   "cls": "Port Scanning",
+   "n": 465907,
+   "n_1pct": 4728.0,
+   "n_5pct": 23387
+  },
+  {
+   "file": "portscanning-03-20-2022-14-27-49.csv",
+   "day": "03-20",
+   "cls": "Port Scanning",
+   "n": 291302,
+   "n_1pct": 2896.0,
+   "n_5pct": 14554
+  }
+ ],
+ "day_by_class_full": {
+  "03-15": {
+   "Denial of Service": 51054,
+   "None": 1316826,
+   "Port Scanning": 1658370
+  },
+  "03-16": {
+   "Denial of Service": 24422,
+   "None": 1448637,
+   "Port Scanning": 1754219
+  },
+  "03-17": {
+   "Denial of Service": 1286188,
+   "None": 4502798,
+   "Port Scanning": 198
+  },
+  "03-18": {
+   "Denial of Service": 1287786,
+   "None": 5085424,
+   "Port Scanning": 198
+  },
+  "03-19": {
+   "Denial of Service": 1297004,
+   "None": 1661764,
+   "Port Scanning": 465907
+  },
+  "03-20": {
+   "Denial of Service": 1192519,
+   "None": 1033881,
+   "Port Scanning": 291302
+  }
+ },
+ "day_by_class_1pct": {
+  "03-15": {
+   "Denial of Service": 516,
+   "None": 13221,
+   "Port Scanning": 16648
+  },
+  "03-16": {
+   "Denial of Service": 217,
+   "None": 14487,
+   "Port Scanning": 17364
+  },
+  "03-17": {
+   "Denial of Service": 12672,
+   "None": 44983,
+   "Port Scanning": 2
+  },
+  "03-18": {
+   "Denial of Service": 13049,
+   "None": 51007,
+   "Port Scanning": 0
+  },
+  "03-19": {
+   "Denial of Service": 13094,
+   "None": 16862,
+   "Port Scanning": 4728
+  },
+  "03-20": {
+   "Denial of Service": 11799,
+   "None": 10198,
+   "Port Scanning": 2896
+  }
+ },
+ "lodo_1pct": [
+  {
+   "test_days": [
+    "03-15"
+   ],
+   "train": {
+    "Denial of Service": 50831,
+    "None": 137537,
+    "Port Scanning": 24990
+   },
+   "test": {
+    "Denial of Service": 516,
+    "None": 13221,
+    "Port Scanning": 16648
+   },
+   "classes_missing_in_train": [],
+   "classes_missing_in_test": []
+  },
+  {
+   "test_days": [
+    "03-16"
+   ],
+   "train": {
+    "Denial of Service": 51130,
+    "None": 136271,
+    "Port Scanning": 24274
+   },
+   "test": {
+    "Denial of Service": 217,
+    "None": 14487,
+    "Port Scanning": 17364
+   },
+   "classes_missing_in_train": [],
+   "classes_missing_in_test": []
+  },
+  {
+   "test_days": [
+    "03-17"
+   ],
+   "train": {
+    "Denial of Service": 38675,
+    "None": 105775,
+    "Port Scanning": 41636
+   },
+   "test": {
+    "Denial of Service": 12672,
+    "None": 44983,
+    "Port Scanning": 2
+   },
+   "classes_missing_in_train": [],
+   "classes_missing_in_test": []
+  },
+  {
+   "test_days": [
+    "03-18"
+   ],
+   "train": {
+    "Denial of Service": 38298,
+    "None": 99751,
+    "Port Scanning": 41638
+   },
+   "test": {
+    "Denial of Service": 13049,
+    "None": 51007,
+    "Port Scanning": 0
+   },
+   "classes_missing_in_train": [],
+   "classes_missing_in_test": [
+    "Port Scanning"
+   ]
+  },
+  {
+   "test_days": [
+    "03-19"
+   ],
+   "train": {
+    "Denial of Service": 38253,
+    "None": 133896,
+    "Port Scanning": 36910
+   },
+   "test": {
+    "Denial of Service": 13094,
+    "None": 16862,
+    "Port Scanning": 4728
+   },
+   "classes_missing_in_train": [],
+   "classes_missing_in_test": []
+  },
+  {
+   "test_days": [
+    "03-20"
+   ],
+   "train": {
+    "Denial of Service": 39548,
+    "None": 140560,
+    "Port Scanning": 38742
+   },
+   "test": {
+    "Denial of Service": 11799,
+    "None": 10198,
+    "Port Scanning": 2896
+   },
+   "classes_missing_in_train": [],
+   "classes_missing_in_test": []
+  }
+ ],
+ "lodo_full": [
+  {
+   "test_days": [
+    "03-15"
+   ],
+   "train": {
+    "Denial of Service": 5087919,
+    "None": 13732504,
+    "Port Scanning": 2511824
+   },
+   "test": {
+    "Denial of Service": 51054,
+    "None": 1316826,
+    "Port Scanning": 1658370
+   },
+   "classes_missing_in_train": [],
+   "classes_missing_in_test": []
+  },
+  {
+   "test_days": [
+    "03-16"
+   ],
+   "train": {
+    "Denial of Service": 5114551,
+    "None": 13600693,
+    "Port Scanning": 2415975
+   },
+   "test": {
+    "Denial of Service": 24422,
+    "None": 1448637,
+    "Port Scanning": 1754219
+   },
+   "classes_missing_in_train": [],
+   "classes_missing_in_test": []
+  },
+  {
+   "test_days": [
+    "03-17"
+   ],
+   "train": {
+    "Denial of Service": 3852785,
+    "None": 10546532,
+    "Port Scanning": 4169996
+   },
+   "test": {
+    "Denial of Service": 1286188,
+    "None": 4502798,
+    "Port Scanning": 198
+   },
+   "classes_missing_in_train": [],
+   "classes_missing_in_test": []
+  },
+  {
+   "test_days": [
+    "03-18"
+   ],
+   "train": {
+    "Denial of Service": 3851187,
+    "None": 9963906,
+    "Port Scanning": 4169996
+   },
+   "test": {
+    "Denial of Service": 1287786,
+    "None": 5085424,
+    "Port Scanning": 198
+   },
+   "classes_missing_in_train": [],
+   "classes_missing_in_test": []
+  },
+  {
+   "test_days": [
+    "03-19"
+   ],
+   "train": {
+    "Denial of Service": 3841969,
+    "None": 13387566,
+    "Port Scanning": 3704287
+   },
+   "test": {
+    "Denial of Service": 1297004,
+    "None": 1661764,
+    "Port Scanning": 465907
+   },
+   "classes_missing_in_train": [],
+   "classes_missing_in_test": []
+  },
+  {
+   "test_days": [
+    "03-20"
+   ],
+   "train": {
+    "Denial of Service": 3946454,
+    "None": 14015449,
+    "Port Scanning": 3878892
+   },
+   "test": {
+    "Denial of Service": 1192519,
+    "None": 1033881,
+    "Port Scanning": 291302
+   },
+   "classes_missing_in_train": [],
+   "classes_missing_in_test": []
+  }
+ ],
+ "blocked2_1pct": [
+  {
+   "test_days": [
+    "03-15",
+    "03-16"
+   ],
+   "train": {
+    "Denial of Service": 50614,
+    "None": 123050,
+    "Port Scanning": 7626
+   },
+   "test": {
+    "Denial of Service": 733,
+    "None": 27708,
+    "Port Scanning": 34012
+   },
+   "classes_missing_in_train": [],
+   "classes_missing_in_test": []
+  },
+  {
+   "test_days": [
+    "03-17",
+    "03-18"
+   ],
+   "train": {
+    "Denial of Service": 25626,
+    "None": 54768,
+    "Port Scanning": 41636
+   },
+   "test": {
+    "Denial of Service": 25721,
+    "None": 95990,
+    "Port Scanning": 2
+   },
+   "classes_missing_in_train": [],
+   "classes_missing_in_test": []
+  },
+  {
+   "test_days": [
+    "03-19",
+    "03-20"
+   ],
+   "train": {
+    "Denial of Service": 26454,
+    "None": 123698,
+    "Port Scanning": 34014
+   },
+   "test": {
+    "Denial of Service": 24893,
+    "None": 27060,
+    "Port Scanning": 7624
+   },
+   "classes_missing_in_train": [],
+   "classes_missing_in_test": []
+  }
+ ],
+ "cross_day_flow_id_range_overlaps": [],
+ "file_ranges": [
+  {
+   "SOURCE_FILE": "dos-03-15-2022-15-44-32.csv",
+   "fid_min": 334627641.0,
+   "fid_max": 334778334.0,
+   "fs_min": 1647344534.0,
+   "fs_max": 1647345539.0,
+   "day": "03-15",
+   "cls": "Denial of Service"
+  },
+  {
+   "SOURCE_FILE": "dos-03-16-2022-13-45-18.csv",
+   "fid_min": 340458429.0,
+   "fid_max": 341049130.0,
+   "fs_min": 1647421202.0,
+   "fs_max": 1647421476.0,
+   "day": "03-16",
+   "cls": "Denial of Service"
+  },
+  {
+   "SOURCE_FILE": "dos-03-17-2022-16-22-53.csv",
+   "fid_min": 355009472.0,
+   "fid_max": 357327612.0,
+   "fs_min": 1647507602.0,
+   "fs_max": 1647518401.0,
+   "day": "03-17",
+   "cls": "Denial of Service"
+  },
+  {
+   "SOURCE_FILE": "dos-03-18-2022-19-27-05.csv",
+   "fid_min": 361516696.0,
+   "fid_max": 363925556.0,
+   "fs_min": 1647594001.0,
+   "fs_max": 1647604801.0,
+   "day": "03-18",
+   "cls": "Denial of Service"
+  },
+  {
+   "SOURCE_FILE": "dos-03-19-2022-20-01-53.csv",
+   "fid_min": 367609933.0,
+   "fid_max": 369520247.0,
+   "fs_min": 1647680401.0,
+   "fs_max": 1647691201.0,
+   "day": "03-19",
+   "cls": "Denial of Service"
+  },
+  {
+   "SOURCE_FILE": "dos-03-20-2022-14-27-54.csv",
+   "fid_min": 372336673.0,
+   "fid_max": 374190053.0,
+   "fs_min": 1647766802.0,
+   "fs_max": 1647777601.0,
+   "day": "03-20",
+   "cls": "Denial of Service"
+  },
+  {
+   "SOURCE_FILE": "normal-03-15-2022-15-43-44.csv",
+   "fid_min": 318480847.0,
+   "fid_max": 335799979.0,
+   "fs_min": 1647329743.0,
+   "fs_max": 1647355185.0,
+   "day": "03-15",
+   "cls": "None"
+  },
+  {
+   "SOURCE_FILE": "normal-03-16-2022-13-44-27.csv",
+   "fid_min": 336920034.0,
+   "fid_max": 341047570.0,
+   "fs_min": 1647373001.0,
+   "fs_max": 1647421479.0,
+   "day": "03-16",
+   "cls": "None"
+  },
+  {
+   "SOURCE_FILE": "normal-03-17-2022-16-21-30.csv",
+   "fid_min": 350791879.0,
+   "fid_max": 358467770.0,
+   "fs_min": 1647434727.0,
+   "fs_max": 1647530078.0,
+   "day": "03-17",
+   "cls": "None"
+  },
+  {
+   "SOURCE_FILE": "normal-03-18-2022-19-17-31.csv",
+   "fid_min": 359253747.0,
+   "fid_max": 365293597.0,
+   "fs_min": 1647542830.0,
+   "fs_max": 1647622070.0,
+   "day": "03-18",
+   "cls": "None"
+  },
+  {
+   "SOURCE_FILE": "normal-03-18-2022-19-25-48.csv",
+   "fid_min": 358467780.0,
+   "fid_max": 365490805.0,
+   "fs_min": 1647529991.0,
+   "fs_max": 1647626585.0,
+   "day": "03-18",
+   "cls": "None"
+  },
+  {
+   "SOURCE_FILE": "normal-03-19-2022-20-01-16.csv",
+   "fid_min": 367097465.0,
+   "fid_max": 370553555.0,
+   "fs_min": 1647674662.0,
+   "fs_max": 1647716221.0,
+   "day": "03-19",
+   "cls": "None"
+  },
+  {
+   "SOURCE_FILE": "normal-03-20-2022-14-27-30.csv",
+   "fid_min": 371739277.0,
+   "fid_max": 374376265.0,
+   "fs_min": 1647751998.0,
+   "fs_max": 1647782652.0,
+   "day": "03-20",
+   "cls": "None"
+  },
+  {
+   "SOURCE_FILE": "portscanning-03-15-2022-15-44-06.csv",
+   "fid_min": 318600699.0,
+   "fid_max": 320356238.0,
+   "fs_min": 1647331202.0,
+   "fs_max": 1647332373.0,
+   "day": "03-15",
+   "cls": "Port Scanning"
+  },
+  {
+   "SOURCE_FILE": "portscanning-03-16-2022-13-44-50.csv",
+   "fid_min": 339014093.0,
+   "fid_max": 341049091.0,
+   "fs_min": 1647418816.0,
+   "fs_max": 1647421480.0,
+   "day": "03-16",
+   "cls": "Port Scanning"
+  },
+  {
+   "SOURCE_FILE": "portscanning-03-17-2022-16-22-53.csv",
+   "fid_min": 354862970.0,
+   "fid_max": 356197167.0,
+   "fs_min": 1647505914.0,
+   "fs_max": 1647513374.0,
+   "day": "03-17",
+   "cls": "Port Scanning"
+  },
+  {
+   "SOURCE_FILE": "portscanning-03-18-2022-19-27-05.csv",
+   "fid_min": 361323105.0,
+   "fid_max": 362763728.0,
+   "fs_min": 1647592252.0,
+   "fs_max": 1647599895.0,
+   "day": "03-18",
+   "cls": "Port Scanning"
+  },
+  {
+   "SOURCE_FILE": "portscanning-03-19-2022-20-01-45.csv",
+   "fid_min": 367246939.0,
+   "fid_max": 368704436.0,
+   "fs_min": 1647678661.0,
+   "fs_max": 1647687300.0,
+   "day": "03-19",
+   "cls": "Port Scanning"
+  },
+  {
+   "SOURCE_FILE": "portscanning-03-20-2022-14-27-49.csv",
+   "fid_min": 372176879.0,
+   "fid_max": 373409608.0,
+   "fs_min": 1647765082.0,
+   "fs_max": 1647773700.0,
+   "day": "03-20",
+   "cls": "Port Scanning"
+  }
+ ],
+ "same_day_class_range_overlaps": [
+  {
+   "day": "03-15",
+   "a": "Denial of Service",
+   "b": "None",
+   "FIRST_SWITCHED_range_overlap_raw_units": 1005.0
+  },
+  {
+   "day": "03-15",
+   "a": "Denial of Service",
+   "b": "Port Scanning",
+   "FIRST_SWITCHED_range_overlap_raw_units": 0.0
+  },
+  {
+   "day": "03-15",
+   "a": "None",
+   "b": "Port Scanning",
+   "FIRST_SWITCHED_range_overlap_raw_units": 1171.0
+  },
+  {
+   "day": "03-16",
+   "a": "Denial of Service",
+   "b": "None",
+   "FIRST_SWITCHED_range_overlap_raw_units": 274.0
+  },
+  {
+   "day": "03-16",
+   "a": "Denial of Service",
+   "b": "Port Scanning",
+   "FIRST_SWITCHED_range_overlap_raw_units": 274.0
+  },
+  {
+   "day": "03-16",
+   "a": "None",
+   "b": "Port Scanning",
+   "FIRST_SWITCHED_range_overlap_raw_units": 2663.0
+  },
+  {
+   "day": "03-17",
+   "a": "Denial of Service",
+   "b": "None",
+   "FIRST_SWITCHED_range_overlap_raw_units": 10799.0
+  },
+  {
+   "day": "03-17",
+   "a": "Denial of Service",
+   "b": "Port Scanning",
+   "FIRST_SWITCHED_range_overlap_raw_units": 5772.0
+  },
+  {
+   "day": "03-17",
+   "a": "None",
+   "b": "Port Scanning",
+   "FIRST_SWITCHED_range_overlap_raw_units": 7460.0
+  },
+  {
+   "day": "03-18",
+   "a": "Denial of Service",
+   "b": "None",
+   "FIRST_SWITCHED_range_overlap_raw_units": 10800.0
+  },
+  {
+   "day": "03-18",
+   "a": "Denial of Service",
+   "b": "Port Scanning",
+   "FIRST_SWITCHED_range_overlap_raw_units": 5894.0
+  },
+  {
+   "day": "03-18",
+   "a": "None",
+   "b": "Port Scanning",
+   "FIRST_SWITCHED_range_overlap_raw_units": 7643.0
+  },
+  {
+   "day": "03-19",
+   "a": "Denial of Service",
+   "b": "None",
+   "FIRST_SWITCHED_range_overlap_raw_units": 10800.0
+  },
+  {
+   "day": "03-19",
+   "a": "Denial of Service",
+   "b": "Port Scanning",
+   "FIRST_SWITCHED_range_overlap_raw_units": 6899.0
+  },
+  {
+   "day": "03-19",
+   "a": "None",
+   "b": "Port Scanning",
+   "FIRST_SWITCHED_range_overlap_raw_units": 8639.0
+  },
+  {
+   "day": "03-20",
+   "a": "Denial of Service",
+   "b": "None",
+   "FIRST_SWITCHED_range_overlap_raw_units": 10799.0
+  },
+  {
+   "day": "03-20",
+   "a": "Denial of Service",
+   "b": "Port Scanning",
+   "FIRST_SWITCHED_range_overlap_raw_units": 6898.0
+  },
+  {
+   "day": "03-20",
+   "a": "None",
+   "b": "Port Scanning",
+   "FIRST_SWITCHED_range_overlap_raw_units": 8618.0
+  }
+ ],
+ "exploratory_epoch_day_vs_filename_day": {
+  "overall_agreement": 0.9000401629845122,
+  "by_file": {
+   "dos-03-15-2022-15-44-32.csv": 1.0,
+   "dos-03-16-2022-13-45-18.csv": 1.0,
+   "dos-03-17-2022-16-22-53.csv": 1.0,
+   "dos-03-18-2022-19-27-05.csv": 1.0,
+   "dos-03-19-2022-20-01-53.csv": 1.0,
+   "dos-03-20-2022-14-27-54.csv": 1.0,
+   "normal-03-15-2022-15-43-44.csv": 1.0,
+   "normal-03-16-2022-13-44-27.csv": 0.9696,
+   "normal-03-17-2022-16-21-30.csv": 0.6572,
+   "normal-03-18-2022-19-17-31.csv": 0.7508,
+   "normal-03-18-2022-19-25-48.csv": 0.939,
+   "normal-03-19-2022-20-01-16.csv": 1.0,
+   "normal-03-20-2022-14-27-30.csv": 1.0,
+   "portscanning-03-15-2022-15-44-06.csv": 1.0,
+   "portscanning-03-16-2022-13-44-50.csv": 1.0,
+   "portscanning-03-17-2022-16-22-53.csv": 1.0,
+   "portscanning-03-18-2022-19-27-05.csv": 1.0,
+   "portscanning-03-19-2022-20-01-45.csv": 1.0,
+   "portscanning-03-20-2022-14-27-49.csv": 1.0
+  },
+  "note": "Exploratory; FIRST_SWITCHED is not treated as validated calendar time."
+ }
+}

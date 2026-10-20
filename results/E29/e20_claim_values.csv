@@ -1,0 +1,72 @@
+﻿claim_id,quantity,value,source
+C4,"E6 within-condition pairwise tau_b, per-condition means",0.7994–0.9526 (n=8),seedwise_similarity.csv primary
+C4,"E6 within-condition pairwise tau_b, all 24 pairs",0.7429–0.9733 (n=24),seedwise_similarity.csv primary
+C4,"E6 pairwise tau_b, S1 joint-zero removed, all 24 pairs",0.6450–0.9608 (n=24),seedwise_similarity.csv S1
+C4,"E6 pairwise tau_b, S1, per-condition means",0.7229–0.9303 (n=8),seedwise_similarity.csv S1
+C4,"E6 random pairs tau_b, S2 common rows",0.7555–0.9733 (n=12),seedwise_similarity.csv S2
+C4,"E9 within-condition pairwise tau_b, all 10 pairs",0.8627–0.9706 (n=10),seedwise_similarity.csv primary
+C4,"E9 pairwise tau_b, S1, all 10 pairs",0.7941–0.9559 (n=10),seedwise_similarity.csv S1
+C4,all 34 pairs tau_b primary,0.7429–0.9733 (n=34),seedwise_similarity.csv primary
+C4,all 34 pairs tau_b S1,0.6450–0.9608 (n=34),seedwise_similarity.csv S1
+C4,all 34 pairs top-5 overlap (primary),4.0000–5.0000 (n=34),seedwise_similarity.csv primary
+C5,"P1 vs P2 (random vs fold 03-19), E6 same-seed tau_b primary",0.7806–0.9733 (n=12),seedmatched_cross_condition.csv
+C5,"P1 vs P2 (random vs fold 03-19), E6 same-seed tau_b S1",0.6863–0.9608 (n=12),seedmatched_cross_condition.csv
+C5,P1 vs P2 (random vs fold 03-19): E6|random|RF|ALL26|0 vs E6|fold|RF|ALL26|0,0.8433,seedmatched_cross_condition.csv
+C5,P1 vs P2 (random vs fold 03-19): E6|random|RF|ALL26_M4|0 vs E6|fold|RF|ALL26_M4|0,0.8756,seedmatched_cross_condition.csv
+C5,P1 vs P2 (random vs fold 03-19): E6|random|LGBM|ALL26|0 vs E6|fold|LGBM|ALL26|0,0.8349,seedmatched_cross_condition.csv
+C5,P1 vs P2 (random vs fold 03-19): E6|random|LGBM|ALL26_M4|0 vs E6|fold|LGBM|ALL26_M4|0,0.8667,seedmatched_cross_condition.csv
+C5,P1 vs P2 (random vs fold 03-19): E6|random|RF|ALL26|1 vs E6|fold|RF|ALL26|1,0.7806,seedmatched_cross_condition.csv
+C5,P1 vs P2 (random vs fold 03-19): E6|random|RF|ALL26_M4|1 vs E6|fold|RF|ALL26_M4|1,0.7867,seedmatched_cross_condition.csv
+C5,P1 vs P2 (random vs fold 03-19): E6|random|LGBM|ALL26|1 vs E6|fold|LGBM|ALL26|1,0.864,seedmatched_cross_condition.csv
+C5,P1 vs P2 (random vs fold 03-19): E6|random|LGBM|ALL26_M4|1 vs E6|fold|LGBM|ALL26_M4|1,0.9733,seedmatched_cross_condition.csv
+C5,P1 vs P2 (random vs fold 03-19): E6|random|RF|ALL26|2 vs E6|fold|RF|ALL26|2,0.8495,seedmatched_cross_condition.csv
+C5,P1 vs P2 (random vs fold 03-19): E6|random|RF|ALL26_M4|2 vs E6|fold|RF|ALL26_M4|2,0.8756,seedmatched_cross_condition.csv
+C5,P1 vs P2 (random vs fold 03-19): E6|random|LGBM|ALL26|2 vs E6|fold|LGBM|ALL26|2,0.8768,seedmatched_cross_condition.csv
+C5,P1 vs P2 (random vs fold 03-19): E6|random|LGBM|ALL26_M4|2 vs E6|fold|LGBM|ALL26_M4|2,0.84,seedmatched_cross_condition.csv
+C6,"RF vs LGBM, E6 same-seed tau_b primary",0.4770–0.6533 (n=12),seedmatched_cross_condition.csv
+C6,"RF vs LGBM, E6 same-seed tau_b S1",0.3037–0.5206 (n=12),seedmatched_cross_condition.csv
+C6,RF vs LGBM: E6|random|RF|ALL26|0 vs E6|random|LGBM|ALL26|0,0.489,seedmatched_cross_condition.csv
+C6,RF vs LGBM: E6|random|RF|ALL26_M4|0 vs E6|random|LGBM|ALL26_M4|0,0.5467,seedmatched_cross_condition.csv
+C6,RF vs LGBM: E6|fold|RF|ALL26|0 vs E6|fold|LGBM|ALL26|0,0.5331,seedmatched_cross_condition.csv
+C6,RF vs LGBM: E6|fold|RF|ALL26_M4|0 vs E6|fold|LGBM|ALL26_M4|0,0.5378,seedmatched_cross_condition.csv
+C6,RF vs LGBM: E6|random|RF|ALL26|1 vs E6|random|LGBM|ALL26|1,0.636,seedmatched_cross_condition.csv
+C6,RF vs LGBM: E6|random|RF|ALL26_M4|1 vs E6|random|LGBM|ALL26_M4|1,0.6533,seedmatched_cross_condition.csv
+C6,RF vs LGBM: E6|fold|RF|ALL26|1 vs E6|fold|LGBM|ALL26|1,0.5331,seedmatched_cross_condition.csv
+C6,RF vs LGBM: E6|fold|RF|ALL26_M4|1 vs E6|fold|LGBM|ALL26_M4|1,0.5556,seedmatched_cross_condition.csv
+C6,RF vs LGBM: E6|random|RF|ALL26|2 vs E6|random|LGBM|ALL26|2,0.477,seedmatched_cross_condition.csv
+C6,RF vs LGBM: E6|random|RF|ALL26_M4|2 vs E6|random|LGBM|ALL26_M4|2,0.5733,seedmatched_cross_condition.csv
+C6,RF vs LGBM: E6|fold|RF|ALL26|2 vs E6|fold|LGBM|ALL26|2,0.5205,seedmatched_cross_condition.csv
+C6,RF vs LGBM: E6|fold|RF|ALL26_M4|2 vs E6|fold|LGBM|ALL26_M4|2,0.5733,seedmatched_cross_condition.csv
+C7,"RF M4 vs M5_SRC same-seed tau_b primary (fold+random, seeds 0-2)",0.8824–0.9608 (n=6),seedmatched_cross_condition.csv
+C7,RF M4 vs M5_SRC same-seed tau_b S1,0.8235–0.9412 (n=6),seedmatched_cross_condition.csv
+C7,E6|random|RF|ALL26_M4|0 vs E9|random|RF|ALL26_M5_SRC|0,0.9608,seedmatched_cross_condition.csv
+C7,E6|fold|RF|ALL26_M4|0 vs E9|fold|RF|ALL26_M5_SRC|0,0.9314,seedmatched_cross_condition.csv
+C7,E6|random|RF|ALL26_M4|1 vs E9|random|RF|ALL26_M5_SRC|1,0.902,seedmatched_cross_condition.csv
+C7,E6|fold|RF|ALL26_M4|1 vs E9|fold|RF|ALL26_M5_SRC|1,0.8824,seedmatched_cross_condition.csv
+C7,E6|random|RF|ALL26_M4|2 vs E9|random|RF|ALL26_M5_SRC|2,0.9608,seedmatched_cross_condition.csv
+C7,E6|fold|RF|ALL26_M4|2 vs E9|fold|RF|ALL26_M5_SRC|2,0.9412,seedmatched_cross_condition.csv
+C9,RF seed 0: same-seed P1-P2 tau_b M4 -> M5_SRC,0.8756 -> 0.9706,seedmatched_cross_condition.csv
+C9,RF seed 1: same-seed P1-P2 tau_b M4 -> M5_SRC,0.7867 -> 0.8627,seedmatched_cross_condition.csv
+C9,RF seed 2: same-seed P1-P2 tau_b M4 -> M5_SRC,0.8756 -> 0.9216,seedmatched_cross_condition.csv
+C9,LGBM seed 0: same-seed P1-P2 tau_b M4 -> M5_SRC,0.8667 -> 0.9314,seedmatched_cross_condition.csv
+C9,LGBM seed 2: same-seed P1-P2 tau_b M4 -> M5_SRC,0.8400 -> 0.8824,seedmatched_cross_condition.csv
+C10,"LGBM fold M4 vs M5_SRC same-seed tau_b, seed 0",0.8431,seedmatched_cross_condition.csv
+C10,"LGBM fold M4 vs M5_SRC same-seed tau_b, seed 2",0.8039,seedmatched_cross_condition.csv
+C8,"LGBM fold M4 pooled share FLOW_DURATION (seeds 0,2)",0.807,seedwise_shares_per_run.csv
+C8,"LGBM fold M4 pooled share L4_SRC_PORT (seeds 0,2)",0.1837,seedwise_shares_per_run.csv
+C8,"LGBM fold M4 pooled max other share (seeds 0,2)",0.0043,seedwise_shares_per_run.csv
+C8,"pooled shares FLOW_DURATION / L4_SRC_PORT (seeds 0,1,2)",0.8045 / 0.1834,seedwise_shares_per_run.csv
+C8,LGBM fold M4 seed 1 share FLOW_DURATION_MILLISECONDS,0.043,seedwise_shares_per_run.csv
+C8,LGBM fold M4 seed 1 share L4_DST_PORT,0.196,seedwise_shares_per_run.csv
+C8,LGBM fold M4 seed 1 share TCP_WIN_SCALE_IN,0.1379,seedwise_shares_per_run.csv
+C8,LGBM fold M4 seed 1 share TCP_WIN_MSS_IN,0.1294,seedwise_shares_per_run.csv
+C8,LGBM fold M4 seed 1 share L4_SRC_PORT,0.085,seedwise_shares_per_run.csv
+C8/C12,LGBM fold M4 seeds 0-1: totals / ratio / TVD / tau_b,1194.76 vs 5.61 / 212.9 / 0.865 / 0.8667,seedwise_share_comparison.csv + seedwise_similarity.csv
+C8/C12,LGBM fold M4 seeds 0-2: totals / ratio / TVD / tau_b,1194.76 vs 521.41 / 2.3 / 0.080 / 0.9733,seedwise_share_comparison.csv + seedwise_similarity.csv
+C8/C12,LGBM fold M4 seeds 1-2: totals / ratio / TVD / tau_b,5.61 vs 521.41 / 92.9 / 0.859 / 0.8578,seedwise_share_comparison.csv + seedwise_similarity.csv
+C12,all other 31 pairs: TVD of shares,0.0343–0.1071 (n=31),seedwise_share_comparison.csv
+C12,all other 31 pairs: magnitude ratio,1.0009–1.0393 (n=31),seedwise_share_comparison.csv
+C10,seed 0: FLOW_DURATION share M4 -> M5_SRC,0.8313 -> 0.0395,seedwise_shares_per_run.csv
+C10,seed 0: top-1 feature M5_SRC (share),TCP_WIN_MSS_IN (0.1894),seedwise_shares_per_run.csv
+C10,seed 2: FLOW_DURATION share M4 -> M5_SRC,0.7515 -> 0.0499,seedwise_shares_per_run.csv
+C10,seed 2: top-1 feature M5_SRC (share),TCP_WIN_MSS_IN (0.1611),seedwise_shares_per_run.csv

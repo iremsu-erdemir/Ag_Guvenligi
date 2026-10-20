@@ -1,0 +1,6 @@
+rows: 243743 | classes: {'None': 150758, 'Denial of Service': 51347, 'Port Scanning': 41638}
+seed 0: n_test=73123 sha=245e102b7ed57453 recorded=['245e102b7ed57453'] match=True
+seed 1: n_test=73123 sha=89ba0006f59872fc recorded=['89ba0006f59872fc'] match=True
+seed 2: n_test=73123 sha=9c21be40d913a802 recorded=['9c21be40d913a802'] match=True
+seed 3: n_test=73123 sha=81a1cc01541fa4e6 recorded=['81a1cc01541fa4e6'] match=True
+seed 4: n_test=73123 sha=cbbd0079259874ac recorded=['cbbd0079259874ac'] match=True

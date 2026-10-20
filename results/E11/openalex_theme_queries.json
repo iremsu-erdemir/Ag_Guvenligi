@@ -1,0 +1,862 @@
+{
+ "T1 RoEduNet-SIMARGL2021": {
+  "query": "RoEduNet-SIMARGL2021",
+  "hits": [
+   {
+    "title": "The Proposition and Evaluation of the RoEduNet-SIMARGL2021 Network Intrusion Detection Dataset",
+    "year": 2021,
+    "doi": "https://doi.org/10.3390/s21134319",
+    "type": "article",
+    "venue": "Sensors",
+    "oa_url": "https://www.mdpi.com/1424-8220/21/13/4319/pdf",
+    "cited": 49,
+    "count": 41
+   },
+   {
+    "title": "Ensemble-IDS: An Ensemble Learning Framework for Enhancing AI-Based Network Intrusion Detection Tasks",
+    "year": 2025,
+    "doi": "https://doi.org/10.3390/app151910579",
+    "type": "article",
+    "venue": "Applied Sciences",
+    "oa_url": "https://www.mdpi.com/2076-3417/15/19/10579/pdf?version=1759230581",
+    "cited": 9,
+    "count": 41
+   },
+   {
+    "title": "A comparative analysis of DNN-based white-box explainable AI methods in network security",
+    "year": 2025,
+    "doi": "https://doi.org/10.1186/s13635-025-00201-x",
+    "type": "article",
+    "venue": "EURASIP Journal on Information Security",
+    "oa_url": "https://jis-eurasipjournals.springeropen.com/counter/pdf/10.1186/s13635-025-00201-x",
+    "cited": 16,
+    "count": 41
+   },
+   {
+    "title": "A Comprehensive Comparative Study of Individual ML Models and Ensemble Strategies for Network Intrusion Detection Systems",
+    "year": 2024,
+    "doi": "https://doi.org/10.21203/rs.3.rs-4862611/v1",
+    "type": "preprint",
+    "venue": "Research Square",
+    "oa_url": "https://www.researchsquare.com/article/rs-4862611/latest.pdf",
+    "cited": 8,
+    "count": 41
+   },
+   {
+    "title": "A Comparative Analysis of DNN-based White-Box Explainable AI Methods in Network Security",
+    "year": 2024,
+    "doi": "https://doi.org/10.21203/rs.3.rs-4790512/v1",
+    "type": "preprint",
+    "venue": "Research Square",
+    "oa_url": "https://doi.org/10.21203/rs.3.rs-4790512/v1",
+    "cited": 1,
+    "count": 41
+   },
+   {
+    "title": "A Two-Level Ensemble Learning Framework for Enhancing Network Intrusion Detection Systems",
+    "year": 2024,
+    "doi": "https://doi.org/10.1109/access.2024.3407029",
+    "type": "article",
+    "venue": "IEEE Access",
+    "oa_url": "https://doi.org/10.1109/access.2024.3407029",
+    "cited": 35,
+    "count": 41
+   },
+   {
+    "title": "XAI-based Approach to Enhance Transmission Efficiency of Packets in Wireless Networks",
+    "year": 2026,
+    "doi": "https://doi.org/10.1007/978-3-032-24929-6_38",
+    "type": "conference-paper",
+    "venue": "Lecture notes in networks and systems",
+    "oa_url": null,
+    "cited": 0,
+    "count": 41
+   },
+   {
+    "title": "E-XAI: Evaluating Black-Box Explainable AI Frameworks for Network Intrusion Detection",
+    "year": 2024,
+    "doi": "https://doi.org/10.1109/access.2024.3365140",
+    "type": "article",
+    "venue": "IEEE Access",
+    "oa_url": "https://ieeexplore.ieee.org/ielx7/6287639/6514899/10433134.pdf",
+    "cited": 128,
+    "count": 41
+   },
+   {
+    "title": "Detection of abnormal network flow by the Distributive Aggregations Ensemble Algorithm",
+    "year": 2025,
+    "doi": "https://doi.org/10.62036/isd.2025.41",
+    "type": "conference-paper",
+    "venue": "Proceedings of the International Conference on Information Systems Development",
+    "oa_url": "https://aisel.aisnet.org/cgi/viewcontent.cgi?article=1713&context=isd2014",
+    "cited": 0,
+    "count": 41
+   },
+   {
+    "title": "XAI-Based Feature Selection for Improved Network Intrusion Detection Systems",
+    "year": 2026,
+    "doi": "https://doi.org/10.1109/ton.2026.3731893",
+    "type": "article",
+    "venue": "IEEE Transactions on Networking",
+    "oa_url": "https://arxiv.org/pdf/2410.10050",
+    "cited": 1,
+    "count": 41
+   },
+   {
+    "title": "AI-Powered Cyber Vigilance: Explainable Threat Detection for Next-Gen Security",
+    "year": 2025,
+    "doi": null,
+    "type": "article",
+    "venue": "International Journal of Environmental Sciences",
+    "oa_url": "https://theaspd.com/index.php/ijes/article/download/633/466",
+    "cited": 0,
+    "count": 41
+   },
+   {
+    "title": "VHS-22 – A Very Heterogeneous Set of Network Traffic Data for Threat Detection",
+    "year": 2022,
+    "doi": "https://doi.org/10.1145/3528580.3532843",
+    "type": "conference-paper",
+    "venue": null,
+    "oa_url": "https://dl.acm.org/doi/pdf/10.1145/3528580.3532843",
+    "cited": 14,
+    "count": 41
+   }
+  ]
+ },
+ "T2 Simargl2022": {
+  "query": "Simargl2022 intrusion detection",
+  "hits": [
+   {
+    "title": "CADAE: Cybercrime Attack Detection using Autoencoders based on Temporal Features",
+    "year": 2025,
+    "doi": "https://doi.org/10.22377/ajcse.v10i4.293",
+    "type": "paratext",
+    "venue": "Asian Journal of Computer Science Engineering",
+    "oa_url": "https://www.ajcse.info/index.php/ajcse/article/download/293/170",
+    "cited": 0,
+    "count": 4
+   },
+   {
+    "title": "Network intrusion datasets: A survey, limitations, and recommendations",
+    "year": 2025,
+    "doi": "https://doi.org/10.1016/j.cose.2025.104510",
+    "type": "article",
+    "venue": "Computers & Security",
+    "oa_url": "https://arxiv.org/pdf/2502.06688",
+    "cited": 43,
+    "count": 4
+   },
+   {
+    "title": "DDCATF: Deep Learning Approach for Detection of Cybercrime Activities Based on Temporal Features",
+    "year": 2023,
+    "doi": "https://doi.org/10.1109/icssas57918.2023.10331644",
+    "type": "conference-paper",
+    "venue": "International Conference on Self Sustainable Artificial Intelligence Systems (ICSSAS)",
+    "oa_url": null,
+    "cited": 6,
+    "count": 4
+   },
+   {
+    "title": "Assessing the Impact of a Supervised Classification Filter on Flow-based Hybrid Network Anomaly Detection",
+    "year": 2023,
+    "doi": "https://doi.org/10.48550/arxiv.2310.06656",
+    "type": "preprint",
+    "venue": "arXiv (Cornell University)",
+    "oa_url": "https://arxiv.org/pdf/2310.06656",
+    "cited": 0,
+    "count": 4
+   }
+  ]
+ },
+ "T3 XAI-IDS": {
+  "query": "XAI-IDS explainable intrusion detection Arreche",
+  "hits": [
+   {
+    "title": "E-XAI: Evaluating Black-Box Explainable AI Frameworks for Network Intrusion Detection",
+    "year": 2024,
+    "doi": "https://doi.org/10.1109/access.2024.3365140",
+    "type": "article",
+    "venue": "IEEE Access",
+    "oa_url": "https://ieeexplore.ieee.org/ielx7/6287639/6514899/10433134.pdf",
+    "cited": 128,
+    "count": 182
+   },
+   {
+    "title": "FRX-IDS: An explainable intrusion detection framework with tamper-evident alert evidence logging",
+    "year": 2026,
+    "doi": "https://doi.org/10.1016/j.array.2026.101089",
+    "type": "article",
+    "venue": "Array",
+    "oa_url": "https://www.sciencedirect.com/science/article/pii/S2590005626004121/pdf",
+    "cited": 0,
+    "count": 182
+   },
+   {
+    "title": "Explainable AI for Forensic Analysis: A Comparative Study of SHAP and LIME in Intrusion Detection Models",
+    "year": 2025,
+    "doi": "https://doi.org/10.3390/app15137329",
+    "type": "article",
+    "venue": "Applied Sciences",
+    "oa_url": "https://www.mdpi.com/2076-3417/15/13/7329/pdf?version=1751269850",
+    "cited": 97,
+    "count": 182
+   },
+   {
+    "title": "Explainable Artificial Intelligence (XAI) for Intelligent Intrusion Detection Systems and Threat Response Automation",
+    "year": 2026,
+    "doi": "https://doi.org/10.5120/ijca2026926262",
+    "type": "article",
+    "venue": "International Journal of Computer Applications",
+    "oa_url": "https://doi.org/10.5120/ijca2026926262",
+    "cited": 0,
+    "count": 182
+   },
+   {
+    "title": "Explainable AI (XAI) for Enhanced Cyber Threat Intelligence: Building Interpretable Intrusion Detection Systems",
+    "year": 2025,
+    "doi": "https://doi.org/10.71097/ijsat.v16.i4.9535",
+    "type": "article",
+    "venue": "International Journal on Science and Technology",
+    "oa_url": "https://www.ijsat.org/papers/2025/4/9535.pdf",
+    "cited": 2,
+    "count": 182
+   },
+   {
+    "title": "XAI-Based Feature Selection for Improved Network Intrusion Detection Systems",
+    "year": 2026,
+    "doi": "https://doi.org/10.1109/ton.2026.3731893",
+    "type": "article",
+    "venue": "IEEE Transactions on Networking",
+    "oa_url": "https://arxiv.org/pdf/2410.10050",
+    "cited": 1,
+    "count": 182
+   },
+   {
+    "title": "eXIoT-IDS framework for trustworthy and actionable IoT intrusion detection",
+    "year": 2026,
+    "doi": "https://doi.org/10.65112/tcmis.10034",
+    "type": "article",
+    "venue": "Transactions on Computational Modeling and Intelligent Systems",
+    "oa_url": "https://tcmis.org/index.php/files/article/download/34/16",
+    "cited": 1,
+    "count": 182
+   },
+   {
+    "title": "XAI-IDS: A Transparent and Interpretable Framework for Robust Cybersecurity Using Explainable Artificial Intelligence",
+    "year": 2025,
+    "doi": "https://doi.org/10.70470/shifra/2025/004",
+    "type": "article",
+    "venue": "Shifra.",
+    "oa_url": "https://peninsula-press.ae/Journals/index.php/SHIFRA/article/download/182/275",
+    "cited": 24,
+    "count": 182
+   },
+   {
+    "title": "EXPLAINABLE AI FOR TRUSTED INTRUSION DETECTION SYSTEM USING DEEP LEARNING",
+    "year": 2026,
+    "doi": "https://doi.org/10.34218/ijca_07_01_003",
+    "type": "article",
+    "venue": "International Journal of Computer Applications",
+    "oa_url": "https://doi.org/10.34218/ijca_07_01_003",
+    "cited": 0,
+    "count": 182
+   },
+   {
+    "title": "Explainable Deep Learning Intrusion Detection Framework for Securing IoT Environment",
+    "year": 2026,
+    "doi": "https://doi.org/10.70917/ijcisim-2026-4273",
+    "type": "article",
+    "venue": "International Journal of Computer Information Systems and Industrial Management Applications",
+    "oa_url": "https://cspub-ijcisim.org/index.php/ijcisim/article/download/4273/3440",
+    "cited": 0,
+    "count": 182
+   },
+   {
+    "title": "Evaluating machine learning-based intrusion detection systems with explainable AI: enhancing transparency and interpretability",
+    "year": 2025,
+    "doi": "https://doi.org/10.3389/fcomp.2025.1520741",
+    "type": "article",
+    "venue": "Frontiers in Computer Science",
+    "oa_url": "https://www.frontiersin.org/journals/computer-science/articles/10.3389/fcomp.2025.1520741/pdf",
+    "cited": 132,
+    "count": 182
+   },
+   {
+    "title": "XAI Optimization for Low-Latency Neural-Based Intrusion Detection Systems in Network Environments",
+    "year": 2025,
+    "doi": "https://doi.org/10.26565/2304-6201-2025-66-02",
+    "type": "article",
+    "venue": "Bulletin of V N Karazin Kharkiv National University series «Mathematical modeling Information technology Automated control systems»",
+    "oa_url": "https://periodicals.karazin.ua/mia/article/download/27721/24434",
+    "cited": 2,
+    "count": 182
+   }
+  ]
+ },
+ "T4 shortcut/contaminant/metadata": {
+  "query": "intrusion detection dataset shortcut contaminant metadata features",
+  "hits": [
+   {
+    "title": "Towards a minimum universal features set for IoT DDoS attack detection",
+    "year": 2025,
+    "doi": "https://doi.org/10.1186/s40537-025-01146-1",
+    "type": "article",
+    "venue": "Journal Of Big Data",
+    "oa_url": "https://journalofbigdata.springeropen.com/counter/pdf/10.1186/s40537-025-01146-1",
+    "cited": 9,
+    "count": 6
+   },
+   {
+    "title": "Castles Built on Sand: Observations from Classifying Academic Cybersecurity Datasets with Minimalist Methods",
+    "year": 2023,
+    "doi": "https://doi.org/10.5220/0011853300003482",
+    "type": "conference-paper",
+    "venue": "International Conference on Internet of Things, Big Data and Security (IoTBDS)",
+    "oa_url": "http://dx.doi.org/10.5220/0011853300003482",
+    "cited": 6,
+    "count": 6
+   },
+   {
+    "title": "Model-agnostic clean-label backdoor mitigation in cybersecurity environments",
+    "year": 2025,
+    "doi": "https://doi.org/10.1109/milcom64451.2025.11310745",
+    "type": "conference-paper",
+    "venue": "IEEE Military Communications Conference (MILCOM)",
+    "oa_url": "https://arxiv.org/pdf/2407.08159",
+    "cited": 2,
+    "count": 6
+   },
+   {
+    "title": "OFR13-02, Three-Dimensional Geological Mapping",
+    "year": 2013,
+    "doi": null,
+    "type": "conference-paper",
+    "venue": "University of Minnesota Digital Conservancy (University of Minnesota)",
+    "oa_url": "http://purl.umn.edu/159772",
+    "cited": 0,
+    "count": 6
+   },
+   {
+    "title": "Advanced Machine Learning Techniques for Time Series Analysis of Large-Scale, Real-World, Noisy Data",
+    "year": 2025,
+    "doi": null,
+    "type": "dissertation",
+    "venue": "DSpace VŠB-TUO (VŠB-TUO)",
+    "oa_url": "https://dspace.vsb.cz/bitstreams/3beb1c64-3227-4353-8c4a-0d40ff9fe437/download",
+    "cited": 0,
+    "count": 6
+   },
+   {
+    "title": "Navigating the muddy waters of bias in artificial intelligence research: Understanding divergent meanings and conceptions",
+    "year": 2025,
+    "doi": "https://doi.org/10.1016/j.techsoc.2025.103127",
+    "type": "article",
+    "venue": "Technology in Society",
+    "oa_url": "https://doi.org/10.1016/j.techsoc.2025.103127",
+    "cited": 6,
+    "count": 6
+   }
+  ]
+ },
+ "T5 port ablation": {
+  "query": "network intrusion detection destination port source port feature bias",
+  "hits": [
+   {
+    "title": "Feature extraction for machine learning-based intrusion detection in IoT networks",
+    "year": 2022,
+    "doi": "https://doi.org/10.1016/j.dcan.2022.08.012",
+    "type": "article",
+    "venue": "Digital Communications and Networks",
+    "oa_url": "https://www.sciencedirect.com/science/article/pii/S2352864822001754/pdf",
+    "cited": 202,
+    "count": 3771
+   },
+   {
+    "title": "Network intrusion detection using feature fusion with deep learning",
+    "year": 2023,
+    "doi": "https://doi.org/10.1186/s40537-023-00834-0",
+    "type": "article",
+    "venue": "Journal Of Big Data",
+    "oa_url": "https://journalofbigdata.springeropen.com/counter/pdf/10.1186/s40537-023-00834-0",
+    "cited": 70,
+    "count": 3771
+   },
+   {
+    "title": "Graph Neural Networks for Intrusion Detection: A Survey",
+    "year": 2023,
+    "doi": "https://doi.org/10.1109/access.2023.3275789",
+    "type": "article",
+    "venue": "IEEE Access",
+    "oa_url": "https://doi.org/10.1109/access.2023.3275789",
+    "cited": 234,
+    "count": 3771
+   },
+   {
+    "title": "A Survey of CNN-Based Network Intrusion Detection",
+    "year": 2022,
+    "doi": "https://doi.org/10.3390/app12168162",
+    "type": "article",
+    "venue": "Applied Sciences",
+    "oa_url": "https://www.mdpi.com/2076-3417/12/16/8162/pdf?version=1661216967",
+    "cited": 211,
+    "count": 3771
+   },
+   {
+    "title": "A Survey on Data-driven Network Intrusion Detection",
+    "year": 2021,
+    "doi": "https://doi.org/10.1145/3472753",
+    "type": "article",
+    "venue": "ACM Computing Surveys",
+    "oa_url": "https://dl.acm.org/doi/pdf/10.1145/3472753",
+    "cited": 189,
+    "count": 3771
+   },
+   {
+    "title": "Multi-Channel Deep Feature Learning for Intrusion Detection",
+    "year": 2020,
+    "doi": "https://doi.org/10.1109/access.2020.2980937",
+    "type": "article",
+    "venue": "IEEE Access",
+    "oa_url": "https://ieeexplore.ieee.org/ielx7/6287639/8948470/09036935.pdf",
+    "cited": 136,
+    "count": 3771
+   },
+   {
+    "title": "A multimodal hybrid parallel network intrusion detection model",
+    "year": 2023,
+    "doi": "https://doi.org/10.1080/09540091.2023.2227780",
+    "type": "article",
+    "venue": "Connection Science",
+    "oa_url": "https://www.tandfonline.com/doi/pdf/10.1080/09540091.2023.2227780?needAccess=true&role=button",
+    "cited": 135,
+    "count": 3771
+   },
+   {
+    "title": "Kitsune: An Ensemble of Autoencoders for Online Network Intrusion Detection",
+    "year": 2018,
+    "doi": "https://doi.org/10.14722/ndss.2018.23204",
+    "type": "conference-paper",
+    "venue": "Network and Distributed System Security Symposium",
+    "oa_url": "https://doi.org/10.14722/ndss.2018.23204",
+    "cited": 212,
+    "count": 3771
+   },
+   {
+    "title": "Feature Selection for Intrusion Detection Using Random Forest",
+    "year": 2016,
+    "doi": "https://doi.org/10.4236/jis.2016.73009",
+    "type": "article",
+    "venue": "Journal of Information Security",
+    "oa_url": "https://content.scirp.org/pdf/jis_2016040716244084.pdf",
+    "cited": 211,
+    "count": 3771
+   },
+   {
+    "title": "SHAP-Guided Feature Selection for Cross-Dataset Generalization in Network Intrusion Detection Systems",
+    "year": 2026,
+    "doi": "https://doi.org/10.1109/access.2026.3703481",
+    "type": "article",
+    "venue": "IEEE Access",
+    "oa_url": "https://doi.org/10.1109/access.2026.3703481",
+    "cited": 1,
+    "count": 3771
+   },
+   {
+    "title": "Network Intrusion Detection through Stacking Dilated Convolutional Autoencoders",
+    "year": 2017,
+    "doi": "https://doi.org/10.1155/2017/4184196",
+    "type": "article",
+    "venue": "Security and Communication Networks",
+    "oa_url": "http://downloads.hindawi.com/journals/scn/2017/4184196.pdf",
+    "cited": 169,
+    "count": 3771
+   },
+   {
+    "title": "Network Intrusion Detection: Based on Deep Hierarchical Network and Original Flow Data",
+    "year": 2019,
+    "doi": "https://doi.org/10.1109/access.2019.2905041",
+    "type": "article",
+    "venue": "IEEE Access",
+    "oa_url": "https://ieeexplore.ieee.org/ielx7/6287639/8600701/08672138.pdf",
+    "cited": 201,
+    "count": 3771
+   }
+  ]
+ },
+ "T6 split protocol": {
+  "query": "network intrusion detection random split temporal split evaluation bias",
+  "hits": [
+   {
+    "title": "A Survey of CNN-Based Network Intrusion Detection",
+    "year": 2022,
+    "doi": "https://doi.org/10.3390/app12168162",
+    "type": "article",
+    "venue": "Applied Sciences",
+    "oa_url": "https://www.mdpi.com/2076-3417/12/16/8162/pdf?version=1661216967",
+    "cited": 211,
+    "count": 8694
+   },
+   {
+    "title": "A Survey on Data-driven Network Intrusion Detection",
+    "year": 2021,
+    "doi": "https://doi.org/10.1145/3472753",
+    "type": "article",
+    "venue": "ACM Computing Surveys",
+    "oa_url": "https://dl.acm.org/doi/pdf/10.1145/3472753",
+    "cited": 189,
+    "count": 8694
+   },
+   {
+    "title": "Network Intrusion Detection: Based on Deep Hierarchical Network and Original Flow Data",
+    "year": 2019,
+    "doi": "https://doi.org/10.1109/access.2019.2905041",
+    "type": "article",
+    "venue": "IEEE Access",
+    "oa_url": "https://ieeexplore.ieee.org/ielx7/6287639/8600701/08672138.pdf",
+    "cited": 201,
+    "count": 8694
+   },
+   {
+    "title": "HCRNNIDS: Hybrid Convolutional Recurrent Neural Network-Based Network Intrusion Detection System",
+    "year": 2021,
+    "doi": "https://doi.org/10.3390/pr9050834",
+    "type": "article",
+    "venue": "Processes",
+    "oa_url": "https://www.mdpi.com/2227-9717/9/5/834/pdf?version=1621219313",
+    "cited": 330,
+    "count": 8694
+   },
+   {
+    "title": "A Stacking Ensemble for Network Intrusion Detection Using Heterogeneous Datasets",
+    "year": 2020,
+    "doi": "https://doi.org/10.1155/2020/4586875",
+    "type": "article",
+    "venue": "Security and Communication Networks",
+    "oa_url": "https://downloads.hindawi.com/journals/scn/2020/4586875.pdf",
+    "cited": 219,
+    "count": 8694
+   },
+   {
+    "title": "FlowTransformer: A transformer framework for flow-based network intrusion detection systems",
+    "year": 2023,
+    "doi": "https://doi.org/10.1016/j.eswa.2023.122564",
+    "type": "article",
+    "venue": "Expert Systems with Applications",
+    "oa_url": "https://doi.org/10.1016/j.eswa.2023.122564",
+    "cited": 217,
+    "count": 8694
+   },
+   {
+    "title": "A systematic literature review of methods and datasets for anomaly-based network intrusion detection",
+    "year": 2022,
+    "doi": "https://doi.org/10.1016/j.cose.2022.102675",
+    "type": "review",
+    "venue": "Computers & Security",
+    "oa_url": "https://www.sciencedirect.com/science/article/pii/S0167404822000736/pdf",
+    "cited": 356,
+    "count": 8694
+   },
+   {
+    "title": "Intelligent Cyber Attack Detection and Classification for Network-Based Intrusion Detection Systems",
+    "year": 2021,
+    "doi": "https://doi.org/10.3390/app11041674",
+    "type": "article",
+    "venue": "Applied Sciences",
+    "oa_url": "https://www.mdpi.com/2076-3417/11/4/1674/pdf?version=1614143659",
+    "cited": 139,
+    "count": 8694
+   },
+   {
+    "title": "Network Anomaly Intrusion Detection Based on Deep Learning Approach",
+    "year": 2023,
+    "doi": "https://doi.org/10.3390/s23042171",
+    "type": "article",
+    "venue": "Sensors",
+    "oa_url": "https://www.mdpi.com/1424-8220/23/4/2171/pdf?version=1676435717",
+    "cited": 107,
+    "count": 8694
+   },
+   {
+    "title": "Intrusion Detection System for Internet of Things Based on Temporal Convolution Neural Network and Efficient Feature Engineering",
+    "year": 2020,
+    "doi": "https://doi.org/10.1155/2020/6689134",
+    "type": "article",
+    "venue": "Wireless Communications and Mobile Computing",
+    "oa_url": "https://downloads.hindawi.com/journals/wcmc/2020/6689134.pdf",
+    "cited": 117,
+    "count": 8694
+   },
+   {
+    "title": "Towards Machine Learning Based Intrusion Detection in IoT Networks",
+    "year": 2021,
+    "doi": "https://doi.org/10.32604/cmc.2021.018466",
+    "type": "article",
+    "venue": "Computers, materials & continua/Computers, materials & continua (Print)",
+    "oa_url": "https://file.techscience.com/ueditor/files/cmc/TSP_CMC_69-2/TSP_CMC_18466/TSP_CMC_18466.pdf",
+    "cited": 145,
+    "count": 8694
+   },
+   {
+    "title": "Enhanced Network Intrusion Detection System",
+    "year": 2021,
+    "doi": "https://doi.org/10.3390/s21237835",
+    "type": "article",
+    "venue": "Sensors",
+    "oa_url": "https://www.mdpi.com/1424-8220/21/23/7835/pdf?version=1637894095",
+    "cited": 23,
+    "count": 8694
+   }
+  ]
+ },
+ "T7 SHAP stability shift": {
+  "query": "SHAP explanation stability intrusion detection distribution shift",
+  "hits": [
+   {
+    "title": "How Stable Are SHAP Explanations for Network Intrusion Detection? A Perturbation-Based Faithfulness Study",
+    "year": 2026,
+    "doi": "https://doi.org/10.5281/zenodo.21565595",
+    "type": "preprint",
+    "venue": "Zenodo (CERN European Organization for Nuclear Research)",
+    "oa_url": "https://doi.org/10.5281/zenodo.21565595",
+    "cited": 0,
+    "count": 1564
+   },
+   {
+    "title": "AERCF: What Survives Distribution Shift? An Empirical Evaluation of an Adaptive, Explainable and Resilient Intrusion Detection and Response Architecture",
+    "year": 2026,
+    "doi": "https://doi.org/10.67317/ijmsrt26oct017",
+    "type": "article",
+    "venue": "International Journal of Modern Science and Research Technology",
+    "oa_url": "https://ijmsrt.com/storages/download-paper/IJMSRT26OCT017",
+    "cited": 0,
+    "count": 1564
+   },
+   {
+    "title": "Utilizing XAI Technique to Improve Autoencoder based Model for Computer Network Anomaly Detection with Shapley Additive Explanation(SHAP)",
+    "year": 2021,
+    "doi": "https://doi.org/10.5121/ijcnc.2021.13607",
+    "type": "article",
+    "venue": "International journal of Computer Networks & Communications",
+    "oa_url": "https://doi.org/10.5121/ijcnc.2021.13607",
+    "cited": 84,
+    "count": 1564
+   },
+   {
+    "title": "Beyond Detection Accuracy: Measuring Explanation Cost, Stability, and Utility for Resource-Aware IoT Intrusion Detection",
+    "year": 2026,
+    "doi": "https://doi.org/10.48550/arxiv.2608.10349",
+    "type": "preprint",
+    "venue": "arXiv (Cornell University)",
+    "oa_url": "https://arxiv.org/pdf/2608.10349",
+    "cited": 0,
+    "count": 1564
+   },
+   {
+    "title": "Lightweight Intrusion Detection in IoT via SHAP-Guided Feature Pruning and Knowledge-Distilled Kronecker Networks",
+    "year": 2025,
+    "doi": "https://doi.org/10.1109/commnet68224.2025.11288887",
+    "type": "conference-paper",
+    "venue": "International Conference on Advanced Communication Technologies and Networking (CommNet)",
+    "oa_url": "https://arxiv.org/pdf/2512.19488",
+    "cited": 2,
+    "count": 1564
+   },
+   {
+    "title": "Generalization-Aware Evaluation of Machine-Learning Intrusion Detection for In-Vehicle CAN Networks: Performance, Inference Efficiency, and SHAP Analysis",
+    "year": 2026,
+    "doi": "https://doi.org/10.2139/ssrn.7556537",
+    "type": "preprint",
+    "venue": "SSRN Electronic Journal",
+    "oa_url": "https://papers.ssrn.com/sol3/Delivery.cfm/aba8dd7d-eb39-455d-be13-74da177b305d-MECA.pdf?abstractid=7556537&mirid=1",
+    "cited": 0,
+    "count": 1564
+   },
+   {
+    "title": "EXPLAINABLE MACHINE LEARNING FOR NETWORK INTRUSION DETECTION USING LIGHTGBM AND SHAP: AN IMPLEMENTATION STUDY ON HIKARI-2021",
+    "year": 2026,
+    "doi": "https://doi.org/10.30574/wjaets.2026.20.3.0442",
+    "type": "article",
+    "venue": "World Journal of Advanced Engineering Technology and Sciences",
+    "oa_url": "https://wjaets.com/sites/default/files/fulltext_pdf/WJAETS-2026-0442.pdf",
+    "cited": 0,
+    "count": 1564
+   },
+   {
+    "title": "Explainable Robust Cloud Intrusion Detection Against Adversarial Evasion Using SHAP-Guided Feature Reweighting",
+    "year": 2026,
+    "doi": "https://doi.org/10.54097/cttx6294",
+    "type": "article",
+    "venue": "Jisuanji shenghuojia.",
+    "oa_url": "https://computer-life.org/index.php/ojs/article/download/48/48",
+    "cited": 0,
+    "count": 1564
+   },
+   {
+    "title": "Interpretable Detection of Evolving Network Intrusions: A Review of Explainable Machine Learning and Operational Gaps",
+    "year": 2026,
+    "doi": "https://doi.org/10.32628/ijsraiml2624113",
+    "type": "article",
+    "venue": "International Journal of Scientific Research in Artificial Intelligence and Machine Learning",
+    "oa_url": "https://ijsraiml.com/home/article/download/IJSRAIML2624113/IJSRAIML2624113",
+    "cited": 0,
+    "count": 1564
+   },
+   {
+    "title": "Securing Networks: An In-Depth Analysis of Intrusion Detection using Machine Learning and Model Explanations",
+    "year": 2024,
+    "doi": "https://doi.org/10.14569/ijacsa.2024.01505143",
+    "type": "article",
+    "venue": "International Journal of Advanced Computer Science and Applications",
+    "oa_url": "https://doi.org/10.14569/ijacsa.2024.01505143",
+    "cited": 1,
+    "count": 1564
+   },
+   {
+    "title": "SHAP based Hybrid Intrusion Detection Scheme Using ADASYN, Filter Method, and Ensemble Learning for IoT and Computer Network",
+    "year": 2026,
+    "doi": "https://doi.org/10.21203/rs.3.rs-10474643/v1",
+    "type": "preprint",
+    "venue": "Research Square",
+    "oa_url": "https://www.researchsquare.com/article/rs-10474643/latest.pdf",
+    "cited": 0,
+    "count": 1564
+   },
+   {
+    "title": "Explainable AI-based innovative hybrid ensemble model for intrusion detection",
+    "year": 2024,
+    "doi": "https://doi.org/10.1186/s13677-024-00712-x",
+    "type": "article",
+    "venue": "Journal of Cloud Computing Advances Systems and Applications",
+    "oa_url": "https://journalofcloudcomputing.springeropen.com/counter/pdf/10.1186/s13677-024-00712-x",
+    "cited": 80,
+    "count": 1564
+   }
+  ]
+ },
+ "T8 replication audit": {
+  "query": "reproducibility replication machine learning network intrusion detection",
+  "hits": [
+   {
+    "title": "A Deep Learning Approach to Network Intrusion Detection",
+    "year": 2018,
+    "doi": "https://doi.org/10.1109/tetci.2017.2772792",
+    "type": "article",
+    "venue": "IEEE Transactions on Emerging Topics in Computational Intelligence",
+    "oa_url": "https://researchonline.ljmu.ac.uk/id/eprint/7479/1/A_Deep_Learning_Approach_to_Network_Intrusion_Detection_FINAL.pdf",
+    "cited": 1824,
+    "count": 7437
+   },
+   {
+    "title": "SoK: Pragmatic Assessment of Machine Learning for Network Intrusion Detection",
+    "year": 2023,
+    "doi": "https://doi.org/10.1109/eurosp57164.2023.00042",
+    "type": "conference-paper",
+    "venue": "IEEE European Symposium on Security and Privacy",
+    "oa_url": "https://arxiv.org/pdf/2305.00550",
+    "cited": 47,
+    "count": 7437
+   },
+   {
+    "title": "Network intrusion detection using machine learning",
+    "year": 2021,
+    "doi": "https://doi.org/10.32920/ryerson.14645952.v1",
+    "type": "other",
+    "venue": null,
+    "oa_url": "https://rshare.library.ryerson.ca/articles/thesis/Network_intrusion_detection_using_machine_learning/14645952/1/files/28126020.pdf",
+    "cited": 31,
+    "count": 7437
+   },
+   {
+    "title": "An End-to-End Framework for Machine Learning-Based Network Intrusion Detection System",
+    "year": 2021,
+    "doi": "https://doi.org/10.1109/access.2021.3101188",
+    "type": "article",
+    "venue": "IEEE Access",
+    "oa_url": "https://ieeexplore.ieee.org/ielx7/6287639/9312710/09501960.pdf",
+    "cited": 142,
+    "count": 7437
+   },
+   {
+    "title": "A Survey on Data-driven Network Intrusion Detection",
+    "year": 2021,
+    "doi": "https://doi.org/10.1145/3472753",
+    "type": "article",
+    "venue": "ACM Computing Surveys",
+    "oa_url": "https://dl.acm.org/doi/pdf/10.1145/3472753",
+    "cited": 189,
+    "count": 7437
+   },
+   {
+    "title": "Towards a Reliable Comparison and Evaluation of Network Intrusion Detection Systems Based on Machine Learning Approaches",
+    "year": 2020,
+    "doi": "https://doi.org/10.3390/app10051775",
+    "type": "article",
+    "venue": "Applied Sciences",
+    "oa_url": "https://www.mdpi.com/2076-3417/10/5/1775/pdf?version=1583331586",
+    "cited": 122,
+    "count": 7437
+   },
+   {
+    "title": "DESIGN AND IMPLEMENTATION OF A MACHINE LEARNING MODEL FOR NETWORK INTRUSION DETECTION",
+    "year": 2026,
+    "doi": "https://doi.org/10.5281/zenodo.21917165",
+    "type": "article",
+    "venue": null,
+    "oa_url": "https://gphjournal.org/index.php/cse/article/download/2548/2015",
+    "cited": 0,
+    "count": 7437
+   },
+   {
+    "title": "HCRNNIDS: Hybrid Convolutional Recurrent Neural Network-Based Network Intrusion Detection System",
+    "year": 2021,
+    "doi": "https://doi.org/10.3390/pr9050834",
+    "type": "article",
+    "venue": "Processes",
+    "oa_url": "https://www.mdpi.com/2227-9717/9/5/834/pdf?version=1621219313",
+    "cited": 330,
+    "count": 7437
+   },
+   {
+    "title": "NETWORK INTRUSION DETECTION PREDICTIVE ANALYSIS USING MACHINE LEARNING ALGORITHMS",
+    "year": 2025,
+    "doi": "https://doi.org/10.12732/ijam.v38i12s.1489",
+    "type": "article",
+    "venue": "International Journal of Apllied Mathematics",
+    "oa_url": "https://ijamjournal.org/ijam/publication/index.php/ijam/article/download/1489/1355",
+    "cited": 0,
+    "count": 7437
+   },
+   {
+    "title": "Network Based Intrusion Detection Using the UNSW-NB15 Dataset",
+    "year": 2019,
+    "doi": "https://doi.org/10.12785/ijcds/080505",
+    "type": "article",
+    "venue": "International Journal of Computing and Digital Systems",
+    "oa_url": "https://journal.uob.edu.bh:443/bitstream/123456789/3580/1/paper%205.pdf",
+    "cited": 146,
+    "count": 7437
+   },
+   {
+    "title": "Machine Learning-Based Intrusion Detection System for Network Security",
+    "year": 2026,
+    "doi": "https://doi.org/10.51583/ijltemas.2026.150500056",
+    "type": "article",
+    "venue": "International Journal of Latest Technology in Engineering Management & Applied Science",
+    "oa_url": "https://www.ijltemas.in/submission/online/article/download/4748/6448",
+    "cited": 0,
+    "count": 7437
+   },
+   {
+    "title": "Signature-based intrusion detection using machine learning and deep learning approaches empowered with fuzzy clustering",
+    "year": 2025,
+    "doi": "https://doi.org/10.1038/s41598-025-85866-7",
+    "type": "article",
+    "venue": "Scientific Reports",
+    "oa_url": "https://www.nature.com/articles/s41598-025-85866-7.pdf",
+    "cited": 129,
+    "count": 7437
+   }
+  ]
+ }
+}

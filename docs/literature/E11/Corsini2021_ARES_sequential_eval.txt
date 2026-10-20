@@ -1,0 +1,734 @@
+                                        On the Evaluation of Sequential Machine Learning for Network
+                                                                      Intrusion Detection
+
+                                               Andrea Corsini                 Shanchieh Jay Yang                                      Giovanni Apruzzese
+
+                                            andrea.corsini@unimore.it              jay.yang@rit.edu                                  giovanni.apruzzese@uni.li
+                                        University of Modena and Reggio  Rochester Institute of Technology                           University of Liechtenstein
+
+                                                        Emilia                   Rochester, NY, USA                                     Vaduz, Liechtenstein
+                                                    Modena, Italy
+
+arXiv:2106.07961v1 [cs.CR] 15 Jun 2021  ABSTRACT                                                                                     ACM Reference Format:
+                                                                                                                                     Andrea Corsini, Shanchieh Jay Yang, and Giovanni Apruzzese. 2021. On the
+                                        Recent advances in deep learning renewed the research interests in                           Evaluation of Sequential Machine Learning for Network Intrusion Detection.
+                                        machine learning for Network Intrusion Detection Systems (NIDS).                             In The 16th International Conference on Availability, Reliability and Security
+                                        Specifically, attention has been given to sequential learning mod-                           (ARES 2021), August 17­20, 2021, Vienna, Austria. ACM, New York, NY, USA,
+                                        els, due to their ability to extract the temporal characteristics of                         10 pages. https://doi.org/10.1145/3465481.3470065
+                                        Network traffic Flows (NetFlows), and use them for NIDS tasks.
+                                        However, the applications of these sequential models often consist                           1 INTRODUCTION
+                                        of transferring and adapting methodologies directly from other
+                                        fields, without an in-depth investigation on how to leverage the                             Network Intrusion Detection Systems (NIDS) are of paramount
+                                        specific circumstances of cybersecurity scenarios; moreover, there                           importance for the protection of network infrastructures. Many
+                                        is a lack of comprehensive studies on sequential models that rely                            detailed works (e.g., [4, 15, 17, 19]) highlighted the significant ad-
+                                        on NetFlow data, which presents significant advantages over tra-                             vances of NIDS, which are subject of continuous improvements.
+                                        ditional full packet captures. We tackle this problem in this paper.                         Indeed, NIDS must face significant challenges such as the ever-
+                                        We propose a detailed methodology to extract temporal sequences                              changing network environments as well as skilled and motivated
+                                        of NetFlows that denote patterns of malicious activities. Then, we                           adversaries. In particular, the recent promising successes in machine
+                                        apply this methodology to compare the efficacy of sequential learn-                          and deep learning renewed the interest in devising autonomous
+                                        ing models against traditional static learning models. In particular,                        defensive systems [4, 15], giving life to a next generation of NIDS.
+                                        we perform a fair comparison of a `sequential' Long Short-Term
+                                        Memory (LSTM) against a `static' Feedforward Neural Networks                                    Among the plethora of proposals that exploit Machine Learning
+                                        (FNN) in distinct environments represented by two well-known                                 (ML) techniques, one promising direction seeks to leverage sequen-
+                                        datasets for NIDS: the CICIDS2017 and the CTU13. Our results                                 tial learning methods that rely on the enticing idea that specific
+                                        highlight that LSTM achieves comparable performance to FNN in                                network events exhibit temporal patterns. When properly applied,
+                                        the CICIDS2017 with over 99.5% F1-score; while obtaining supe-                               sequential ML methods--and especially their "deep" variants--offer
+                                        rior performance in the CTU13, with 95.7% F1-score against 91.5%.                            the appreciable opportunity to automatically extract these temporal
+                                        This paper thus paves the way to future applications of sequential                           patterns. These patterns can then be used to create conventional
+                                        learning models for NIDS.                                                                    anomaly- or signature-based detection systems. Despite abundant
+                                                                                                                                     literature, an effective and realistic deployment of sequential learn-
+                                        CCS CONCEPTS                                                                                 ing models for NIDS is yet a distant goal. For instance, identifying
+                                                                                                                                     temporal patterns is challenging because many factors must be con-
+                                        · Security and privacy  Intrusion detection systems; Net-                                    sidered, such as, the adopted network protocols; the web-services
+                                        work security; · Computing methodologies  Temporal rea-                                      employed by the network; and the possible threats that may target
+                                        soning.                                                                                      the network.
+
+                                        KEYWORDS                                                                                        Moreover, the massive size and variability of modern network
+                                                                                                                                     traffic data makes timely analyses based on traditional packet cap-
+                                        Long Short Term Memory, Machine Learning, Network Intrusion                                  tures (PCAP) a difficult objective ­ which is further aggravated
+                                        Detection, Cybersecurity, Network Flows, Deep Learning                                       by the increasing usage of encrypted traffic. To mitigate this issue,
+                                                                                                                                     many proposals (e.g., [29]) favor the inspection of Network Flows
+                                        Permission to make digital or hard copies of all or part of this work for personal or        (NetFlows) instead of PCAP data. In this context, we make an in-
+                                        classroom use is granted without fee provided that copies are not made or distributed        triguing observation: although it has been empirically shown that
+                                        for profit or commercial advantage and that copies bear this notice and the full citation    cyber-attacks exhibit temporal patterns that can be easily extracted
+                                        on the first page. Copyrights for components of this work owned by others than ACM           at the packet level, it is less clear whether this is still true at the
+                                        must be honored. Abstracting with credit is permitted. To copy otherwise, or republish,      `higher' NetFlow level1. Indeed, temporal patterns within packets
+                                        to post on servers or to redistribute to lists, requires prior specific permission and/or a  are not guaranteed to exist also in the corresponding NetFlows,
+                                        fee. Request permissions from permissions@acm.org.                                           which are metadata that summarize the corresponding PCAP data.
+                                        ARES 2021, August 17­20, 2021, Vienna, Austria
+                                        © 2021 Association for Computing Machinery.                                                     In this paper we devise a novel methodology for (i) investigating
+                                        ACM ISBN 978-1-4503-9051-4/21/08. . . $15.00                                                 the existence of temporal patterns in malicious NetFlows; and, if
+                                        https://doi.org/10.1145/3465481.3470065
+                                                                                                                                     1NetFlows are a statistical summary of packets, grouped according to a set of rules [7].
+ARES 2021, August 17­20, 2021, Vienna, Austria                                             Andrea Corsini, Shanchieh Jay Yang, and Giovanni Apruzzese
+
+such patterns exist, (ii) assess their effectiveness for detection pur-  to extract the temporal patterns, namely: automatic approaches,
+poses. The primary focus of past literature on sequential ML-NIDS        where the temporal patterns are extracted through a pipeline that
+is the proposal of solutions that "outperform" the state-of-the-art      inspects the input data and automatically learns the most signifi-
+according to some performance metrics; however, the investigation        cant temporal features; manual approaches, where the temporal
+of the actual benefits brought by these solutions is often neglected.    patterns are extracted exclusively on the basis of the input features.
+In contrast, our objective is a preliminary analysis focused on the
+investigation of the existence, advantages and shortcoming brought          We provide an overview of the major differences among related
+by using temporal patterns at the NetFlow level for NIDS. To the         work in Table 1. This table shows the datasets considered, the
+best of our knowledge, this paper is the first effort that analyzes      employed DL techniques (CNN stands for Convolutional Neural
+and performs a fair comparison of sequential ML models against           Networks), and whether the approach is tailored for anomaly- or
+their `static' counterparts.                                             misuse-based2 NIDS.
+
+   We experimentally evaluate the proposed methodology on two            Table 1: Overview of related work on sequential ML-NIDS.
+well-known and recent datasets for NIDS, the CTU13 [10] and the
+CICIDS2017 [26]. We apply our method to extract temporal patterns,                  Paper  Datasets            Detection  CNN RNN FNN
+and use such patterns to train and compare two Deep Learning                                                    method
+(DL) algorithms: one based on Long-Short-Term-Memory (LSTM),             Automatic  [12] ISCX2012, CICIDS2017                  ×
+which leverages sequential learning; and one based on Feedforward                                               misuse
+Neural Networks (FNN), which is a traditional `static' learning                     [21]   CTU13, ISOT          misuse     
+method. Our results highlight that the patterns extracted by our                                               anomaly
+method yield proficient detectors in the CICIDS2017 scenario, with                  [35] CICIDS2017, CTU13      misuse         ×
+both LSTM and FNN achieving over 99.5% F1-score; whereas the                                                    misuse
+LSTM significantly outperforms the FNN detector in the CTU13                        [28]   CTU13                          ×    ×
+scenario, with 95.7% F1-score against 91.5%.                                                                   anomaly
+                                                                                    [31] NSLKDD, UNSW-NB15     anomaly         ×
+   We are confident that this paper will shed some light on the                                                 misuse
+application of sequential learning models for NetFlow-based NIDS.                   [24]   CICIDS2017          anomaly    ×    
+Our work thus paves the way to more reliable defensive platforms,                                               misuse
+which can jointly combine existing detection techniques with novel       Manual     [23]   ISCX2012                       ×    
+solutions that also consider the temporal axis.
+                                                                                    [11]   UNSW-NB15                      ×    ×
+   To summarize the main contributions of this work:
+                                                                                    [16]   CTU13                          ×    ×
+     · we devise an original method to extract temporal patterns
+        from NetFlows that can be leveraged by sequential ML;                       [30]   CTU13                          ×    ×
+
+     · we evaluate the proposed method to explore its benefits by           We do not consider works whose proposal is evaluated exclu-
+        performing a fair comparison of a `static' FNN against a         sively on the (outdated and widely deprecated [26]) NSLKDD dataset
+        `sequential' LSTM on two well-known datasets for NIDS.           (e.g. [3]), and that have been published recently (since 2017). Finally,
+                                                                         although many works use RNN for NIDS (e.g., [14]), they often ne-
+   The remainder of this paper is structured as follows. Section 2 dis-  glect considering temporal dependencies, hence we do not consider
+cusses related work. Section 3 describes the proposed methodology        such works in our analysis.
+for extracting temporal patterns in malicious NetFlows. Section 4
+presents the experimental settings. Section 5 evaluates our pro-         2.1 Automatic extraction of features
+posed method. Section 6 concludes the paper with final remarks
+and future work.                                                         These works rely on an end-to-end pipeline that leverages spatio-
+                                                                         temporal dependencies, usually by means of CNN and RNN. The
+2 RELATED WORK                                                           CNN automatically learns both spatial and temporal features, thus
+                                                                         removing the need of manually extracting the features used to
+There exist many proposals for detecting malicious traffic by means      devise the detector. In some of these proposals (i.e., [31, 35]), the
+of machine learning techniques (e.g., [4, 19]). There is also abundant   network traffic is inspected at the packet level by transforming
+literature on time-based analyses for NIDS (e.g., [2, 36]).              each packet into an image. These images are first spatially analyzed
+                                                                         through a CNN, and then, the feature maps describing packets are
+   This paper lies at the intersection of these two application fields.  used to extract temporal patterns by means of sequential models.
+Our objective is investigating the effectiveness of temporal relation-
+ships for ML-based NIDS (ML-NIDS), hence our literature review              The authors of [12] proposed a Spatial and Temporal Aware
+focuses on those proposals that leverage machine- and, specifi-          Intrusion Detection Model (STIDM) composed of LeNet-53 and a
+cally, deep-learning by considering also the temporal axis, usually      modified version of the LSTM. LeNet-5 was used to extract spatial
+through Recurrent Neural Networks (RNN).                                 features, while the modified LSTM was used to extract temporal pat-
+                                                                         terns by taking into account the time intervals between packet ex-
+   Among the earliest successful applications of sequential learning     changes. STIDM was trained on truncated flows of multiple packets
+models to NIDS there is the 2017 proposal in [33]. Since then, several   created by grouping on the tuple (SourceIP, SourcePort, DestinationIP,
+works have proposed learning models that extract temporal rela-          DestinationPort, Protocol). We observe that it is difficult to attribute
+tionships in the network traffic and use them for ML purposes. We        the outstanding performance of STIDM to the CNN and/or the
+categorize and discuss such works on the basis of the approach used      LSTM from the results shown in [12]. Furthermore, STIDM works
+                                                                         on truncated sequences of packets, which makes determining the
+                                                                         existence of temporal patterns in NetFlows unfeasible.
+
+                                                                         2Note that within the `misuse' category we also include approaches that use the trained
+                                                                         ML models to perform the detection.
+                                                                         3LeNet-5 is a well-known CNN architecture: http://yann.lecun.com/exdb/lenet
+On the Evaluation of Sequential Machine Learning for Network Intrusion Detection                                               ARES 2021, August 17­20, 2021, Vienna, Austria
+
+   The approach in [35] is similar to [12], as they use the same                  feature extraction mechanism, that is, the features are not produced
+STIDM structure to extract spatial features and temporal patterns,                by any ML method.
+but the LSTM architecture is different. In this work, the overall
+model was used to analyze sequences of packets composed of only                      In [23], the authors use a bidirectional LSTM model to predict
+the first 160 bytes of every packet; then, the packets are aggregated             whether a communication was atypical or not. Specifically, they
+by following the same five-tuple of STIDM, but only the first 10                  leverage Natural Language Processing by transforming NetFlows
+packets in each sequence are considered. Similarly to [12], from [35]             into `tokens', where a token is defined as either a network port
+it is difficult to conclude anything about the existence temporal                 or a byte-port tuple. Then, these tokens were grouped by IP-pairs
+patterns among NetFlows and about the true benefits brought by                    within hourly bins to form time-ordered sequences. This allowed
+the LSTM, since the results of the tested models (CNN, LSTM and                   the LSTM to learn a model of the benign traffic, which is used
+CNN+LSTM) showed comparable performance.                                          to detect anomalous communications. We observe, however, that
+                                                                                  the NetFlow semantic was used only to extract information on
+   A different proposal for a end-to-end pipeline is in [31]. Here,               the byte-port tuple, which is a limitation in large networks with
+instead of chaining a CNN with a LSTM (as in [12]), the authors first             high diversity in the traffic. Moreover, having sequences focused
+create a block composed by these two techniques, and then stack                   on IP-pair and of limited duration does not imply that the learned
+many of these blocks obtaining higher abstraction levels. Although                temporal patterns (if any) are truly effective for NIDS.
+the final performance of such architecture achieves excellent results,
+the method for processing the input data is poorly described, and                    In [24], the authors extend [23] by evaluating five different meth-
+no information is provided as to how the temporal domain is used.                 ods for aggregating NetFlow tokens in time-ordered sequences.
+                                                                                  They showed that different aggregation methods do not play an
+   In [28], the authors used a sequence of graphs to model the time               important role in training sequential models, due to negligible per-
+evolution of the network traffic, in which nodes are the hosts (in                formance differences. While this observation might be true in their
+the form of IP addresses) of the network, and edges are the pack-                 specific context, it is not applicable for our case. Indeed, we want
+ets exchanged by hosts. After generating these graphs, time series                our ML-NIDS to learn the temporal pattern of attacks, thus splitting
+are extracted from each node by computing a set of graph-based                    the corresponding attack NetFlows is not viable: by doing so, we
+features (e.g., in/out-degree, or in/out-neighbors). Then, such time              would break the temporal patterns (if they exist).
+series are divided in five overlapped time intervals, which are used
+to train a LSTM to detect malicious (i.e., anomalous) hosts. We                      In [16], the authors propose a Recurrent Variational Autoen-
+observe that the approach in [28] presents a heavy burden in terms                coder to detect botnet connections through anomaly detection.
+of computational resources for its feature extraction; furthermore,               Their model is trained on certain botnet types and tested on un-
+dividing a time series into fixed intervals does not allow to infer               seen ones, showing good detection performance and demonstrating
+long-lasting temporal patterns­despite obtaining encouraging de-                  generalization capabilities. We point out that the generalization
+tection results on the considered testbed. Finally, this approach                 capabilities of some ML methods (and, specifically, of RNN) are an
+focuses on analyzing PCAP data, and not on NetFlows.                              appreciable characteristic. However, the sequences used in [16] are
+                                                                                  created by aggregating NetFlows on their source IP, and then each
+   The authors of [21] propose an approach similar to [28], but                   sequence is reduced by summarizing NetFlows, therefore inducing
+assume NetFlows as input. A single graph was extracted from the                   loss of data which may break any temporal pattern.
+dataset, where nodes represent hosts (as IP addresses), while edges
+represent the NetFlows exchanged by the hosts; then, a statistical                   In [30] a behavioral LSTM is devised to counter botnet attacks
+summary of the NetFlows between each pair of nodes is created.                    by analyzing the long-term traffic characteristics. Here, NetFlows
+Such statistical summary is integrated with temporal features ex-                 are first aggregated into sequences according to a 4-tuple (source
+tracted from the sequence of connection states between each pair                  IP, destination IP, destination part, protocol); then, each NetFlow
+of nodes. Then, both the statistical summary and the temporal fea-                is vectorized with the behavioural model on the basis of three
+tures are used to make the final inference throughout a FNN. What                 features: size, duration, periodicity. Although this work evaluates
+makes [21] intriguing is that there is an actual benefit from using               the prominent issues in training LSTM (e.g., data imbalance), it
+temporal features extracted from the connection states of NetFlows.               manually cherry picked the best features for detection. We do not
+However, it also demonstrated that using only the temporal features               make such assumption in this paper.
+extracted from the connection states was not enough to achieve
+good detection.                                                                      The LSTM is used also in [11] to detect and classify malicious
+                                                                                  network packets. The authors evaluate the semantic of categorical
+   To summarize, the major drawbacks of these approaches is their                 features through embedding layers. Their results show that such
+specificity to packet level analyses. Inferring spatial features from             layers do not improve the detection, and that the binary classifi-
+NetFlow data may still give a benefit, but the overall detection pro-             cation of LSTM achieves optimal performance (99.75% F1-score).
+cess must take into account the complex NetFlow semantic. Finally,                However, the LSTM is trained on sequences of fixed length, and
+none of these works prove the existence of malicious temporal                     no information on how to determine such length is provided. As
+patterns in NetFlows that are usable for ML-NIDS.                                 in [30], this paper cherry-picks the optimal thresholds that ensure
+                                                                                  best results on their specific testbed, with low practical value.
+2.2 Manual extraction
+                                                                                     To summarize, these works have little realistic usage, and do not
+These approaches use the features as they are provided in the input               allow to assess the effectiveness of the extracted temporal patterns.
+data; some preprocessing may occur, but there is no automatic
+ARES 2021, August 17­20, 2021, Vienna, Austria                                                      Andrea Corsini, Shanchieh Jay Yang, and Giovanni Apruzzese
+
+3 PROPOSED SOLUTION                                                      additional piece of information is not required, but ­ if available ­
+                                                                         it can be freely added to the list of considered features to provide
+Our goal is to investigate the existence of temporal patterns in mali-   more fine-grained results.
+cious NetFlows, and then explore the benefits of using these patterns
+in detecting malicious activities via machine learning. Hence, our          In summary, our proposed method makes the assumptions typ-
+first objective is the extraction of such temporal patterns. To this     ical of NIDS scenarios, and only requires the essential pieces of
+purpose, we propose an original method based on expert knowl-            information obtainable from any NetFlow-generation software. The
+edge and network data analytics. Then, we need to verify if the          availability of labelled data is also a standard assumption in machine
+extracted patterns are useful for detection purposes.                    learning tasks.
+
+   As explained in Section 2, many state-of-the-art approaches for       3.2 Extraction of Attack Scenarios
+extraction of temporal patterns have significant limitations. Thus,
+we propose an original method that aims at mitigating such deficien-     Our method uses expert knowledge that can be applied to existing
+cies. The intention is to give more guarantees that the underlying       labelled NetFlow data to extract the attack scenarios.
+temporal characteristics of different attacks are truly captured by
+the generated sequences, and are hence usable for efficient detec-          The fundamental idea is to use the available information on a
+tion. In the remainder of this work, we will use the term `scenario'     given set of NetFlow data to extract these scenarios. Such informa-
+to denote a complete `attack scenario', i.e., a sequence of NetFlows     tion can be readily acquired from the labels or the documentation
+that describes a specific attack scenario.                               of a dataset; or after exploratory data-analytics procedures. Our
+                                                                         intuition is that if a specific attack presents temporal patterns, then
+   We first describe the threat model, the characteristics of the net-   such patterns should not depend on the benign traffic. Hence, we
+work environment and the assumptions required by our method              propose to isolate the specific attack types and, for each type, focus
+(Section 3.1). Then we present our proposed method for creating sce-     on the time-interval containing the malicious samples.
+narios (Section 3.2 and outline the characteristics of the sequential
+ML model (Section 3.3).                                                     However, many obstacles must be overcome to increase the
+                                                                         likelihood that the extracted scenarios are effective for detection.
+3.1 Threat Model and Assumptions
+                                                                            A well-known issue in the application of ML-based approaches
+This paper makes the following assumptions about the attacker's          for NIDS is the strong unbalancing between the normal `benign'
+side, the considered network environment, and the input data re-         traffic, and the malicious traffic. Indeed, contrarily to other domains
+quired for creating the attack scenarios.                                where ML is applied, in cybersecurity the illegitimate samples repre-
+                                                                         sent rare events (e.g., [2, 5]) which are several orders of magnitude
+   Attacker. We assume an attacker with the goal of either stealing      inferior to the normal events occurring in a network. A strong data
+sensitive data from, or disrupting the services provided or used         imbalance affects all types of ML applications; however, our time-
+by, the targeted organization. As is common in NIDS scenarios,           sensitive context further aggravates this problem, because finding
+the attacker is assumed to have established a foothold within the        temporal patterns in the minority class is more difficult.
+targeted network by compromising one (or more) of its most vulner-
+able hosts. The attacker does not have any information about the            Therefore, in designing our proposed methodology for extracting
+defensive mechanisms monitoring the organization; for example,           the attack scenarios, we must first mitigate the unbalancing in
+the attacker does not know the datasets used to train ML-based           the data. By doing so, we can improve the quality (in terms of
+NIDS. The attacker can interact with the network services acces-         detection efficacy) of the extracted temporal patterns. To mitigate
+sible from within the organization network, but they do not have         the unbalancing problem, we leverage two observations:
+direct access to the NetFlow-exporter nor to any defensive system.
+                                                                            (1) the majority of the benign traffic that skews the distribution
+   Environment. We assume the typical network environment span-                  of a dataset presents similar characteristics, i.e., same proto-
+ning from dozens to hundreds of hosts that perform multiple net-                 cols or same (service) ports5, and can be partially discarded
+work activities. The traffic generated by these hosts is first captured          to increase the `weight' of the malicious patterns;
+as PCAP data, and then transformed into NetFlows by means of
+any NetFlow-generation software4. These extracted NetFlows are              (2) some attacks exhibit periodic behaviours (also referred to
+then analyzed by the NIDS, possibly after some preprocessing op-                 as beaconing [2]), and are executed in time intervals that, if
+erations. We assume that the traffic generated by the most critical              found, can be used to "split" the scenario.
+servers of the organization (to which the attacker has no access) is
+analyzed by dedicated mechanism.                                            By combining these two observations, we propose to identify
+                                                                         one or more separate scenarios for each attack type; such scenarios
+   Input Data. Our method requires a collection of NetFlows that         contain only those samples (benign and malicious) generated at the
+are labelled according to the malicious network activities that they     precise time intervals. Hence, we focus on pinpointing one or more
+represent (or as `benign' if they are not related to illegitimate ac-    time intervals for each attack, and then create a dedicated scenario
+tions). For each NetFlow, our method requires the following pieces       for each time interval by including only those NetFlow samples
+of information: the timestamp, the Source/Destination ports, the pro-    occurring within the corresponding intervals. The remaining traffic
+tocol, the duration, the direction of the connection with respects to    samples are then discarded.
+the network environment (i.e., inbound, outbound, or bidirectional),
+and optionally the specific attack type denoted by the label. Any           Let us illustrate our idea with a concrete example, graphically
+                                                                         depicted in Figure 1. Here, we assume that there exists a "Botnet
+4Exemplary NetFlow software: https://qosient.com/argus/.                 Scenario" that starts from time  + 5 (denoted with the NetFlow
+
+                                                                         5This is the assumption underlying anomaly-based NIDS, where a representative
+                                                                         model of the benign network traffic is constructed through statistical analyses [15, 19].
+On the Evaluation of Sequential Machine Learning for Network Intrusion Detection  ARES 2021, August 17­20, 2021, Vienna, Austria
+
+Figure 1: Example of attack scenarios creation. Any NetFlow not included in the attack scenarios is discarded.
+
++5), and ends at time  +14 (denoted with the NetFlow +14). Our                    temporal relationships. However, in our time-sensitive context, we
+approach retains all NetFlows occurring within such time interval                 have to ensure that the generation of synthetic data - or the removal
+(spanning over 10 time-steps), regardless of their nature (benign or              of real data - does not interfere with the actual temporal patterns
+malicious). Specifically, the extracted "Botnet Scenario" will include            that denote the network activities.
+two botnet NetFlows (+5, +6) followed by two benign NetFlows
+(+7, +8), and then by, in order, another botnet NetFlow (+9),                        Our method is among the first attempts in this domain, and
+two benign NetFlows (+10, +11), a botnet NetFlow (+12), a                         presents much room for improvement. The major advantage of the
+benign NetFlow (+13), and the final botnet NetFlow (+14) The                      proposed method, that is, creating specific attack scenarios, is that
+NetFlows not included in such scenario (e.g., those from  to +4                   it should improve the quality of the learning phase by reducing the
+and from +15 to +18) are discarded. Then, at time  + 19, the                      noise caused by the benign traffic. However, we stress that there is no
+"SQL Injection Scenario" begins.                                                  guarantee that the extracted scenarios capture meaningful temporal
+                                                                                  relationships that are truly useful for detection purposes. This is
+   The time intervals of an attack can be identified by analyzing the             why we must resort on ML methods to validate if the proposed
+temporal distribution of malicious NetFlows (e.g., through the use                method is effective or not.
+of autocorrelation [27]). However, such intervals can be obtained
+also from a dataset documentation (e.g., [26]).                                   3.3 Sequential ML for NIDS
+
+   When identifying the time-intervals of the attack scenarios, it is             To assess the quality of the temporal patterns hopefully contained
+important to avoid `removing' excessive amounts of benign samples:                in the attack scenarios (described in Section 3.2), we employ the
+such occurrences may lead to oversimplified attack scenarios that                 de-facto sequence model for practical applications, gated RNN [8].
+are not sufficiently representative for detection purposes. If the                Among the possible architectures of gated RNNs, we chose the Long
+extracted scenarios do not include at least some benign samples, we               Short-Term Memory (LSTM), due to its successful results achieved
+recommend increasing the length of the time-intervals to include                  in literature (e.g., [18, 32]).
+more benign activities; alternatively, it is even possible to create
+dedicated `benign' scenarios. We anticipate that, in our evaluation,                 The successful principle at the base of the LSTM is an internal
+we demonstrate that this latter technique can be used without                     and context-aware self-loop, which dynamically adjusts its time
+affecting the learning phase of the sequential models.                            scale on the basis of the sequence provided as input [25]. The ability
+                                                                                  of automatically adjusting the time scale makes LSTM a suitable
+   Nonetheless, there may also exist some circumstances that lead                 candidate for our objective. Indeed, we stress that our method does
+to scenarios with an overabundance of benign samples (e.g., long                  not know whether temporal patterns (among malicious NetFlow
+duration attacks such as DDoS). Completely solving this issue is                  data) exist or not. Moreover, even if such patterns exist, the method
+unfeasible. Hence, to mitigate this problem, we recommend to con-                 does not know when they occur and how long they last. Hence,
+figure the loss function (i.e., the weights) of the ML model to assign            we require a technique that is able to learn both long-term and
+a heavier penalty to misclassifications of malicious scenarios.                   short-term dependencies in the input scenarios. As an additional
+                                                                                  benefit, LSTM are among the best models for dealing with the so
+   Let us explain the motivation behind such design choices. The                  called vanishing gradient problem [9], which is a major obstacle
+ML literature proposes many techniques for dealing with imbal-                    when training RNN methods.
+anced datasets. Some prominent examples involve: under-sampling
+the majority class or over-sampling the minority class [6]; Synthetic                We propose the use of an unidirectional -stacked version of
+Minority Over-sampling Technique (SMOTE) (e.g., [34]); and weigh-                 the LSTM. We provide a schematic depiction of such architecture
+ing the loss function. However, with the exception of weighing of                 (in a 2-stacked version) in Figure 2, which reports the exemplary
+the loss function (which is the approach adopted in the proposed                  case of the Botnet attack scenario shown in Figure 1. As described
+method), all these techniques artificially modify the input data and              in [20], having a stacked version of a RNN helps the model to look
+cannot be readily applied. Indeed, manipulating the network data                  at the input data from different time-scales. This is possible since
+with under/over-sampling may lead to biased and overfit models                    the input of each layer is the hidden state of the previous layer,
+that learn unrealistic patterns, which may present good results on                with the sole exception of the very first layer which receives the
+the `modified' source dataset, but with impractical performance in                actual input  .
+realistic applications. We argue that these techniques are effective
+for training successful ML models that do not take into account                      As shown in Figure 2, in a -stacked version of a LSTM, the input
+                                                                                  at time-step  is fed into the first layer, and it is then used (alongside
+ARES 2021, August 17­20, 2021, Vienna, Austria                                                      Andrea Corsini, Shanchieh Jay Yang, and Giovanni Apruzzese
+
+   Figure 2: Exemplary architecture of a 2-stacked LSTM.                large variance of malicious events­and potentially many different
+                                                                        temporal patterns. Second, the volume of benign traffic with respect
+the hidden state of the previous time-step 1-1) to produce the Cell     to the malicious one is several orders of magnitude greater, making
+state 1 (we use the superscript for identifying each layer). Then,      the dataset highly imbalance.
+
+                                                                           We perform a preliminary analysis of the CTU13. We discover
+                                                                        that the majority of the benign traffic in CTU13 is produced by
+for all the upper  - 1 layers, the input at time-step  is the hidden    20 internal hosts and involve few services. Hence, we exclude the
+state of the previous layer, that is, for a layer   2, the input at     NetFlows (which are all benign) of these hosts to partially mitigate
+time-step  is -1. This mechanism allows to bring the actual input       the unbalancing problem. We recall that our focus is investigating
+into different time scales before making the final inference.           the existence of temporal patterns among malicious NetFlows, and
+                                                                        removing such samples does not interfere with our methodology.
+   A common problem in any ML approach is the risk of realizing         Furthermore, these hosts can be seen as more critical to the organi-
+an overfit model. Depending on the input data and the chosen ML         zation, and in real networks they would be protected by dedicated
+algorithm, different techniques can be used to remove (or mitigate)     defensive mechanisms, therefore aligning with the assumptions
+such issues (e.g., [13]). Similarly, the activation function of the     made in our threat model (see Section 3.1). As successfully done in
+LSTM layers can be chosen arbitrarily: common solutions are, e.g.,      related NIDS literature (e.g., [1]), we select the following NetFlow
+the sigmoid or the rectified linear unit (ReLU).                        features6: duration, source/destination ports, direction, protocol,
+                                                                        total packets, packets per second, total amount of bytes, amount of
+   The model is used in a many-to-many fashion, that is, each           source bytes, ratio of bytes per second, ratio of bytes per packet.
+NetFlow in a scenario is classified as either benign or malicious.
+This final classification is achieved through a single fully-connected     CICIDS2017. This benchmark dataset contains synthetic benign
+neuronal layer placed after the last LSTM layer.                        traffic and common types of attacks, with the peculiarity that dif-
+                                                                        ferent types of attacks are carried out in distinct time intervals. We
+4 EXPERIMENTAL SETTINGS                                                 choose the CICIDS2017 because, with respect to the CTU13, it is
+                                                                        more recent, it has a larger variety of attacks and it is less class
+We experimentally evaluate the proposed methodology. Recall the         imbalance. Moreover, its documentation specifies the time interval
+twofold goal of our paper: investigating the existence of malicious     of each type of attack, which we leverage for our method.
+temporal patterns in NetFlows; and verifying whether sequential
+learning models really learn and benefit from these patterns. To           We conduct an exploratory analysis of the CICIDS2017, where
+this purpose, we need to first devise a sequential learning model       we determine the features for our experiments: duration, protocol,
+using some input data, and then compare its performance against         source/destination IP (as either internal or external to derive the
+a baseline `static' ML model (using the same input data), but that      direction of the connection), total packets, source/destination ports,
+does not consider any temporal relationship.                            total amount of bytes, ratio of packets per second, ratio of bytes per
+                                                                        packet, minimum/maximum/average inter arrival time. This feature
+   We describe the experimental settings to highlight the realistic     set differs from the one adopted in the CTU13, but it includes the
+value of our testbed. We present the chosen datasets in Section 4.1,    features required by our approach.
+the implementation of the proposed method and the realization of
+the final detectors in Section 4.2.                                     4.2 Implementation and Detectors
+
+4.1 Datasets and Preprocessing                                          After preprocessing the datasets, the next step is the extraction of
+                                                                        the attack scenarios with the proposed method (see Section 3.2). Its
+We base our evaluation on two well-known and labelled datasets of       application produces a set of attack scenarios, which we summarize
+enterprise network traffic that include different types of attacks and  in Table 2. Let us describe the table by focusing on its leftmost part:
+that are appreciated in the NIDS domain: the CTU13 [10] and the         the dataset is the CICIDS2017 for which precise information on the
+CICIDS2017 [26]. We present the motivations of our choice below.        time interval of the attacks is available. We use such information
+                                                                        to create the scenarios. For instance, Day 2 is split into 4 scenarios
+   CTU13. This dataset is extensively used in literature (see Table 1)  (Botnet1, Botnet2, Port Scan, and DDoS). We observe that our method
+and contains thirteen collections of real network traffic data (in the  reduces the amount of benign NetFlows: in Day 2 they decrease
+form of NetFlows) mixed with traffic generated by different botnet      from 687k to 382k. Furthermore, instead of dropping Day 1, we
+families. We choose the CTU13 for two reasons that make it as a         use its benign traffic to create two benign scenarios to demonstrate
+valid benchmark for realistic evaluations. First, in each collection,   that their use can yield better performance.
+a specific botnet family performs multiple malicious actions (e.g.,
+Port Scan, Click Fraud, DDoS); hence, each collection embeds a             To assess the quality of the extracted patterns for detection
+                                                                        purposes, we devise a baseline detector that relies only on the
+                                                                        "static" features of NetFlows for the final inference, that is, it does
+                                                                        not take into account any temporal relationship. The rationale is
+                                                                        that, if the baseline `static' detector and the proposed `sequential'
+                                                                        detector have comparable overall performance, but their specific
+
+                                                                        6Note that our chosen features extend the basic essential features required by our
+                                                                        method (see Section 3.2).
+On the Evaluation of Sequential Machine Learning for Network Intrusion Detection                           ARES 2021, August 17­20, 2021, Vienna, Austria
+
+Table 2: The distribution of benign and malicious NetFlows in the datasets before and after the application of the method
+described in Section 3.2. In the table, #B stands for number of benign and #M for number of malicious.
+
+                          CICIDS 2017
+
+ NetFlows in the dataset             NetFlows in processed scenarios                                       CTU 13
+File # NetFlows # Mal
+                          Scenario #B train #M train #B test          #M test     NetFlows in the dataset         NetFlows in processed scenarios
+                                                                         0
+Day 1    516243   0       Benign1      191235    0    81958              0        File # NetFlows # Mal    Scenario #B train #M train #B test #M test
+                                                                        212
+                          Benign2      170135    0    72915             145       Menti   558919 4630      Menti 62306 2986 26369 1614
+
+                          Botnet1      105288 1460 45538               41196      Murlo 2954230 6126       Murlo 273249 3641 116251 2417
+                                                                       22588
+Day 2    687858 284758    Botnet2      9607      107  4019             2384       Neris1 2824636 40959     Neris1 156026 24280 68013 9261
+                                                                       58670
+                          Port Scan    88585 117607 47173              1527       Neris2 1808122 20941     Neris2 99614 16821 46569 3333
+                                                                       1911
+                          DDoS         42946 101443 39294              2866       Neris3 2753884 184979    Neris3 86236 51890 33908 25290
+                                                                       2366
+                          DoS GoldenEye 10202 7690 24456                640       Nsisay  325471  2168     Nsisay 32228 1602 14140 359
+                                                                        235
+Day 3    663612 233635    DoS Hulk     16802 153596 14358             134740      Rbot1 4710638 26822      Rbot1 317008 12451 126869 14329
+
+                          DoS slowhttptest 19655 3974 14227                       Rbot2 1121076 1768       Rbot2 53924   825 22288 1177
+
+                          DoS slowloris 54111 3878 8323                           Rbot3 1309791 106352     Rbot3 112684 74743 48939 31388
+
+Day 4    436088 13782     FTP-Patator 73355 5027 23262                            Rbot4   107251 8164      Rbot4   5598  5070 1500 3073
+
+                          SSH-Patator 55133 3522 22772                            Virut1  129832  901      Virut1 8331   549  3501 306
+
+  Day 5  448382    2214   Web Brute Force 43062  867 18188                        Virut2 1925149 39993     Virut2 141886 23225 62048 8714
+Summary  2752183  534389
+                          Web XSS      15984     417  6794                        Summary 20528999 443803  Summary 1349090 218083 570395 101261
+
+                          Summary 896100 399588 423277
+
+classification patterns differ, we can prove that temporal patterns               and the remaining for testing (to avoid temporal bias [22]); the only
+among malicious NetFlows indeed exist in our scenarios.                           exceptions are some scenarios of CICIDS2017, where we must resort
+                                                                                  to different splits to ensure at that at least 70% of the malicious
+   For the sequential detector, we use a 2-stacked LSTM. To mitigate              NetFlows are put in the training set. We remark that both the LSTM
+overfitting, the LSTM leverages the dropout technique to yield a                  and FNN are trained on the same training data, and tested on the
+smoother model that is less sensitive to small variations in the                  same test data. Note also that we keep the Benign1-2 scenarios of
+(unseen) input data. Moreover, we use the sigmoid as activation                   CICIDS2017 only for training the models.
+function. The LSTM has the same structure as in Figure 2.
+                                                                                  5 EVALUATION AND RESULTS
+   For the static detector, we consider a Feedforward Neural Net-
+work (FNN). To avoid bias and favor a fair comparison, we build                   The goal of the experiments is verifying the existence and effective-
+the FNN with the same number of hidden layers of the LSTM; we                     ness of the temporal patterns extracted with the proposed method;
+apply the dropout mechanism after each layer, and we use ReLU as                  we do not want to propose a superior technique. Hence, we train7
+activation function. We report such FNN architecture in Figure 3,                 the LSTM and FNN on each dataset (as described in Section 4.2),
+which can be directly compared to the LSTM in Figure 2.                           and we perform two types of experiments, which we briefly outline.
+
+   We observe that both the LSTM and the FNN project the Net-                        Direct comparison. Here, the focus is studying the classification
+Flows in two latent spaces, the blue ellipsis. While the LSTM projects            patterns learned by the two models (LSTM and FNN). We do so
+sequences of NetFlows in two distinct and subsequent time scales,                 by analyzing the results of both models on the same testing set.
+the FNN separately transforms each NetFlow into two subsequent                    The idea is that different performance implies different learned
+projection spaces. The models should have a similar expressiveness                patterns used for detection. We present and discuss the results of
+(i.e., optimization functions) which is beneficial for a fair compari-            these experiments in Section 5.1.
+son.
+                                                                                     Ensemble comparison. To truly verify if the two models (FNN
+                      Figure 3: FNN architecture.                                 and LSTM) learn different patterns, we create a third `ensemble'
+                                                                                  model that includes both models. More specifically, we join the FNN
+   We focus on binary classification, that is, each sample can be                 with the LSTM model through the logical or. Then, we compare
+predicted to be either benign or malicious. We consider two datasets,             this ensemble (denoted as FNN+LSTM) with the stand-alone LSTM
+so we devise a total of four models, i.e., one FNN and one LSTM                   model, and test them on the same test data. The intuition is as
+per dataset. We report in Table 2, the partitioning of the training               follows: if we combine the LSTM with the FNN and the performance
+and testing sets. We use the first 70% of each scenario for training              matches the performance of the stand-alone LSTM, then it will mean
+                                                                                  that the FNN and LSTM learn the same detection patterns (and vice
+                                                                                  versa). These experiments are discussed in Section 5.2.
+
+                                                                                  5.1 Initial Assessment (FNN vs LSTM)
+
+                                                                                  We first compare the performance of the sequential LSTM against
+                                                                                  the static FNN. We evaluate the two classifiers on every scenario of
+                                                                                  each dataset. We report the results in Table 3, showing the perfor-
+                                                                                  mance metrics of interest: the F1-score; and the complete confusion
+
+                                                                                  7We report more experimental details in Appendix A.
+ARES 2021, August 17­20, 2021, Vienna, Austria                                                                      Andrea Corsini, Shanchieh Jay Yang, and Giovanni Apruzzese
+
+matrix, where fp (fn) stands for false positives (negatives), and tp                     included in the 35 fn by the LSTM? If this is true, then the two
+(tn) stands for true positives (negatives). We consider a positive                       models will have learned (very) similar classification patterns; on
+as a malicious sample. We split the classification results for each                      the other hand, if this is not true, then the two models will have
+scenario to allow a more fine-grained comparison of the two ap-                          learned (arguably) different classification patterns.
+proaches. The green rows report the aggregated results on the
+corresponding dataset.                                                                      To this purpose, we join the LSTM model with the FNN model
+                                                                                         with the logical or operator to create a new ensemble (FNN+LSTM).
+   Let us discuss these results, starting from the CICIDS2017 dataset.                   More specifically, for a given test-sample as input, the output will
+By looking at the overall results (green rows), the performance of                       be malicious if at least one model of the ensemble makes a mali-
+both LSTM and FNN is similar, and comparable to the state of the                         cious classification; conversely, the output will be benign only if
+art (e.g., [12, 35]). However, by inspecting the performance in the                      both models agree on a benign classification. Such design choice
+individual scenarios, we can observe some interesting phenomena.                         should reduce the number of fn. We do not retrain the models of the
+Consider the two Botnet scenarios of CICIDS2017 (highlighted in                          ensemble: we simply input a (test) sample to each trained model,
+yellow): here, the LSTM learns different classification patterns than                    and then join the output with the logical or.
+the FNN, achieving 81% (87%) F1-score against a 93% (81%) in
+the Botnet1 (Botnet2) scenario. What is remarkable in these two                             We test the LSTM+FNN ensemble on both datasets and report
+scenarios is the fact that the malicious samples are from the same                       the results in Table 4. For each dataset, the three columns of the
+botnet type. If we turn the attention to the DoS slowloris and the                       FNN+LSTM report the F1-score and the number of fn and fp for each
+Port Scan scenarios, the LSTM has almost the same fn of the FNN                          attack scenario; we summarize the overall results in the last row
+in the DoS slowloris scenario, but fewer in the Port Scan scenario.                      (green row). The two rightmost columns report the difference ()
+These two different types of attacks further highlight that, against                     of each performance metric between the FNN+LSTM and the stand-
+some attacks, the LSTM appears to be more effective. The intriguing                      alone LSTM: hence, in the ±fn and ±fp columns, a negative (positive)
+observation is that a Port Scan typically generates a large volume                       value means that the ensemble LSTM+FNN is better (worse) than
+of (malicious) traffic in a short timeframe; on the contrary, the DoS                    the stand-alone LSTM.
+slowloris generates a small volume of traffic but in long timeframes.
+Despite these differences, the LSTM seems to adjust its internal                            Let us discuss Table 4, starting from the CICIDS2017 results.
+time scale (see Section 3.3) for achieving superior performance.                         Here, we highlight (in yellow) Botnet1 and DoS slowhttptest scenar-
+                                                                                         ios because they show the greatest improvement of the FNN+LSTM
+   We now focus on the CTU13. Here, on average, both models                              ensemble over the stand-alone LSTM. In these scenarios, the ensem-
+achieve good performance with over 91% F1-score, in-line with the                        ble has lower fn than the LSTM, and the same fp (only 1 more for
+state of the art (e.g., [1]). The LSTM performs better than the FNN                      the Botnet1). This is possible because the FNN used in the ensemble
+in terms of F1-score, and it exhibits a lower amount of fp, but also                     correctly identifies the malicious NetFlows that are misclassified by
+slightly higher fn, making it a more precise detector for practical                      the LSTM. We observe an interesting phenomenon in four scenar-
+purposes. Let us observe the results for the individual scenarios. In                    ios, i.e., DoS slowhttptest, Botnet1-2 and Port Scan. The ensemble has
+the Nsisay scenario both models achieve similar poor performance                         not only lower fn than the stand-alone LSTM, but also lower than
+(below 45% F1-score). The most remarkable differences involve                            the stand-alone FNN (see Table 3). This means the ensemble also
+the Neris3 and Virut2 scenarios (highlighted in yellow). In Neris3,                      benefits from the LSTM because it correctly identifies malicious
+the LSTM has a lower number of false-negatives, but it also has a                        NetFlows misclassified by the FNN.
+larger number of false-positives; on the other hand, Virut2 is the
+only scenario where the FNN outperforms the LSTM, and this is                               We now focus on the CTU13. Here, the FNN+LSTM ensemble
+clear from the F1-scores of the models. Indeed, the Virut2 scenario                      does better than the stand-alone LSTM in terms of number of false-
+is the most `problematic' scenario for the LSTM due to the huge fn.                      negatives. However, the latter has a higher F1-score, i.e., 95.703%
+However, everywhere else the LSTM learns different classification                        vs 90.803%. This is due to the more conservative nature of the
+patterns that produce superior detection results.                                        ensemble in detecting malicious events, which may reduce the fn,
+                                                                                         but may increase the fp. A more in-depth analysis of each scenario
+ Takeaway: the different performance in the individual scenarios                         outlines that the ensemble reduces the fn in almost all cases. No-
+ on both datasets may suggest that the LSTM learns different                             tably, in Neris1 and Virut2 scenarios (in yellow) the FNN+LSTM
+ classification patterns than the FNN. Hence, for some specific                          ensemble has significantly lower fn than the stand-alone LSTM, but
+ attacks, the application of the proposed method (and its usage                          it also has over 2k more fp. The rationale is that the FNN is better
+ for LSTM-detectors) may yield better NIDS.                                              in detecting malicious NetFlows, which benefits the FNN+LSTM
+                                                                                         ensemble. However, we also observe that the ensemble also bene-
+5.2 Verification (FNN+LSTM vs LSTM)                                                      fits from the LSTM. This is clear if we compare the overall number
+                                                                                         of false-negatives of the FNN+LSTM ensemble with those of the
+Despite the differences shown in the previous experiments, we still                      stand-alone FNN (see Table 3): the former has only 597, while the
+cannot be truly sure that the LSTM and FNN have learned different                        latter has almost four times that amount with 1947.
+patterns for their classification8. As an example, consider the case
+of Botnet1 in the CICIDS2017 dataset: the FNN has 10 fn, while the                        Takeaway: the LSTM and FNN appear to have learned different
+LSTM has 35 fn. The question is: are these 10 fn by the FNN also                          classification patterns, confirming that the application of our
+                                                                                          method to sequential ML models does influence their detection.
+8The objective is verifying if the temporal relationships are truly useful for ML-NIDS.
+On the Evaluation of Sequential Machine Learning for Network Intrusion Detection                                 ARES 2021, August 17­20, 2021, Vienna, Austria
+
+                                                   Table 3: Results of the LSTM and FNN on the two datasets.
+
+                                                   CICIDS 2017                                             CTU 13
+
+                            Scenario          F1-score % tp fn tn fp               Scenario  F1-score %            tp    fn       tn        fp
+                                                                                      Menti     95.153           1600    14     26220      149
+                            Botnet1                81.755   177 35 45494 44          Murlo      95.640           2369    48     116083     168
+                                                                                     Neris1     93.384           8793   468     67235      778
+Long Short-Term Memory      Botnet2                87.542   130 15 3997 22           Neris2     90.524           3162   171     46078      491
+                                                                                     Neris3     95.911           24901  389     32174      1734
+                            Port Scan              99.558   41179 17 46824 349       Nsisay     41.445            109   250     14082       58
+                                                                                      Rbot1     98.105           14080  249     126574     295
+                            DDoS                   99.572 22588 0 39100 194           Rbot2     94.873           1101    76     22245       43
+                                                                                      Rbot3     99.909           31352   36     48918       21
+                            DoS GoldenEye          99.707   2384 0 24442 14           Rbot4    100.000           3073     0      1500
+                                                                                     Virut1     87.117            284    22      3439        0
+                            DoS Hulk               99.955 58653 17 14322 36          Virut2     80.851           6863   1851    60648       62
+                                                                                                95.703           97687  3574    565196     1400
+                            DoS slowhttptest 98.444         1487 40 14220 7        Summary                                                 5199
+
+                            DoS slowloris          99.843   1910 1 8318 5            Menti
+                                                                                     Murlo
+                            FTP-Patator            99.600   2866 0 23239 23          Neris1
+                                                                                     Neris2
+                            SSH-Patator            98.666   2366 0 22708 64          Neris3
+                                                                                     Nsisay
+                            Web Brute Force 99.456          640 0 18181 7            Rbot1
+                                                                                     Rbot2
+                            Web XSS                99.153   234 1 6791 3             Rbot3
+                                                                                     Rbot4
+                            Summary                99.669 134614 126 267636 768      Virut1
+                                                                                     Virut2
+Feedforward Neural Network       Botnet1           93.735     202 10 45521 17      Summary         84.960        1610     4     25803    566
+                                 Botnet2           81.569     104 41 4013 6                        63.267        2413     4     113453  2798
+                                Port Scan          99.773   41152 44 47030 143                     85.188        9087   174     65027   2986
+                                   DDoS            99.817   22588 0 39211 83                       84.533        3189   144     45546   1023
+                            DoS GoldenEye          99.916    2384 0 24452 4                        97.353        24605  685     33255    653
+                                DoS Hulk           100.000  58670 0 14358 0                        44.673         174   185     13894    246
+                            DoS slowhttptest       98.303    1477 50 14226 1                       84.926        14299   30     121823  5046
+                              DoS slowloris        99.974    1911 0 8322 1                         79.619        1170     7     21696    592
+                              FTP-Patator          99.930    2866 0 23258 4                        98.688        31355   33     48138    801
+                              SSH-Patator          99.705    2366 0 22758 14                       99.854        3073     0
+                            Web Brute Force        99.844     640 0 18186 2                        75.943         292    14      1491      9
+                                 Web XSS           99.788     235 0 6793 1                         87.553        8047   667      3330    171
+                                Summary            99.844   134595 145 268128 276                  91.497        99314  1947    60427   1621
+                                                                                                                                553883  16512
+
+                            Table 4: Results of the FNN+LSTM ensemble, and comparison () with the stand-alone LSTM.
+
+                                       CICIDS2017                                                                CTU13
+
+   Scenario                 Testing data                   FNN+LSTM                Scenario  Testing data               FNN+LSTM                    
+                                                                     ±fn ±fp
+     Botnet1                # NetFlows # Mal F1-score % fn fp        -33 1           Menti   # NetFlows # Mal F1-score % fn fp                   ±fn ±fp
+     Botnet2                                                         -11 0           Murlo
+    Port Scan               45750             212  89.936 2 45        -8 9           Neris1  27983         1614         82.688  2 673            -12 524
+      DDoS                                                                           Neris2
+Dos GoldenEye               4164              145  91.558 4 22        00             Neris3  118668        2417         62.562  4 2884           -44 2716
+    DoS Hulk                                                          00            Nsisay
+DoS slowhttptest            88369          41196 99.556 9 358        -17 0           Rbot1   77274         9261         84.099 130 3323          -338 2545
+ DoS slowloris                                                       -30 0           Rbot2
+  FTP-Patator               61882          22588 99.572 0 194         -1 0           Rbot3   49902         3333         82.624 33 1355           -138 864
+  SSH-Patator                                                         00             Rbot4
+Web Brute Force             26840          2384    99.707 0 14        00             Virut1  59198         25290 95.938 86 2048                  -303 314
+    Web XSS                                                           00             Virut2
+   Summary                  73028          58670 99.969 0 36          -1 0         Summary   14499         359          50.228 139 297           -111 239
+                                                                     -101 10
+                            15754          1527    99.443 10 7                               141198 14329 84.654 11 5180                         -238 4885
+
+                            10234          1911    99.869 0 5                                23465         1177         79.268  7 605            -69 562
+
+                            26128          2866    99.600 0 23                               80327         31388 98.664 33 816                   -3 795
+
+                            25138          2366    98.666 0 64                               4573          3073         99.854  0       9        0    9
+
+                            18828             640  99.456 0 7                                3807          306          74.568  4 202            -18 140
+
+                            7029              235  99.366 0 3                                70762         8714         87.040 148 2403    -1703 1003
+
+                            403144 134740 99.703 25 778                                      671656 101261 90.803 597 19795                -2977 14596
+
+6 CONCLUSIONS                                                                      comparable ( 99% F1-score) or better (95% vs 91% F1-score) per-
+                                                                                   formance in detecting malicious NetFlows than the FNN. However,
+In this work, we investigate the use of Long Short-Term Memory                     against some specific attacks, the LSTM proves to be significantly
+(LSTM) neural networks to learn temporal patterns among Net-                       better, yielding lower false negatives and lower false positives.
+Flows as a result of cyber-attacks. We review and highlight the
+limitations of related work, which has not truly studied the effec-                   We verify if the proposed method influences the detection by
+tiveness of temporal patterns for NetFlow-based NIDS. Hence, we                    creating an ensemble of the FNN+LSTM models, and compare it
+propose an original method that can be used to extract temporal                    against the stand-alone LSTM. This additional set of experiments
+patterns from labelled NetFlow data. We then apply this method to                  further confirms that the LSTM and FNN models learn different
+train a `sequential' LSTM classifier, and compare its performance                  classification patterns, which translate to different performance that
+against a `static' Feedforward Neural Network (FNN) to verify if                   can be exploited to mitigate some types of attacks. Such comparison
+temporal patterns are truly significant for ML-NIDS.                               confirms that, if properly extracted (e.g., with the proposed method
+                                                                                   and sequential ML-models), temporal patterns can truly be effective
+   Our evaluation spans over two recent ML-NIDS datasets, CI-                      at enhancing the performance of ML-NIDS.
+CIDS2017 and CTU13. The results highlight that LSTM achieves
+ARES 2021, August 17­20, 2021, Vienna, Austria                                              Andrea Corsini, Shanchieh Jay Yang, and Giovanni Apruzzese
+
+   Our paper paves the way to more secure and effective NIDS,                                     IEEE Int. Conf. Acoustics, Speech, Sig. Proc. 4580­4584.
+                                                                                            [26] Iman Sharafaldin, Arash Habibi Lashkari, and Ali A Ghorbani. 2018. Toward gen-
+which rely not only on `static' ML methods, but also by sequen-
+                                                                                                  erating a new intrusion detection dataset and intrusion traffic characterization..
+tial approaches that leverage the underlying relationships among                                  In Proc. Int. Conf. Inf. Syst. Secur. Privacy. 108­116.
+                                                                                            [27] Paria Shirani, Mohammad Abdollahi Azgomi, and Saed Alrabaee. 2015. A method
+distinct network traffic samples.                                                                 for intrusion detection in web services based on time series. In Proc. IEEE Canadian
+                                                                                                  Conf. Elec. Comp. Eng. 836­841.
+REFERENCES                                                                                  [28] Kapil Sinha, Arun Viswanathan, and Julian Bunn. 2019. Tracking temporal
+                                                                                                  evolution of network activity for botnet detection. arXiv:1908.03443 (2019).
+ [1] Giovanni Apruzzese, Mauro Andreolini, Mirco Marchetti, Andrea Venturi, and             [29] Anna Sperotto, Gregor Schaffrath, Ramin Sadre, Cristian Morariu, Aiko Pras, and
+      Michele Colajanni. 2020. Deep reinforcement adversarial learning against botnet             Burkhard Stiller. 2010. An overview of IP flow-based intrusion detection. IEEE
+      evasion attacks. IEEE T. Netw. Serv. Manag. 17, 4 (2020), 1975­1987.                        Comm. Surv. Tut. 12, 3 (2010), 343­356.
+                                                                                            [30] Pablo Torres, Carlos Catania, Sebastian Garcia, and Carlos Garcia Garino. 2016.
+ [2] Giovanni Apruzzese, Mirco Marchetti, Michele Colajanni, Gabriele Gambigliani                 An analysis of recurrent neural networks for botnet detection behavior. In Proc.
+      Zoccoli, and Alessandro Guido. 2017. Identifying malicious hosts involved in                IEEE Biennal Congress Argentina. 1­6.
+      periodic communications. In Proc. IEEE Int. Symp. Netw. Comp. Appl. 1­8.              [31] Peilun Wu and Hui Guo. 2019. LuNET: a deep neural network for network
+                                                                                                  intrusion detection. In Proc. IEEE Symp. Series Comp. Int. 617­624.
+ [3] Alaeddine Boukhalfa, Abderrahim Abdellaoui, Nabil Hmina, and Habiba Chaoui.            [32] Sungwoong Yeom, Chulwoong Choi, and Kyungbaek Kim. 2021. Source-side
+      2020. LSTM deep learning method for network intrusion detection system. Int. J.             DoS attack detection with LSTM and seasonality embedding. In Proc. ACM Symp,
+      Elec. Comp. Eng. 10 (2020).                                                                 Appl. Comp. 1130­1137.
+                                                                                            [33] Chuanlong Yin, Yuefei Zhu, Jinlong Fei, and Xinzheng He. 2017. A deep learning
+ [4] Anna L Buczak and Erhan Guven. 2016. A Survey of Data Mining and Machine                     approach for intrusion detection using recurrent neural networks. IEEE Access 5
+      Learning Methods for Cyber Security Intrusion Detection. IEEE Comm. Surv. Tut.              (2017), 21954­21961.
+      18, 2 (2016), 1153­1176.                                                              [34] Hongpo Zhang, Lulu Huang, Chase Q Wu, and Zhanbo Li. 2020. An effective
+                                                                                                  convolutional neural network based on SMOTE and Gaussian mixture model
+ [5] Po-Jen Chuang and Dong-Ye Wu. 2019. Applying Deep Learning to Balancing                      for intrusion detection in imbalanced dataset. Elsevier Comp. Netw. 177 (2020),
+      Network Intrusion Detection Datasets. In Proc. Int. Conf. Adv. InfoComm. Tech.              107315.
+      213­217.                                                                              [35] Yong Zhang, Xu Chen, Lei Jin, Xiaojuan Wang, and Da Guo. 2019. Network
+                                                                                                  intrusion detection: Based on deep hierarchical network and original flow data.
+ [6] DA Cieslak, NV Chawla, and A Striegel. 2006. Combating imbalance in network                  IEEE Access 7 (2019), 37004­37016.
+      intrusion datasets. In Proc. IEEE Int. Conf. Granular Comp. 732­737.                  [36] Mian Zhou and Sheau-Dong Lang. 2003. Mining frequency content of network
+                                                                                                  traffic for intrusion detection. In Proc. Int. Conf. Commun. Netw. Inf. Secur. 101­
+ [7] Cisco. 2021. IOS NetFlow. Technical Report. https://www.ciscopress.com/articles/             107.
+      article.asp?p=2812391&seqNum=3
+                                                                                            A APPENDIX A
+ [8] Rahul Dey and Fathi M. Salem. 2017. Gate-variants of Gated Recurrent Unit
+      (GRU) neural networks. In Proc. IEEE Int. Midwest Symp. Circ. Syst. 1597­1600.        When preprocessing the datasets, we one-hot encode the categorical
+                                                                                            features: source/destination ports, the direction and the protocol.
+ [9] Hongxiao Fei and Fengyun Tan. 2018. Bidirectional grid long short-term memory          The numerical features are normalized in the range [0, 1]. We grid-
+      (bigridlstm): A method to address context-sensitivity and vanishing gradient.         search the most optimal parameters of each model, which we report
+      Algorithms 11, 11 (2018), 172.                                                        in Table 5).
+
+[10] Sebastian Garcia, Martin Grill, Jan Stiborek, and Alejandro Zunino. 2014. An           Table 5: Hyperparameters (CICIDS2017: left; CTU13: right).
+      empirical comparison of botnet detection methods. Elsevier Comp. Secur. 45
+      (2014), 100­123.                                                                      parameter              LSTM   FNN    LSTM   FNN
+
+[11] Hyeokmin Gwon, Chungjun Lee, Rakun Keum, and Heeyoul Choi. 2019. Network                      learning rate   0.001  0.001  0.001  0.001
+      Intrusion Detection based on LSTM and Feature Embedding. arXiv:1911.11552                      # epochs        30     20    100    100
+      (2019).                                                                                         dropout       0.2    0.3     0.2   0.2
+                                                                                                     batch size      1     512      1   1024
+[12] Xueying Han, Rongchao Yin, Zhigang Lu, Bo Jiang, Yuling Liu, Song Liu,                          optimizer                   Adam   Adam
+      Chonghua Wang, and Ning Li. 2020. STIDM: A Spatial and Temporal Aware                                        Adam   Adam    512    N/A
+      Intrusion Detection Model. In Proc. IEEE Int. Conf. Trust, Secur. Privacy Comp.       truncated BPTT window   N/A    N/A    256    N/A
+      Commun. 370­377.                                                                              LSTM1 size      256    N/A    256    N/A
+                                                                                                    LSTM2 size      256    N/A    N/A    512
+[13] Ishan Jindal, Matthew Nokleby, and Xuewen Chen. 2016. Learning deep networks                     FC1 size      N/A    256    N/A    512
+      from noisy labels with dropout regularization. In Proc. IEEE Int. Conf. Data Mining.            FC2 size      N/A    256      2     2
+      967­972.                                                                                        FC size
+                                                                                                                     2      2
+[14] Muhammad Ashfaq Khan, Md Karim, Yangwoo Kim, et al. 2019. A scalable and
+      hybrid intrusion detection system based on the convolutional-LSTM network.
+      Symmetry 11, 4 (2019), 583.
+
+[15] Ansam Khraisat, Iqbal Gondal, Peter Vamplew, and Joarder Kamruzzaman. 2019.
+      Survey of intrusion detection systems: techniques, datasets and challenges.
+      Springer Cybersecurity 2, 1 (2019), 1­22.
+
+[16] Jeeyung Kim, Alex Sim, Jinoh Kim, and Kesheng Wu. 2020. Botnet Detection
+      Using Recurrent Variational Autoencoder. arXiv:2004.00234 (2020).
+
+[17] Hung-Jen Liao, Chun-Hung Richard Lin, Ying-Chih Lin, and Kuang-Yuan Tung.
+      2013. Intrusion detection system: A comprehensive review. Elsevier J, Netw,
+      Comp, Appl. 36, 1 (2013), 16­24.
+
+[18] Ali H Mirza and Selin Cosan. 2018. Computer network intrusion detection using
+      sequential LSTM neural networks autoencoders. In Proc. IEEE Sign. Proc. Commun.
+      Appl. Conf. 1­4.
+
+[19] Preeti Mishra, Vijay Varadharajan, Uday Tupakula, and Emmanuel S Pilli. 2018.
+      A detailed investigation and analysis of using machine learning techniques for
+      intrusion detection. IEEE Comm. Surv. Tut. 21, 1 (2018), 686­728.
+
+[20] Razvan Pascanu, Caglar Gulcehre, Kyunghyun Cho, and Yoshua Bengio. 2013.
+      How to construct deep recurrent neural networks. arXiv:1312.6026 (2013).
+
+[21] Abdurrahman Pekta and Tankut Acarman. 2019. Deep learning to detect botnet
+      via network flow summaries. Springer Neur. Comp. Appl. 31, 11 (2019), 8021­8033.
+
+[22] Feargus Pendlebury, Fabio Pierazzi, Roberto Jordaney, Johannes Kinder, and
+      Lorenzo Cavallaro. 2019. {TESSERACT}: Eliminating experimental bias in mal-
+      ware classification across space and time. In Proc. USENIX Secur. Symp.). 729­746.
+
+[23] Benjamin J Radford, Leonardo M Apolonio, Antonio J Trias, and Jim A Simp-
+      son. 2018. Network traffic anomaly detection using recurrent neural networks.
+      arXiv:1803.10769 (2018).
+
+[24] Benjamin J Radford, Bartley D Richardson, and Shawn E Davis. 2018. Se-
+      quence aggregation rules for anomaly detection in computer network traffic.
+      arXiv:1805.03735 (2018).
+
+[25] Tara N Sainath, Oriol Vinyals, Andrew Senior, and Haim Sak. 2015. Convolu-
+      tional, long short-term memory, fully connected deep neural networks. In Proc.
+

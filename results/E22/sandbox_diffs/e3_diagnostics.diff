@@ -1,0 +1,73 @@
+--- src/xai_ids_audit/e3_diagnostics.py
++++ results/E22/sandbox/xai_ids_audit_e22/e3_diagnostics.py
+@@ -23,12 +23,18 @@
+ import numpy as np
+ import pandas as pd
+ 
+-from .paths import AUTHOR_FILES, DATA_INTERIM, RESULTS
++from pathlib import Path
++
++from xai_ids_audit_e22._e22_safe import guard as _e22_guard, prepare_out_dir as _e22_prepare_out_dir
++from xai_ids_audit.paths import AUTHOR_FILES, DATA_INTERIM, RESULTS
+ 
+ SRC = DATA_INTERIM / "simargl2022_sample_u0.05_seed20261018"
+ DST = DATA_INTERIM / "simargl2022_sample_u0.05_seed20261018_dedup_v1"
+ DUP = DATA_INTERIM / "dedup_v1"
+ IDX = DATA_INTERIM / "row_index_v1"
++AUDIT_IN = RESULTS / "data_audit"
++AUDIT_OUT = RESULTS / "data_audit"
++_SAFE = False
+ CLASS_OF = {"dos": "Denial of Service", "normal": "None", "portscanning": "Port Scanning"}
+ 
+ 
+@@ -40,7 +46,7 @@
+         dup = np.load(DUP / f"{f}.dup.npy")
+         d["IS_DUP"] = dup[d["ROW_IDX"].to_numpy()]
+         d.loc[~d["IS_DUP"]].drop(columns="IS_DUP").to_parquet(
+-            DST / f.replace(".csv", ".parquet"), index=False, compression="zstd")
++            _e22_guard(DST / f.replace(".csv", ".parquet"), _SAFE), index=False, compression="zstd")
+         d["ALERT"] = d["ALERT"].astype("object").where(d["ALERT"].notna(), "None")
+         parts.append(d.drop(columns=[c for c in ("ANOMALY",) if c in d]))
+     return pd.concat(parts, ignore_index=True)
+@@ -50,9 +56,30 @@
+     return {k: int(v) for k, v in Counter(df["ALERT"]).items()}
+ 
+ 
+-def main():
++def main(argv=None):
++    global DST, DUP, IDX, AUDIT_IN, AUDIT_OUT, _SAFE
++    import argparse
++    ap = argparse.ArgumentParser(description="Deduplicated sample + diagnostics. Without options the outputs go to the "
++                                 "original locations (unchanged behaviour).")
++    ap.add_argument("--dst-dir", help="new/empty dir for the deduplicated sample (default data/interim/..._dedup_v1)")
++    ap.add_argument("--audit-out", help="new/empty dir for e3_diagnostics.json (default results/data_audit)")
++    ap.add_argument("--dup-dir", help="input dir with <file>.dup.npy (default data/interim/dedup_v1)")
++    ap.add_argument("--idx-dir", help="input dir with <file>.fid.npy (default data/interim/row_index_v1)")
++    ap.add_argument("--audit-in", help="input dir with e3_duplicates.json (default results/data_audit)")
++    a = ap.parse_args(argv)
++    if bool(a.dst_dir) != bool(a.audit_out):
++        raise SystemExit("give --dst-dir and --audit-out together (no mixing with original locations)")
++    _SAFE = bool(a.dst_dir)
++    if _SAFE:
++        DST, AUDIT_OUT = _e22_prepare_out_dir(a.dst_dir), _e22_prepare_out_dir(a.audit_out)
++    if a.dup_dir:
++        DUP = Path(a.dup_dir)
++    if a.idx_dir:
++        IDX = Path(a.idx_dir)
++    if a.audit_in:
++        AUDIT_IN = Path(a.audit_in)
+     out = {}
+-    dupinfo = json.loads((RESULTS / "data_audit" / "e3_duplicates.json").read_text())
++    dupinfo = json.loads((AUDIT_IN / "e3_duplicates.json").read_text())
+     s = build_dedup_sample()
+ 
+     # ---- 2. label distributions
+@@ -166,7 +193,7 @@
+     }
+     out["E1_dataset"] = {"definition": "dedup_v1 sample, SAMPLE_U < 0.01",
+                          "rows": int(len(d1)), "labels": label_counts(d1)}
+-    (RESULTS / "data_audit" / "e3_diagnostics.json").write_text(json.dumps(out, indent=1, default=float))
++    _e22_guard(AUDIT_OUT / "e3_diagnostics.json", _SAFE).write_text(json.dumps(out, indent=1, default=float))
+     print(json.dumps(out, indent=1, default=float))
+ 
+ 

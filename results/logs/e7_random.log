@@ -1,0 +1,32 @@
+loaded 243,743 rows {'Denial of Service': 51347, 'None': 150758, 'Port Scanning': 41638}; config 2ee5809c76b6cd68
+RF    ALL26      seed=0 macroF1=0.9993 mcc=0.9990 bacc=0.9997 seen=0.000
+LGBM  ALL26      seed=0 macroF1=0.9998 mcc=0.9997 bacc=0.9999 seen=0.000
+RF    ALL26_M4   seed=0 macroF1=0.9976 mcc=0.9964 bacc=0.9989 seen=0.071
+LGBM  ALL26_M4   seed=0 macroF1=0.9995 mcc=0.9992 bacc=0.9997 seen=0.071
+RF    ALL26_M6   seed=0 macroF1=0.9913 mcc=0.9861 bacc=0.9958 seen=0.714
+LGBM  ALL26_M6   seed=0 macroF1=0.9913 mcc=0.9860 bacc=0.9958 seen=0.714
+RF    ALL26      seed=1 macroF1=0.9990 mcc=0.9985 bacc=0.9994 seen=0.000
+LGBM  ALL26      seed=1 macroF1=0.9997 mcc=0.9995 bacc=0.9997 seen=0.000
+RF    ALL26_M4   seed=1 macroF1=0.9978 mcc=0.9968 bacc=0.9989 seen=0.071
+LGBM  ALL26_M4   seed=1 macroF1=0.9996 mcc=0.9994 bacc=0.9996 seen=0.071
+RF    ALL26_M6   seed=1 macroF1=0.9919 mcc=0.9869 bacc=0.9961 seen=0.714
+LGBM  ALL26_M6   seed=1 macroF1=0.9919 mcc=0.9869 bacc=0.9961 seen=0.714
+RF    ALL26      seed=2 macroF1=0.9991 mcc=0.9987 bacc=0.9995 seen=0.000
+LGBM  ALL26      seed=2 macroF1=0.9998 mcc=0.9997 bacc=0.9998 seen=0.000
+RF    ALL26_M4   seed=2 macroF1=0.9976 mcc=0.9965 bacc=0.9989 seen=0.071
+LGBM  ALL26_M4   seed=2 macroF1=0.9995 mcc=0.9992 bacc=0.9996 seen=0.071
+RF    ALL26_M6   seed=2 macroF1=0.9915 mcc=0.9865 bacc=0.9959 seen=0.714
+LGBM  ALL26_M6   seed=2 macroF1=0.9916 mcc=0.9866 bacc=0.9959 seen=0.714
+RF    ALL26      seed=3 macroF1=0.9992 mcc=0.9988 bacc=0.9995 seen=0.000
+LGBM  ALL26      seed=3 macroF1=0.9997 mcc=0.9995 bacc=0.9997 seen=0.000
+RF    ALL26_M4   seed=3 macroF1=0.9977 mcc=0.9966 bacc=0.9989 seen=0.071
+LGBM  ALL26_M4   seed=3 macroF1=0.9995 mcc=0.9993 bacc=0.9997 seen=0.071
+RF    ALL26_M6   seed=3 macroF1=0.9918 mcc=0.9869 bacc=0.9960 seen=0.713
+LGBM  ALL26_M6   seed=3 macroF1=0.9918 mcc=0.9869 bacc=0.9961 seen=0.713
+RF    ALL26      seed=4 macroF1=0.9990 mcc=0.9985 bacc=0.9994 seen=0.000
+LGBM  ALL26      seed=4 macroF1=0.9997 mcc=0.9996 bacc=0.9997 seen=0.000
+RF    ALL26_M4   seed=4 macroF1=0.9977 mcc=0.9966 bacc=0.9989 seen=0.072
+LGBM  ALL26_M4   seed=4 macroF1=0.9995 mcc=0.9993 bacc=0.9996 seen=0.072
+RF    ALL26_M6   seed=4 macroF1=0.9915 mcc=0.9864 bacc=0.9958 seen=0.713
+LGBM  ALL26_M6   seed=4 macroF1=0.9914 mcc=0.9863 bacc=0.9958 seen=0.713
+exit=0 seconds=303

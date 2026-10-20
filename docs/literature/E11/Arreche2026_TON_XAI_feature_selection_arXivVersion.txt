@@ -1,0 +1,1751 @@
+                                         manuscript No.
+                                        (will be inserted by the editor)
+
+                                        XAI-based Feature Selection for Improved Network Intrusion
+                                        Detection Systems
+
+                                        Osvaldo Arrechea,1, Tanish Gunturb,2, Mustafa Abdallahc,3
+
+                                        1Purdue School of Engineering and Technology, Purdue University in Indianapolis, IN, USA
+                                        2Computer Science Department, Purdue University in Indianapolis, IN, USA
+                                        3Computer and Information Technology Department, Purdue University in Indianapolis, IN, USA
+
+arXiv:2410.10050v1 [cs.CR] 14 Oct 2024  Received: date / Accepted: date
+
+                                        Abstract Explainability and evaluation of AI models         ing efforts to misuse or abuse computer networks from
+                                        are crucial parts of the security of modern intrusion de-   the inside as well as the outside [62, 85]. Traditional IDS
+                                        tection systems (IDS) in the network security field, yet    detects the majority of potential threats by assuming
+                                        they are lacking. Accordingly, feature selection is essen-  that the behavior of attackers differs considerably from
+                                        tial for such parts in IDS because it identifies the most   that of normal network traffic. Statistical anomaly [65,
+                                        paramount features, enhancing attack detection and its      10] and rule-based misuse models [34, 46] have been the
+                                        description. In this work, we tackle the feature selection  subject of numerous research studies in the literature
+                                        problem for IDS by suggesting new ways of applying          to detect intrusions for different applications in real-
+                                        eXplainable AI (XAI) methods for this problem. We           world systems [78, 38]. Nevertheless, the spread of di-
+                                        identify the crucial attributes originated by distinct AI   verse computer networks and the growing complexity
+                                        methods in tandem with the novel five attribute selec-      of assaults provide difficulties for intrusion detection,
+                                        tion methods. We then compare many state-of-the-art         allowing attackers to carry out increasingly complex at-
+                                        feature selection strategies with our XAI-based feature     tacks without being quickly discovered [59, 82].
+                                        selection methods, showing that most AI models per-
+                                        form better when using the XAI-based approach pro-              Due to these difficulties, automated intrusion de-
+                                        posed in this work. By providing novel feature selection    tection systems have been developed with the use of
+                                        techniques and establishing the foundation for several      artificial intelligence (AI) [15, 22]. These artificial intel-
+                                        XAI-based strategies, this research aids security ana-      ligence techniques include naive bayes [6, 64], random
+                                        lysts in the AI decision-making reasoning of IDS by         forest [11, 88, 60], artificial neural networks [42, 83], sup-
+                                        providing them with a better grasp of critical intrusion    port vector machines [84, 20], decision trees [35, 26, 4],
+                                        traits. Furthermore, we make the source codes available     and others. These methods improve the system's ca-
+                                        so that the community may develop additional models         pacity to recognize and neutralize harmful activity and
+                                        on top of our foundational XAI-based feature selection      allow intrusion detection to be automated.
+                                        framework.
+                                                                                                        There are several drawbacks to completely auto-
+                                        Keywords Intrusion Detection Systems · Explainable          mated AI approaches when it comes to real-world IDS.
+                                        AI · Feature Selection · Network Security · CICIDS-         First of all, these models frequently provide incorrect
+                                        2017 · RoEduNet-SIMARGL2021.                                positive and negative predictions, which might have dis-
+                                                                                                    astrous effects. False forecasts are especially concerning
+                                        1 Introduction                                              in large-scale businesses and vital infrastructures where
+                                                                                                    a network breach can cause substantial resource and fi-
+                                        An intrusion detection system's (IDS) primary goal is       nancial loss. The Twitter hack in July 2020 [89] and the
+                                        to locate and identify any unauthorized activity, includ-   May 2021 [69] ransomware attack, for instance, demon-
+                                                                                                    strate the possible repercussions of inaccurate IDS fore-
+                                        ae-mail: oarreche@iu.edu                                    casts. Second, the majority of suggested techniques are
+                                        be-mail: tguntur@iu.edu                                     regarded as black-box prediction models, except deci-
+                                        cCorrespondent e-mail: abdalla0@purdue.edu                  sion trees in basic IDS. Put differently, these judgments
+                                                                                                    made by the AI-based IDS are difficult to understand
+2
+
+and do not provide an explanation to human secu-             recent compilation from the European Union-funded
+rity analysts [7, 71]. These earlier AI-based works have     SIMARGL project. Realistic network traffic data, com-
+mostly concentrated on classification accuracy, ignoring     prising attributes derived from real-time traffic, makes
+the requirement for interpretability and comprehension       up this dataset. The dataset is invaluable for building
+of the AI's behavior. The aforementioned constraints         deployable network intrusion detection systems because
+underscore the necessity of using the nascent domain         of this feature. The second dataset, CICIDS-2017 [63],
+of explainable AI (XAI) to augment the comprehensi-          was produced in 2017 by the University of Brunswick's
+bility of AI-generated judgments within IDS [19]. The        Canadian Institute for Cybersecurity and is a well-
+IDS can explain the decision-making process by utiliz-       known benchmark intrusion detection dataset. It has
+ing XAI approaches, which help human analysts com-           a range of assault profiles. We assess the performance
+prehend and validate the system's outputs.                   of several black-box AI models for every dataset, eval-
+                                                             uating these models sequentially based on their perfor-
+    The use of explainable AI (XAI) in IDS has been          mance on several incursion types and the typical overall
+the subject of several recent studies [51, 66, 37, 70]. A    criteria. The key characteristics for these various mod-
+specific study [70] presented an abstract idea for an        els are then extracted using various XAI-based tech-
+intelligent IDS method that involves the human in            niques (described in Section 3.2). Subsequently, we as-
+the loop. Furthermore, another study that only looked        sess our feature selection techniques by presenting the
+at the NSL-KDD benchmark dataset [21] extracted              total feature importance, the contribution of each fea-
+decision rules using a straightforward decision tree         ture to the AI's judgment, and the most important
+algorithm [51]. Large-scale datasets may not benefit         characteristics related to each sort of intrusion.
+from this strategy since it can produce enormous trees
+with more difficult-to-understand properties. Moreover,          We rate the efficacy of our framework by contrasting
+these studies did not investigate important aspects of       its results with those of other feature selection meth-
+how each feature influences the AI's choice, how impor-      ods used in network intrusion detection systems, such
+tant characteristics related to an assault are, how to ex-   as feature correlation [73], Chi-square [27], feature im-
+tract important incursion features, or how to investigate    portance [23], information gain [43], K-best [54], and
+a variety of AI models. We attempt to address this gap       Xplique [25]. Based on this benchmark comparison,
+in the literature on network intrusion detection with our    we show that most AI models outperform the baseline
+present research project. Our focus is on the feature se-    methods when they use the most important character-
+lection problem, where we employ XAI techniques to           istics chosen by our framework.
+determine the primary intrusion attributes that influ-
+ence AI model decisions. Additionally, we take into ac-          Overview of Contributions: The primary contri-
+count many critical elements that have been overlooked       butions of our study are outlined below.
+in previous network intrusion detection research.
+                                                              ­ We offer a comprehensive architecture to improve
+    The high-level overview of the extensive XAI-based           feature selection for network intrusion detection sys-
+system that this study presents to improve feature se-           tems.
+lection in IDS is shown in Figure 1. Our system pro-
+vides specific global feature selection techniques that       ­ We present four different XAI-based feature extrac-
+reflect the joint effect of the primary characteristics re-      tion techniques to discover important network in-
+trieved from network traffic on the output of the AI             trusion traits.
+model. Additionally, it presents five unique XAI-based
+feature extraction techniques that pinpoint important         ­ We extract significant attributes that are particular
+aspects of network penetration. It isolates the key char-        to the model and the intrusion for several classes of
+acteristics of each sort of intrusion that make up that          AI models and various kinds of network intrusions.
+specific incursion. Furthermore, by efficiently utilizing
+XAI approaches, our framework selects the overall most        ­ We present an empirical comparison of seven black-
+significant features from various AI models for every            box AI models on one synthetic and one real-world
+database, improving feature selection for such AI mod-           network intrusion dataset.
+els in intrusion detection tasks. As such, it can help
+security analysts comprehend the characteristics of net-      ­ We make our source codes available to the commu-
+work traffic records.                                            nity as an XAI-based framework for feature selec-
+                                                                 tion in network intrusion detection tasks so anyone
+    We perform a thorough analysis of our framework              may use them and expand upon them with other
+on two different network intrusion datasets. The first           datasets and models.1
+dataset (called RoEduNet-SIMARGL2021 [53]) is a
+                                                                 Paper Structure: This is how the rest of the pa-
+                                                             per is structured. Section 2 describes the problem def-
+
+                                                             1Our source codes may be accessed at:
+                                                             https://github.com/ogarreche/XAI_Feature_Selection
+                                                            3
+
+inition and the initial steps in detecting network in-      ability to guess the most popular passwords. When a
+trusions. The principal elements of our framework are       person uses a password that is weak or often guessed,
+outlined in Section 3. The evaluation of the suggested      it can become effective [43].
+feature selection methodology using network intrusion
+datasets is presented in Section 4. The previous related        Initial Access/Web Attack [MITRE
+work is displayed in Section 5. Limitations and related     ATT&CK ID: TA0001, T16 59, T1189]: This is
+Discussions are presented in Section 6. Conclusion and      a kind of online assault where the attacker takes ad-
+prospects for the study are presented in Section 7.         vantage of security holes in websites. An attacker may,
+                                                            for instance, use a software defect, misconfiguration,
+2 The Problem Statement                                     or malfunction to exploit a public-facing application
+                                                            and obtain access to the program's underlying instance
+This section explains the basic ideas behind network in-    or container. Drive-by Compromise assaults are also
+trusion detection, the problems with black-box AI, and      included in the category of web attacks [17]; however,
+why feature selection must be done using XAI-based          web attacks (such as SQL injection and cross-site
+techniques.                                                 scripting) usually do not grant initial access to a
+                                                            remote server [80].
+2.1 Network Intrusion Types
+                                                                First Access/Infiltration [MITRE ATT&CK
+Many forms of network intrusions are often encoun-          ID: TA0001]: This attack happens when someone tries
+tered. In this work [80], we examine the primary net-       to obtain initial access to a system or application. At-
+work attacks inside the standard MITRE ATT&CK ar-           tacks of this kind can employ a wide range of strategies,
+chitecture. As a result, the following categories are used  including targeted spearfishing and taking advantage of
+to group the network traffic:                               flaws on web servers that are visible to the public. This
+                                                            assault can build its base by anything from a straight-
+    Benign traffic: Benign traffic is the regular data      forward password reset to ongoing access via legitimate
+flow that is gathered from the network.                     accounts and third-party remote services.
+
+    Network Service Discovery / PortScan (PS)                   Infrastructure Compromise/Botnet [MITRE
+[T1046, MITRE ATT&CK ID]: The goal of the in-               ATT&CK ID: T1 584.005, T1059, T236, T1070]:
+trusion is for the attacker to identify the victim's com-   This type of automated assault is carried out via re-
+puter. Finding weak spots and potential entry sites is      motely operated machines that have been taken over by
+frequently the initial stage of an attack. Without actu-    the attacker, where programs, or bots, replicate and im-
+ally completing the connection, the functionality is to     itate human behavior [79]. Its scripting approach makes
+send the victim a connection solicitation. But in this      it possible to scale and deploy it easily, which makes it
+attack, requests are sent to a variety of ports, and the    the perfect tool for hitting several assault locations at
+ports that respond with a message are mapped as po-         once. As a result, it is a popular form of network assault
+tential sites of entry [45].                                on many computer networks.
+
+    Network Denial of Service [MITRE                        2.2 Intrusion Detection Systems
+ATT&CK ID: T1498] / Denial of Service
+(DoS): The goal of this kind of assault is to make          Critical infrastructure across a range of industries is se-
+the target inaccessible to the network. A common            riously threatened by the previously described sophis-
+illustration of this kind of attack is when a hacker        ticated network attacks [41, 33]. These dangers under-
+persistently sends requests to establish a connection       mine trust in the security of stored data in addition
+with a server. Nevertheless, the server never hears back    to jeopardizing service availability [33]. IDS is used in
+from the origin after accepting the solicitation and        computer network systems to detect and reduce harm-
+sending an acknowledgment in the hopes of receiving         ful activity carried out by external and internal intrud-
+a response. Consequently, until the server goes down,       ers [56]. Traditional IDS are often designed with the
+the memory for these open interactions is kept open         understanding that the behaviors of an intruder differ
+and fully utilized. For further information on certain      significantly from those of a legal user and that many
+kinds of DoS assaults, see [43, 54].                        unauthorized acts are detectable [49]. Researchers have
+                                                            investigated the application of AI models to automate
+    Brute Force [T1110, MITRE ATT&CK ID]:                   the detection of network intrusions [15, 22], using recent
+This type of attack involves the attacker trying every      advances in AI.
+possible password to gain access to the victim's net-
+work. Frequently, this technique is combined with the
+4
+
+2.3 The drawbacks of Black-box AI Models
+
+An important contribution to automating intrusion de-          Fig. 1 A summary of our feature selection approach for net-
+tection has been made by AI models. Nonetheless, be-           work intrusion detection based on XAI.
+cause of the intricate interactions between the features
+in the models that go into producing their results,            and resolving problems with the AI models themselves.
+they are inherently black-box because of their innate          Therefore, in the field of network intrusion detection,
+complexity, understanding how and why the AI model             obtaining high-accuracy results and also elucidating the
+produces its outputs is quite difficult. The black-box         behavior and decision-making process of the AI system
+problem affects many AI models, such as deep neu-              becomes paramount. Trust in the AI algorithms will
+ral networks and random forests. Though they have              be established if security analysts can understand the
+been successfully applied in many areas and have a             judgments that the algorithms make. Given this, our
+high prediction accuracy, it is still difficult to under-      XAI-based approach, which selects intrusion features
+stand the reasoning behind the models' actions, espe-          using black-box XAI techniques, represents a significant
+cially when there are faults or blunders. Particularly in      advancement in the area.
+safety-critical applications such as network security via
+intrusion detection systems (IDS), these mistakes might            After outlining the essential prerequisites for net-
+have serious repercussions. To overcome these difficul-        work intrusion detection and the necessity of improv-
+ties, it is important to offer justifications for the choices  ing feature selection via the use of XAI-based method-
+made by AI models in IDS [13]. Extraction and com-             ologies, we go on to describe the key elements of our
+prehension of the primary features influencing these AI        XAI-based framework for choosing primary intrusion
+models' actions in IDS constitute a primary step toward        features in network intrusion detection assignments.
+meeting this demand.
+                                                               3 Framework
+2.4 Explainable AI
+                                                               3.1 XAI-based Workflow Sections for Choosing
+The area of explainable AI (XAI) has just come into ex-        Features
+istence as a means of addressing the black-box character
+of most AI models. With a particular focus on compre-          The low-level elements of our XAI-based feature selec-
+hending the elements that go into a model's decision-          tion process are now explained. The various elements
+making process in tasks including classification or re-        (depicted in Figure 1) are elucidated thereafter.
+gression, XAI seeks to shed light on the interpretabil-
+ity of AI models and it includes several subfields, such           Intrusion Dataset Loading: Our framework's
+as methods that provide explanations for the behavior          first step is to load the data from the database.
+of AI models at the local level (unique to individual          We start with two well-known network intrusion de-
+instances) or the global level (across several data in-        tection datasets: CICIDS-2017 [63] and RoEduNet-
+stances). These methods can be model-agnostic, which           SIMARGL2021 [53].
+means they can explain any kind of AI model, or model-
+specific (i.e., they are made to explain particular kinds          Extraction of Features: The next phase in our
+of AI models). Furthermore, XAI uses explanation tech-         framework is to choose a basic set of features from the
+niques such as feature value evaluation to provide a           database's log files after the database has been loaded.
+feature priority list for an AI model, or building surro-
+gate models to explain complicated models using sim-
+pler ones.
+
+2.5 Benefits of XAI for Network IDS
+
+The existing AI-based intrusion detection system pro-
+duces output that is difficult for human analysts to
+comprehend. Analysts must thus manually review a
+large number of records in order to spot unusual activ-
+ity. Furthermore, they encounter difficulties in locating
+                                                               5
+
+The AI model's results are significantly influenced by         multi-layer perceptron (MLP). Every model is trained
+the feature extraction method since some characteris-          using a unique set of parameters for optimal outcomes.
+tics may represent the nature of network traffic more          We have carefully adjusted each model's parameters to
+accurately than others. To extract a basic set of char-        maximize its effectiveness (see Appendix A for a com-
+acteristics for each network intrusion dataset, we em-         prehensive setup).
+ployed the same methods as in prior works [53, 63].
+                                                                   Evaluating Black-box AI Models: In our ar-
+    Reduction of Redundancy: After loading the                 chitecture, testing each of the seven AI models with
+database and finishing the basic feature extraction, the       untested data comes after they have been trained. Next,
+next step is to remove duplicate items from the traf-          we proceed to use the test data that has not been seen
+fic. Redundancy is frequently present in network traf-         to examine how well these models work. To assess each
+fic [44], and eliminating it is essential to avert the intru-  AI model's efficacy for this performance study, we first
+sion detection AI model's possible underperformance.           construct a confusion matrix for it. From there, we ex-
+We just need to remove every row that is precisely the         tract several common indicators. Accuracy, precision,
+same to do this. Moreover, we randomize the rows as            recall, F1-score, Matthews correlation coefficient, bal-
+a preprocessing step before training. This stage is re-        anced accuracy, and the area under the ROC curve are
+quired since attack labels may have been used to ar-           some examples of these measurements. To evaluate the
+range the data sequentially. By arranging the rows in a        computing efficiency of each AI model, we also provide
+random order, you can make sure that there is no bias          the training and testing run times.
+introduced into the training data due to entry order.
+                                                                   XAI Global Feature Selection: It is essential to
+    Data Distribution: We also handle the problem of           remember that the AI models we have developed and
+data imbalance in our architecture. Both of our datasets       assessed for our framework fall under the category of
+show an imbalance where the usual traffic greatly sur-         "black-box" models. Therefore, it becomes imperative
+passes the attack traffic, as seen in Table 3. Remark-         to explain these models together with their related char-
+ably, while developing strong AI models for network            acteristics (traffic log data) and labels (attack kinds).
+security, the issue of imbalanced network traffic types        Consequently, using XAI approaches for feature selec-
+frequently arises [12]. We use the random oversampling         tion is the next step in our architecture. For every char-
+technique [57] to balance the dataset to address this          acteristic, we produce global significance values. This
+problem. By oversampling the cases of the minority             is accomplished by creating a variety of graphs that
+class, this strategy makes sure that all classes of net-       let us infer how each attribute affects the AI model's
+work traffic are balanced. Our datasets are huge, and          decision-making process. These realizations help to im-
+the random oversampling approach is successful in bal-         prove comprehension and expectations regarding the
+ancing them despite its simplicity [57]. The AI model          behavior of the AI model in IDS. We use SHAP global
+may learn from a representative collection of data by          graphs, which are based on the theory of Shapley val-
+creating a more balanced distribution of cases across          ues [50], for this purpose. The Shapley value for a given
+different classes through data balancing.                      feature is estimated using coalitions, which are graphs
+                                                               that show the average marginal contribution of each
+    Normalization of Features: We use a conven-                feature value over all conceivable feature combinations.
+tional feature normalization step (min-max feature scal-
+ing) to avoid scale differences between distinct traffic           After outlining the primary elements of our system,
+features. By bringing all characteristics to a uniform nu-     we go into further depth about the suggested feature
+merical scale, this procedure makes sure that there are        selection techniques and the baseline techniques we em-
+no magnitude differences throughout the dataset. We            ployed in our current study.
+provide a consistent representation that makes training
+and analyzing the AI model easier by normalizing the           3.2 IDS Feature Selection Methods
+characteristics.
+                                                               Starting with an XAI methodology termed SHAP [50],
+    Training Black-box AI Models: After the                    we first describe our suggested feature selection tech-
+database is ready, we begin training the AI model. To          niques.
+do this, we separated the data into a training set, which
+comprised 70% of the entire set, and a testing set, which          Model Specific Features: The global rankings of
+included the remaining 30%. Notably, we have included          features for the examined datasets were acquired using
+seven popular AI classification models at this stage: k-       SHAP. For every AI model, the most important fea-
+nearest neighbors (KNN), LightGBM, Adaptive Boost-             tures are taken from this rank. Since we employ seven
+ing (AdaBoost), support vector machine (SVM), ran-             distinct AI models, we extract the top-ranked attributes
+dom forest (RF), deep neural network (DNN), and
+6
+
+for each model that influence the algorithm's choice of      3.3 Traditional Feature Selection Methods
+which incursion class to detect.
+                                                             Next, we provide popular feature selection techniques
+    Common Features by Overall Rank: By rank-                that serve as benchmarks for our suggested techniques
+ing each feature independently of other models, this         in this study. Most of these techniques do not require
+technique produces a single feature rank that applies        prior model training.
+to all models. To do this, the average rank of every
+single characteristic across all AI models is determined.        Chi-square [27]: This is a well-known statistical
+                                                             technique that considers two occurrences and calcu-
+    Common Features by Overall Weighted                      lates their independence. An attribute is more impor-
+Rank: This approach expands on the earlier one. The          tant when its chi-square value is higher.
+distinction is that, as opposed to sequential number-
+ing, it considers the correctness of each AI model and           Feature Correlation [73]: The correlation be-
+the SHAP values for every feature. The product of the        tween each pair of attributes is measured using this
+SHAP value and the accuracy of the AI model for              approach. When two traits are closely connected, only
+that feature determines the feature's relevance. Next,       one of them may take their position.
+a weighted sum that takes into account the accuracy
+of the AI model as well as the SHAP relevance of each            Feature Importance [23]: To assess the signifi-
+feature is averaged to rank the features.                    cance of features on an artificial classification problem,
+                                                             this approach uses a forest of trees to determine the
+    Common Features by Overall Weighted Nor-                 features' value for a dataset.
+malized Rank: With one exception, this approach is
+identical to the previous one. Every SHAP value is nor-          Information Gain [43]: This approach evaluates
+malized. It was discovered throughout the trials that        a dataset's properties according to information theory's
+some models, such as LightGBM, provide SHAP values           notion of information gain. The entropy of the target
+that are significantly larger than those of other models.    variable is measured both before and after the dataset
+To prevent this kind of bias, the normalizing step was       is divided based on a certain characteristic to determine
+included.                                                    the information gain.
+
+   Models + Attacks Ranking Score: This method                   K-best [14]: The top-K most informative features
+                                                             from a dataset are to be chosen using this feature selec-
+extracts significant intrusion features via selecting the    tion technique. It is a simple method that chooses the
+                                                             K characteristics with the highest scores after ranking
+top-k ranked features across all different AI models and     the features according to a given criterion.
+
+all different intrusion types. Suppose the set of AI intru-  3.4 Feature Selection Methods from Xplique
+
+sion detection models is denoted by M in which each          Next, we provide the primary feature selection
+                                                             techniques that we employed in our study using
+entry m  M represents one black-box AI model and             Xplique [25], a recent XAI tool. It can be described
+                                                             as a Python feature selection toolkit package that fo-
+that the set of intrusion types be given by A in which       cuses on explaining complex TensorFlow-based neural
+                                                             network models. Users can choose from a variety of XAI
+a  A represents one intrusion class. We calculate the        methods in this library to test various approaches or as-
+                                                             sess how well different methodologies are explained.
+overall ranking score of each feature (given by ri) as fol-   ­ Saliency [75]: Saliency maps draw attention to the
+
+lows.  ri  =  1  + mM rim  aA ria  , where rim and               key areas in an input image or set of data that affect
+              2             |A|                                  how the model predicts a certain class. The back-
+                  |M|                                            propagation approach is used internally by these
+                                                                 maps, and it focuses on determining the class deriva-
+ria are the ranks of feature i for model m  M and                tives while taking the input data into account. They
+intrusion a  A, respectively. The overall ranking score          aid in visualizing the input components that have
+                                                                 an impact on the AI model's conclusion. A saliency
+of a feature i (ri) is given by the weighted sum of both         map representing the pixels associated with the item
+the feature rank across all AI models and across all in-         or class in the picture or input data, respectively, is
+                                                                 the end product.
+trusion types. We then chose the k features with the          ­ Integrated Gradients [81]: One way to link the
+                                                                 model's prediction to its input attributes is to use
+lowest rank value. Note that the lower the ri value, the
+higher the feature rank.
+
+    Combined Selection: Using this approach, we as-
+sign a weight to each feature based on how frequently it
+appears in the top-k features across all feature selection
+techniques that have been suggested. Put differently,
+the choice of a characteristic in this case is determined
+by its overall significance when compared to all other
+suggested approaches.
+                                                            7
+
+   integrated gradients. The process computes the gra-          this way, it takes into account both the sign and in-
+   dients between the input and the baseline. After-            tensity of the input and gives information about how
+   ward, the attributions are obtained by integrating           relevant the input characteristics are to a neural net-
+   such gradients along this path. It is regarded as one        work. It is an effective tool for examining network
+   of the deep neural network techniques with the high-         activity because of its level of detail, which high-
+   est degree of reliability [81].                              lights important characteristics and their effects on
+­ Occlusion [92]: The Occlusion approach is con-                the network.
+   cealing or deleting portions of the input in a me-        ­ LIME [68]: Through the process of introducing
+   thodical manner and then monitoring the effect on            perturbations around the sample of interest and ab-
+   the model's prediction. The procedure checks to              stracting its behavior, an approach known as Local
+   see if the model bases its prediction on the con-            Interpretable Model-Agnostic Explanations (LIME)
+   text--that is, the data around the item. It accom-           with a local scope builds a surrogate model around
+   plishes this by methodically applying a gray square          the region of interest. Because of this, such a model
+   or pre-set value to the relevant area of the input data      is an easier-to-understand version of the original
+   and tracking the correctness. Therefore, it is help-         model while maintaining the same behavior in the
+   ful to know which areas are essential to the model's         relevant domain. This has the benefit of being more
+   conclusion.                                                  explainable than the original model.
+­ SmoothGrad [77]: Deep neural networks can use
+   the SmoothGrad approach to lower noise in their              Drawing on Xplique's several feature selection tech-
+   sensitivity maps. To create a smoother representa-       niques, we provide a straightforward voting procedure
+   tion, it entails creating many sounds, adding them       that applies to each of these approaches, as elaborated
+   to the relevant pictures, calculating the saliency       below.
+   map for each, and then averaging them. This proce-
+   dure enhances the coherence and sharpness of sen-         ­ Voting: Our suggested voting approach is based on
+   sitivity maps [77] while lowering visual noise.              a frequency analysis of all the earlier feature selec-
+­ VarGrad [2]: Similar to SmoothGrad, VarGrad                   tion techniques that Xplique was used to assess. The
+   adds a variation term that is used to produce expla-         method uses a point system where the least signif-
+   nations. The explanation variance that results from          icant feature is assigned a score of one, and each
+   introducing noise to the input is called VarGrad.            subsequent characteristic's value is increased by one
+   VarGrad captures higher-order partial derivatives,           until it reaches the highest point. Thus, out of 10 at-
+   which sets it apart from SmoothGrad [2].                     tributes, the least significant is assigned a score of
+­ SquareGrad [32]: An expansion of SmoothGrad,                  one, while the most significant is assigned a value of
+   SquareGrad incorporates squared Gaussian gradi-              ten. Because there are nine Xplique approaches, we
+   ents into the noise-adding averaging procedure. The          add up all the points that each feature has received.
+   primary distinction between the original Smooth-             Next, we arrange the features in descending order
+   Grad approach and SquareGrad is that the former              to determine which characteristics are the most im-
+   squares each estimate before averaging it. The fea-          portant using this straightforward voting method.
+   ture magnitude may matter more than the direc-
+   tion [32].                                               3.5 Feature Explanation
+­ DeconvNet [92]: A method for displaying charac-
+   teristics that convolutional neural networks (CNNs)      Our framework's last part entails taking specific mea-
+   learn is called DeconvNet, also known as Deconvolu-      surements out of the overall feature descriptions. In
+   tional Network. It maps the activations back to the      particular, we concentrate on extracting characteristics
+   input space using a technique akin to deconvolu-         that are distinct to the incursion and traits that are spe-
+   tion. Rebuilding feature activations using processes     cific to the model. The most crucial elements of every AI
+   including unpooling, rectification, and filtering al-    model are referred to as model-specific characteristics.
+   lows DeconvNet to recreate the activation of the         The relevance of these traits in impacting the model's
+   ConvNet layer. The DeconvNet-obtained visualiza-         decision-making process is what led to their identi-
+   tion sheds light on the roles played by intermediate     fication. We can learn more about the precise traits
+   feature layers and the AI classifier [92].               that influence the AI model's predictions by obtaining
+­ GradientInput [74]: By multiplying the input to           model-specific attributes. Conversely, intrusion-specific
+   a neuron by the output gradient regarding that neu-      traits are those that are most closely linked to a given
+   ron, this approach determines the gradient input. In     kind or class of network intrusion. These characteristics
+8
+
+are essential to comprehending what makes the various       Table 1 An explanation of the RoEduNet-SIMARGL2021
+forms of intrusions unique. We are able to determine        dataset's primary features [1].
+the essential characteristics that aid in distinguishing
+and identifying particular kinds of network intrusions      RoEduNet-SIMARGL2021 Features         Explanation
+by extracting information specific to intrusions.
+                                                            FLOW DURATION MILLISECONDS            Flow duration in milliseconds
+    Importance of Features for Different Attacks:           PROTOCOL MAP                          IP protocol name (tcp, ipv6, udp, icmp)
+The creation of a list of the best characteristics for ev-  TCP FLAGS                             Cumulation of all flow TCP flags
+ery kind of assault is a significant result of our system.  TCP WIN MAX IN                        Max TCP Window (src->dst)
+Security analysts may use this information to narrow        TCP WIN MAX OUT                       Max TCP Window (dst->src)
+down certain log data aspects that are indicative of var-   TCP WIN MIN IN                        Min TCP Window (src->dst)
+ious attack types, which is useful when they are looking    TCP WIN MIN OUT                       Min TCP Window (dst->src)
+into suspicious network traffic. This feature importance    TCP WIN SCALE IN                      TCP Window Scale (src->dst)
+analysis may also help modify current intrusion detec-      TCP WIN MSS IN                        TCP Max Segment Size (src->dst)
+tion systems (IDS) by offering user-friendly dashboards     TCP WIN SCALE OUT                     TCP Window Scale (dst->src)
+that are customized to the unique attack patterns seen      SRC TOS                               TOS/DSCP (src->dst)
+in an organization's historical data. Remember that the     DST TOS                               TOS/DSCP (dst->src)
+seven major attack types in the two datasets we ana-        FIRST SWITCHED                        SysUptime of First Flow Packet
+lyzed in our work--normal traffic, DoS, PortScanning,       LAST SWITCHED                         SysUptime of Last Flow Packet
+Brute Force, Infiltration, Web assault, and Bot--are        TOTAL FLOWS EXP                       Total number of exported flows
+the subject of our present analysis. Using two datasets,    L4 SRC PORT                           TCP/UDP source port number
+CICIDS-2017 and RoEduNet-SIMARGL2021, we want               FLOW ID                               ID used to distinguish data records
+to have a better knowledge of the feature importance
+for each sort of assault. It is important to note that the  Table 2 The primary characteristics of the benchmark
+CICIDS-2017 dataset includes information on all at-         CICIDS-2017 dataset are described. [3].
+tack types, but the RoEduNet-SIMARGL2021 dataset
+only includes information on DoS and Port Scan at-          CICIDS-2017 Features         Explanation
+tacks combined with regular traffic. The distribution of
+samples across various attack labels and the number of      Packet Length Std            Standard deviation length of a packet
+samples available in each dataset are shown in Table 3.     Total Length of Bwd Packets  Total size of packet in backward direction
+                                                            Subflow Bwd Bytes            Average number of bytes in backward sub flow
+    Comprehensive List of Top Network Intru-                Destination Port             Destination Port Address
+sion Features: We provide the full list of important        Packet Length Variance       Variance length of a packet
+network intrusion features for the two datasets this        Bwd Packet Length Mean       Mean size of packet in backward direction
+study examines, together with the relevant explana-         Avg Bwd Segment Size         Average size observed in the backward direction
+tions, to help readers better comprehend these aspects.     Bwd Packet Length Max        Maximum size of packet in backward direction
+The rest of the article will make frequent references to    Init Win Bytes Backward      Total number of bytes in initial backward window
+these feature lists. In particular, a thorough explana-     Total Length of Fwd Packets  Total packets in the forward direction
+tion of every feature in the RoEduNet-SIMARGL2021           Subflow Fwd Bytes            Average number of bytes in a forward sub flow
+network intrusion dataset can be found in Table 1. In a     Init Win Bytes Forward       Total number of bytes in initial forward window
+similar vein, each feature in the CICIDS-2017 network       Average Packet Size          Average size of packet
+intrusion dataset is described in Table 2.                  Packet Length Mean           Mean length of a packet
+                                                            Max Packet Length            Maximum length of a packet
+4 Evaluation                                                FIN Flag Count               Number of packets with Finish (FIN) flag
+                                                            Down/Up Ratio                Download to upload ratio
+We provide a thorough examination of our evaluation         Flow IAT Std                 Std. deviation of inter-arrival times within a flow
+results in this part to answer the following important      Bwd Packets/s                Number of backward packets per second
+queries:
+ ­ How well do black-box AI models perform on the           Table 3 Our two datasets' summary and statistics (size,
+                                                            number of attacks, and distribution of attack kinds) are pro-
+    two network intrusion datasets that are being ex-       vided.
+    amined?
+ ­ How can XAI help identify the key characteristics        Number of Labels    CICIDS-2017       RoEduNet-SIMARGL2021
+    of various AI models for intrusion detection?           Number of Features            7                           3
+ ­ Which characteristics are essential for identifying      Samples Quantity             78                           29
+    and categorizing every kind of intrusion?
+                                                                                    2,775,364                   31,433,875
+
+                                                            Normal                       84.442%  62.20%
+                                                            DoS                          9.104%   24.53%
+                                                            PortScan                     5.726%   13.27%
+                                                            Brute Force                  0.498%
+                                                            Web Attack                   0.157%       -
+                                                            Bot                          0.071%       -
+                                                            Infiltration                 0.001%       -
+                                                                                                      -
+
+                                                             ­ Do many kinds of AI models share any common,
+                                                                significant intrusive features?
+
+                                                             ­ What effect does feature selection have on how well
+                                                                AI models identify network intrusions?
+
+                                                            4.1 Description of Datasets
+
+                                                            RoEduNet-SIMARGL2021 [53]: This dataset
+                                                            comes from the SIMARGL project, which was a joint
+                                                            venture between the Romanian Education Network
+                                                             9
+
+(RoEduNet) and the European Union, funded under              support vector machine (SVM) [84], multi-layer percep-
+the Horizon program. It consists of real-time traffic        tron (MLP) [52], and light gradient-boosting machine
+analysis features together with legitimate network traf-     (LightGBM) [39].
+fic data. The information is organized according to a
+data schema that is similar to Netflow [16], a network           Hyper-parameters: We list the primary hyper-
+protocol that CISCO created to record and observe net-       parameter selections in Appendix A for each of the
+work flows.                                                  many AI models that were employed in this study.
+
+    CICIDS-2017 [63]: Created in 2017 by the Uni-                Black-box AI Metrics: We use a commonly used
+versity of Brunswick's Canadian Institute for Cyber-         set of criteria for assessing intrusion detection and clas-
+security, this dataset acts as a standard for intrusion      sification issues to evaluate the performance of the
+detection. It includes six different types of attack pro-    black-box AI models. The measures that fall under this
+files, including brute force, heartbleed, botnet, denial of  category include balanced accuracy (Bacc), Matthews
+service, portscan, web assault, and infiltration attack.     correlation coefficient (MCC), accuracy (Acc), precision
+The dataset includes background traffic created by a         (Prec), recall (Rec), and F1-score (F1). The effective-
+B-Profile system [72], which extracts different user be-     ness of the AI model is also determined by calculating
+haviors depending on network protocols, to provide a         the AucRoc (area under the ROC curve) score.
+realistic environment.
+                                                                 Selecting Features for XAI Techniques Eval-
+    Dataset Summary and statistics: Table 3 dis-             uation: We produce a variety of feature selection tech-
+plays the number of attack kinds (labels), the distri-       niques for evaluating XAI approaches to offer perfor-
+bution (%) for each attack type, and the size of each        mance insights. Global summary charts, which provide
+dataset (samples amount).                                    a summary of feature rank throughout the dataset, are
+                                                             one of these techniques. Furthermore, we ascertain the
+4.2 Design of Experiments                                    significance of each feature for every form of assault,
+                                                             pinpointing the primary attributes that serve as indi-
+Coding Resources: For the construction and analysis          cators of the existence of particular attack kinds. Ad-
+of our various black-box AI techniques, we employed          ditionally, we examine the overall feature rank for each
+several open-source toolboxes (including Keras, Scikit-      dataset, emphasizing the top characteristics that are
+Learn, Pandas, and Matplotlib).                              shared by several AI models. These techniques offer a
+                                                             thorough assessment of the XAI-based feature selection
+    XAI Methods: The following XAI tools were em-            techniques put forward in this study.
+ployed in our assessment:
+                                                             4.3 Findings of the Evaluation Results
+    (a) SHAP [50]: We employed the widely uti-
+lized Shapley Additive exPlanations (SHAP) XAI               Superiority of our Feature Selection Methods:
+toolkit [50]. For our AI models, we generated global fea-    The comparison results between all feature selection
+tures and associated techniques using that SHAP tool.        methods (i.e., baseline methods and our proposed
+                                                             feature selection methods) are displayed in Table 4.
+    (b) Xplique [25]: For feature selection, we ad-          All performance metrics (Acc, Prec, F1, MCC, Bacc,
+ditionally utilized the Python toolkit Xplique li-           and AucRoc) for the CICIDS-2017 and RoEduNet-
+brary [25], emphasizing explainability and compre-           SIMARGL2021 datasets are analyzed. It displays which
+hension of complex neural network models. This col-          feature methods--here, 5 and 10--performed better
+lection of techniques includes descriptions, examples,       overall for the various values of the top characteris-
+and links to official publications for a wide range          tics. The way we calculate scores is as follows. The best
+of approaches (e.g., Saliency, Occlusion, Integrated-        technique receives three points, the second best receives
+Gradients, SmoothGrad, VarGrad, SquareGrad, Guid-            two, and the third best receives one. Which feature se-
+edBackprop, DeconvNet, among others). It enables the         lection techniques work best overall are determined by
+user to assess model explanations based just on Tensor-      adding together these scores, or weights. The most ac-
+Flow or try other approaches.                                curate techniques are the best ones; in the event of a tie
+                                                             in accuracy, we use the next metric (such as precision,
+    AI Methods: We assess black-box AI methods               recall, etc.). Our feature selection methods outperform
+and various components of our proposed XAI-based             baseline methods, as shown in Table 4, which has the
+feature selection framework for a better understand-         best overall score in 11 out of 12 based on the pre-
+ing of network intrusion detection tasks by pairing          viously mentioned ranking, which is based on the best
+seven popular AI classification algorithms: deep neu-        three methods for each of the four setups that are taken
+ral network (DNN) [83], random forest (RF) [88], Ad-
+aBoost (ADA) [91], k-nearest neighbor (KNN) [47],
+10
+
+into consideration (k = 5 for CICIDS-2017, k = 10           various attack scenarios, which is the main focus of our
+for CICIDS-2017, k = 5 for RoEduNet-SIMARGL2021,            ongoing research.
+and k = 10 for RoEduNet-SIMARGL2021).
+                                                                Enhancement of Attack Detection under Fea-
+    Overall Black-box AI Model Performance:                 ture Selection: The quantification of AI model en-
+The overall effectiveness of our various black-box AI       hancements in detecting assaults (provided by many
+models for IDS is then displayed utilizing various fea-     AI models with optimal performance) under feature se-
+ture selections (all features, top-15, top-10, and top-5).  lection is presented in Table 9. For instance, we have
+For the RoEduNet-SIMARGL2021 and CICIDS-2017                two models that performed better with k = 5 and five
+datasets, respectively, these performances are displayed    models that performed better with k = 15 for CICIDS-
+in Tables 5-6. They display the many metrics that we        2017 in the `Brute Force' assault. We have two models
+gathered for various AI models. We provide the top re-      that perform better when k = 5, three models that
+sults for several AI models in bold language. The RF,       perform better when k = 10, one model that performs
+KNN, and SVM models consistently exhibit the great-         better when k = 15, and one model that performs bet-
+est performance over most settings in both datasets.        ter when k = all for RoEduNet-SIMARGL2021 in the
+Conversely, MLP performs the poorest overall across         `Port Scan' attack.
+various trial outcomes for both datasets. Lastly, for
+both datasets, LightGBM and ADA perform moder-                  False Positive Rates: The analysis of the
+ately.                                                      false positives for the CICIDS-2017 and RoEduNet-
+                                                            SIMARGL2021 datasets, Table 10, clearly shows dif-
+    Impact of Feature Selection on Black-box AI             ferences in the performances of the different methods.
+Models: We next go over the thorough performance            The DNN approach has a notable false positive rate of
+analysis we conducted on our various black-box AI           34.00% in the RoEduNet-SIMARGL2021 dataset, indi-
+models for IDS using the four feature selection se-         cating a large room for improvement. It is noteworthy
+tups discussed earlier. In particular, the RoEduNet-        to observe that, with a much reduced false-positive rate
+SIMARGL2021 dataset performance metrics are pre-            of 2.46%, our technique performs noticeably better in
+sented in Table 5. We find that after being trained on      the CICIDS-2017 dataset. In the CICIDS-2017 dataset,
+all characteristics, five of the AI models--ADA, SVM,       the LightGbm technique shows a false positive rate of
+KNN, RF, and DNN--perform worse. Furthermore, we            2.50%; in comparison, the RoEduNet-SIMARGL2021
+note that the MLP and LightGBM models perform               dataset records an incredibly low false-positive rate of
+identically when given varying feature sets; that is, the   just 0.0033%. Moreover, there is a discernible perfor-
+feature selection does not affect these models' results.    mance gap between the two datasets for the ADA al-
+                                                            gorithm, suggesting that different datasets require dif-
+    Table 6 for the CICIDS-2017 dataset demonstrates        ferent AI techniques for intrusion detection.
+that three AI models--ADA, SVM, and KNN--perform
+better when feature selection is used during training.          The importance of Features via Explainable
+However, the DNN and MLP do marginally worse when           AI: We now demonstrate the significance of the top
+it comes to feature selection. This experiment demon-       features that influence each AI model's choice for the
+strates how crucial it is to carefully choose characteris-  two network incursion datasets.
+tics to improve AI model performance. It also demon-
+strates how the AI model and the dataset's properties           Global Summary Plot: First, we show the global
+affect this kind of feature selection (for example, DNN     summary charts for several AI models, which highlight
+and MLP models require all attributes to perform bet-       the key factors that influence the algorithms' decisions.
+ter in our configuration).                                  These plots give important insights into the decision
+                                                            hierarchy by showing the elements in declining order
+    It is crucial to emphasize that these broad perfor-     of relevance. For the RoEduNet-SIMARGL2021 and
+mance measures do not offer in-depth information on         CICIDS-2017 datasets, respectively, Figures 2 and 3 il-
+how well an AI model functions in various attack kinds,     lustrate the feature significance across various AI mod-
+which we cover next.                                        els. By averaging the mean of each Shapley value, the
+                                                            feature significance values are obtained. Notably, by as-
+    Variation of Best AI Model across Attack                signing different colors to each assault label, this rep-
+Types: The accuracy of each AI model for distinct           resentation also emphasizes the importance of certain
+attack types in both datasets is shown in Tables 7-8.       attributes for each sort of attack (or intrusion).
+Tables show that most AI models do not always per-
+form better than other models in all attack classes in          Feature Importance based on XAI: The next
+the datasets. This underlines how crucial it is to com-     stage is to extract the most important features from all
+prehend each AI model's decision-making process for         intrusion detection AI models for both network intru-
+                                                            sion datasets after analyzing the feature importance of
+                                                                                                                                                                    11
+
+Table 4 A comparison of our suggested feature selection methods' results with baseline approaches using our weighted scoring
+system for our two datasets. For every configuration, the top three feature selection techniques are indicated (in bold).
+
+Weights                                                3        2      1   Score  Weights                                                3        2      1   Score
+CICIDS-2017 (k = 5)                                  First  Second  Third    6    RoEduNet-SIMARGL2021 (k = 5)                         First  Second  Third     5
+Common Features by Overall Rank                                              5    Common Features by Overall Rank                                               4
+Model Specific Features                                1        1      1     5    Model Specific Features                                1        1      0      2
+Chi-square                                             0        2      1     4    Chi-square                                             0        1      2      3
+Feature Correlation                                    1        1      0     3    Feature Correlation                                    0        0      2      9
+Feature Importance                                     1        0      1     1    Feature Importance                                     0        1      1     11
+Models + Attacks Ranking Score                         0        1      1     8    Models + Attacks Ranking Score                         1        3      0     11
+Common Features by Overall Weighted Rank               0        0      1     9    Common Features by Overall Weighted Rank               1        2      4     11
+Common Features by Overall Normalized Weighted Rank    2        1      0     2    Common Features by Overall Normalized Weighted Rank    1        2      4     14
+Combined Selection                                     2        0      3          Combined Selection                                     1        2      4
+                                                       0        1      0                                                                 4        1      0
+
+Weights                                                3        2      1   Score  Weights                                                3        2      1   Score
+CICIDS-2017 (k = 10)                                 First  Second  Third   14    RoEduNet-SIMARGL2021 (k = 10)                        First  Second  Third    2
+Common Features by Overall Rank                                              9    Common Features by Overall Rank                                              2
+Model Specific Features                                1        5      1    11    Model Specific Features                                0        1      0     6
+Chi-square                                             1        2      2     7    Chi-square                                             0        1      0     8
+Feature Correlation                                    2        2      1     7    Feature Correlation                                    1        1      1     7
+Feature Importance                                     1        2      0    11    Feature Importance                                     1        2      1     6
+Models + Attacks Ranking Score                         1        1      2     6    Models + Attacks Ranking Score                         1        2      0    11
+Common Features by Overall Weighted Rank               2        2      1     8    Common Features by Overall Weighted Rank               1        1      1     9
+Common Features by Overall Normalized Weighted Rank    1        0      3     4    Common Features by Overall Normalized Weighted Rank    2        2      1    16
+Combined Selection                                     1        2      1          Combined Selection                                     2        1      1
+                                                       1        0      1                                                                 4        1      2
+
+Table 5 Overall results for the RoEduNet-SIMARGL2021                              Table 6 Overall results for the CICIDS-2017 dataset for AI
+dataset for AI models with various feature configurations.                        models with various feature configurations.
+
+AI Model (k = all)   Acc    Prec    Rec     F1       Bacc    Mcc    AucRoc        AI Model (k = all)   Acc   Prec    Rec     F1        Bacc   Mcc            AucRoc
+
+             RF     0.999   0.999  0.999  0.999      0.999  0.999     0.999                    RF     0.988  0.961  0.961  0.961       0.977  0.954            0.420
+           ADA       0.765  0.647  0.647  0.647      0.735   0.471    0.516                  ADA      0.750  0.127  0.127  0.127       0.491  0.017            0.964
+           DNN       0.777  0.666  0.666  0.666      0.749   0.499    0.505                  DNN      0.762  0.168  0.168  0.168       0.515  0.030            0.975
+           SVM       0.915  0.897  0.897  0.897      0.923   0.846    0.971                  SVM      0.961  0.866  0.866  0.866       0.922  0.844            0.867
+           KNN       0.998  0.998  0.998  0.998      0.998   0.997    0.999                  KNN      0.999  0.992  0.992  0.992       0.995  0.990            0.997
+           MLP       0.555  0.333  0.333  0.333      0.500   0.000    0.993                  MLP      0.714  0.001  0.001  0.001       0.416  0.166            0.996
+       LightGBM     0.999   0.999  0.999  0.999      0.999  0.999     0.999              LightGBM     0.981  0.936  0.936  0.936       0.963  0.926           0.999
+
+AI Model (k = 15)    Acc    Prec    Rec     F1       Bacc    Mcc    AucRoc        AI Model (k = 15)    Acc   Prec    Rec     F1        Bacc   Mcc            AucRoc
+
+             RF      0.998  0.997  0.997  0.997      0.998   0.995    0.999                    RF     0.979  0.928  0.928  0.928       0.958  0.916            0.678
+           ADA       0.745  0.617  0.617  0.617      0.713   0.426    0.566                  ADA      0.762  0.169  0.169  0.169       0.515  0.030            0.972
+           DNN       0.564  0.346  0.346  0.346      0.509   0.019    0.392                  DNN      0.740  0.091  0.091  0.091       0.469  -0.060           0.937
+           SVM       0.940  0.910  0.910  0.910      0.932   0.865    0.972                  SVM      0.933  0.765  0.765  0.765       0.863  0.726            0.795
+           KNN      0.999   0.998  0.998  0.998      0.999  0.998     0.998                  KNN      0.999  0.997  0.997  0.997       0.998  0.996            0.998
+           MLP       0.555  0.333  0.333  0.333      0.500   0.000    0.999                  MLP      0.759  0.158  0.158  0.158       0.508  0.017            0.991
+       LightGBM     0.999   0.998  0.998  0.998      0.999  0.998     0.999              LightGBM     0.872  0.552  0.552  0.552       0.738  0.477            0.981
+
+AI Model (k = 10)    Acc    Prec    Rec     F1       Bacc    Mcc    AucRoc        AI Model (k = 10)    Acc   Prec    Rec     F1        Bacc   Mcc            AucRoc
+
+             RF      0.997  0.996  0.996  0.996      0.997   0.995    0.999                    RF     0.992  0.971  0.971  0.971       0.983  0.967            0.679
+           ADA      0.999   0.999  0.999  0.999      0.999  0.999     0.999                  ADA      0.753  0.132  0.132  0.132       0.494  -0.012           0.960
+           DNN       0.560  0.340  0.340  0.340      0.505   0.011    0.988                  DNN      0.767  0.184  0.184  0.184       0.524  0.048            0.929
+           SVM       0.956  0.934  0.934  0.934      0.951   0.902    0.921                  SVM      0.929  0.750  0.750  0.750       0.854  0.708            0.626
+           KNN      0.999   0.999  0.999  0.999      0.999  0.999     0.996                  KNN      0.999  0.997  0.997  0.997       0.998  0.997            0.998
+           MLP       0.555  0.333  0.333  0.333      0.500   0.000    0.995                  MLP      0.759  0.158  0.158  0.158       0.509  0.018            0.987
+       LightGBM     0.999   0.999  0.999  0.999      0.999  0.999     0.999              LightGBM     0.872  0.552  0.552  0.552       0.739  0.478            0.986
+
+ AI Model (k = 5)    Acc    Prec    Rec     F1       Bacc    Mcc    AucRoc         AI Model (k = 5)    Acc   Prec    Rec     F1        Bacc   Mcc            AucRoc
+
+             RF      0.921  0.881  0.881  0.881      0.911   0.822    0.985                    RF     0.989  0.964  0.964  0.964       0.979  0.958            0.524
+           ADA      0.999   0.999  0.999  0.999      0.999  0.999     0.487                  ADA      0.762  0.168  0.168  0.168       0.514  0.029            0.957
+           DNN       0.470  0.206  0.206  0.206      0.404  -0.190    0.506                  DNN      0.774  0.210  0.210  0.210       0.539  0.078            0.883
+           SVM       0.933  0.899  0.899  0.899      0.925   0.849    0.901                  SVM      0.910  0.686  0.686  0.686       0.817  0.634            0.558
+           KNN       0.997  0.995  0.995  0.995      0.996   0.993    0.992                  KNN      0.999  0.996  0.996  0.996       0.998  0.996            0.996
+           MLP       0.555  0.333  0.333  0.333      0.500   0.000    0.992                  MLP      0.714  0.153  0.153  0.153       0.506  0.012            0.977
+       LightGBM     0.999   0.998  0.998  0.998      0.998   0.997    0.999              LightGBM     0.971  0.899  0.899  0.899       0.941  0.883            0.997
+
+each model. The top eight features for each dataset are                           inbound TCP Window Scale, a parameter in the Trans-
+shown in Table 11. For instance, TCP WIN SCALE IN                                 mission Control Protocol (TCP) for internet communi-
+is a prominent characteristic in the RoEduNet-SIMAR                               cation, is referred to as the "TCP WIN SCALE IN"
+GL2021 dataset that affects all AI models' judgments.                             feature. This option allows the window size that con-
+Similar to this, every AI model in the CICIDS-2017                                trols the data flow to be adjusted. As a result, by in-
+dataset relies heavily on the Destination Port attribute                          creasing the TCP window size, an attacker can use
+to make judgments. When the precise attack type is                                this parameter to attack the network and regulate data
+unclear, security analysts can monitor these features in                          movement.
+network traffic thanks to this overall feature rating.
+                                                                                      Explaining CICIDS-2017's Top Features: The
+    Outlining RoEduNet-SIMARGL2021's Prin-                                        port number on the destination device or server in a net-
+cipal Features: Understanding the nature of the                                   work connection is referred to as the "Destination Port"
+"TCP WIN SCALE IN" characteristic and its possible                                in the context of intrusion detection systems and net-
+influence on network intrusion detection tasks is cru-                            work security. Remember that ports are only numbers
+cial when evaluating its significance in AI models. The
+12
+
+             (a) DNN                                      (b) RF
+
+                                                          (d) SVM
+
+             (c) LightGBM
+
+    (e) KNN                (f) ADA                                 (g) MLP
+
+Fig. 2 For every intrusion detection AI model for the RoEduNet-SIMARGL2021 dataset, global summary graphs (by SHAP)
+are provided. It illustrates the relative weights of several attributes, with varying hues signifying the relevance of every kind
+of attack.
+
+that are used to assist in identifying which application  the top five attributes for every kind of assault, is
+or service on a device is receiving network data. There-  next shown. It should be noted that by going back
+fore, the port that a packet is meant to be received at   to the Figures 2 and 3, the attack-specific charac-
+is indicated by the `Destination Port'. Monitoring and    teristics are produced. Next, we use frequency analy-
+examining destination port addresses in the context of    sis to examine each assault (intrusion) separately and
+IDS might be essential for identifying specific kinds of  extract the most important attributes of each attack.
+network assaults or unwanted activity.                    This data is shown for the RoEduNet-SIMARGL2021
+                                                          dataset in Table 12, and for the CICIDS-2017 dataset
+    Feature Importance for Each Attack Type:              in Table 13. Interestingly, we find that some common
+The intrusion-specific feature importance, which lists
+                                                                             13
+
+         (a) DNN                                           (b) RF
+
+         (c) LightGBM                                      (d) SVM
+
+(e) KNN                (f) ADA                                      (g) MLP
+
+Fig. 3 Global summary graphs for each intrusion detection AI model for the CICIDS-2017 dataset, produced by SHAP. It
+displays the relative weights of several attributes, with varying hues signifying the relevance of each kind of attack.
+
+aspects across the two datasets--such as Destination       4.4 Baseline Systems
+Port and Init Win Bytes Bwd for CICIDS-2017, and
+TCP WIN SCALE IN and FLOW DURATION MS                      Our approach to feature extraction is compared to five
+for RoEduNet-SIMARGL2021--are shared across vari-          baseline methods: information gain [43], feature im-
+ous attack types. These results point out the most im-     portance [23], feature correlation [73], K-best [54], and
+portant factors that analysts have to consider while       Chi-square [27]. The entire list of the top features re-
+looking into certain network invasions. Furthermore,       trieved by our suggested approaches is shown along
+by understanding the key indicators (features) of these    with these various baselines in Table 15. The compar-
+attacks in the network flow, this knowledge can help       ison shows that our methodologies and the baselines
+develop attack-specific solutions for intrusion detection  for both datasets do not agree on the feature signif-
+systems (IDS) and adapt already-existing AI models for     icance rankings. It is important to remember, never-
+IDS based on these identified features for more accurate   theless, that several feature extraction techniques have
+detection of specific network attacks.                     discovered similar top incursion characteristics.
+14
+
+Table 7 Accuracy for the RoEduNet-SIMARGL2021                            Table 9 Quantification of AI model improvements in attack
+dataset broken down by attack type (normal, DoS, and Port                detection under feature selection (based on the number of AI
+Scan).                                                                   models performing at the highest level).
+
+AI Model  Normal DoS              PS       Normal DoS              PS    CICIDS-2017                             k=5 k=10 k=15 All
+
+     RF                 k = all  0.999            k = 15          0.999  Normal                                  1   1  5  0
+    ADA                          0.714                            0.644  DoS
+    DNN         0.999   0.999    0.333     0.997  0.997           0.992  Brute Force                             1   1  3  2
+    SVM         0.719   0.860    0.987     0.758  0.832           0.933  Web Attack
+    KNN         0.340   0.339    0.999     0.354  0.346           0.999  Infiltration                            2   0  5  0
+    MLP         0.991   0.978    0.666     0.977  0.910           0.666  Bot
+LightGBM        0.999   0.998    0.999     0.999  0.999           0.998  Port Scan                               0   3  3  1
+                0.666   0.333              0.666  0.333
+     RF         0.999   0.999    0.998     0.998  0.999           0.888                                          0   1  4  2
+    ADA                          0.999                            0.999
+    DNN                          0.984                            0.312                                          2   0  3  2
+    SVM                          0.948                            0.989
+    KNN                          0.999                            0.997                                          1   0  6  0
+    MLP                          0.333                            0.333
+LightGBM                k = 10   0.999            k=5             0.999  RoEduNet-SIMARGL2021 k=5 k=10 k=15 All
+
+                0.998   0.996              0.993  0.881                  Normal                                  1   2  2  2
+                0.999   0.999              0.999  0.999                  DoS
+                0.356   0.340              0.261  0.837                  Port Scan                               1   2  3  1
+                0.986   0.934              0.911  0.899
+                0.999   0.999              0.998  0.995                                                          2   3  1  1
+                0.666   0.333              0.666  0.333
+                0.999   0.999              0.998  0.998                  Table 10 False positive rates (%) for various AI models used
+                                                                         in intrusion detection for both datasets.
+
+Table 8 Accuracy for the CICIDS-2017 dataset with all fea-               Algorithm  False Positives CICIDS-2017 (%)  False Positives SIMARGL (%)
+tures broken down by attack type (normal, DoS, Brute Force,
+Web attack, Infiltration, Bot, and Port Scan).                               DNN                           2.46                         34.0000
+                                                                             KNN                           0.11                          0.0390
+AI Model k=all  Norm    DoS      B. Force  Web    Infilt.   Bot    PS          RF                          0.07                          0.0190
+                                                                             SVM                           2.19                          0.3200
+          RF     0.961  0.996      0.999   0.967  0.999    0.999  0.999      MLP                           0.18                          0.1800
+         ADA     0.852  0.885       0.857  0.857  0.857    0.698  0.328      ADA                           4.94                         12.5600
+         DNN     0.772  0.227       0.183  0.857  0.857    0.857  0.857  LightGBM                          2.50                          0.0033
+         SVM     0.964  0.968       0.969  0.963  0.985    0.992  0.987
+         KNN    0.999   0.997      0.999   0.999  0.996    0.999  0.999  Table 11 For RoEduNet-SIMARGL2021 and other AI
+         MLP     0.859  0.661       0.716  0.665  0.999    0.646  0.776  models, an overall feature importance (rank) CICIDS-2017
+     LightGBM    0.936  0.999      0.999   0.999  0.998    0.952  0.986  datasets for intrusions. The order of the rank is downward.
+
+AI Model k=15   Norm    DoS      B. Force  Web    Infilt.   Bot    PS    Feature    CICIDS-2017                  RoEduNet-SIMARGL2021
+                                                                          Rank
+          RF     0.933  0.995       0.996  0.972  0.999    0.961  0.998             Destination Port             TCP WIN MSS IN
+         ADA     0.729  0.847       0.857  0.857  0.857    0.705  0.484       1     Init Win Bytes Backward      TCP WIN SCALE IN
+         DNN     0.857  0.142       0.856  0.857  0.856    0.857  0.856       2     Packet Length Std            TCP WIN MAX IN
+         SVM     0.891  0.935       0.941  0.904  0.955    0.991  0.912       3     Bwd Packet Length Mean       TCP WIN MIN IN
+         KNN    0.999   0.997      0.999   0.975  0.999    0.997  0.999       4     Total length of Bwd Packets  TCP WIN WIN OUT
+         MLP     0.829  0.833       0.775  0.665  0.830    0.716  0.664       5     Packet Length Mean           TCP FLAGS
+     LightGBM    0.809  0.985       0.996  0.740  0.857    0.716  0.998       6     Subflow Backward Bytes       PROTOCOL
+                                                                              7     Packet Length Variance       FLOW DURATION MILLISECONDS
+AI Model k=10   Norm    DoS      B. Force  Web    Infilt.   Bot    PS         8
+
+          RF     0.992  0.998       0.995  0.992  0.983    0.992  0.990      Xplique Experiment: For this experiment, we do
+         ADA     0.709  0.714       0.857  0.857  0.857    0.762  0.508  feature selection using nine alternative XAI approaches
+         DNN     0.173  0.858       0.857  0.857  0.857    0.857  0.857  for the DNN model, utilizing the Xplique toolbox. Ta-
+         SVM     0.901  0.918       0.943  0.910  0.921    0.913  0.992  ble 20 (Appendix B) displays the experiment's findings.
+         KNN    0.999   0.998       0.997  0.999  0.999    0.999  0.999  In Table 20, the 'Voting' column aggregates all nine
+         MLP     0.829  0.833       0.775  0.666  0.831    0.716  0.664  Xplique methods to produce an overall feature ranking
+     LightGBM    0.820  0.716      0.999   0.730  0.857    0.996  0.985  result for feature selection, similarly to Table 15 `Com-
+                                                                         bined Selection' column does. Subsequently, we ob-
+ AI Model k=5   Norm    DoS      B. Force  Web    Infilt.   Bot    PS    served that `Combined Selection' and `Voting' selected
+                                                                         six features in common out of ten for the CICIDS-2017
+          RF     0.983  0.997       0.998  0.979  0.980    0.998  0.990  dataset and eight features in common out of ten for the
+         ADA     0.731  0.813       0.857  0.857  0.857    0.709  0.510  RoEduNet-SIMARGL2021 dataset. These results were
+         DNN     0.857  0.797       0.080  0.849  0.854    0.826  0.840  obtained by comparing both approaches from Table 15
+         SVM     0.868  0.885       0.882  0.874  0.939    0.990  0.932  and Table 20. This shows some convergence when tak-
+         KNN    0.999   0.999      0.999   0.997  0.997    0.999  0.999  ing into account both approaches. However, since all of
+         MLP     0.879  0.833       0.774  0.775  0.666    0.714  0.664  Xplique's XAI techniques attempt to explain such de-
+     LightGBM    0.899  0.995      0.999   0.997  0.922    0.999  0.985  sign, Xplique is limited to only taking neural network-
+                                                                         based AI models (DNNs in this case). However, as our
+    Effect of Different Top Features: We now juxta-                      framework demonstrates, our approaches are indepen-
+pose the AI models' performance under our framework's                    dent of any particular model, and every AI model that
+top five significant characteristics with those chosen
+by information gain [43] and K-best [54]. Table 14
+demonstrates that, for the two datasets, our frame-
+work performs better in 22 out of 28 AI models (bold
+text indicates superior performance). Additionally, we
+present the optimal feature selection strategies for vari-
+ous configurations of the CICIDS-2017 and RoEduNet-
+SIMARGL202 datasets. Table 16 demonstrates that,
+when compared to baselines, our suggested techniques
+perform better at choosing the best features for various
+AI models.
+                                                                                                                                                           15
+
+Table 12 The RoEduNet-SIMARGL2021 dataset's feature significance (the top five features) for every kind of assault.
+
+         Feature                 Normal                              DoS                                Port Scan
+          Rank
+                                 TCP WIN SCALE IN                    TCP WIN SCALE IN                   TCP WIN SCALE IN
+              1                  TCP WIN MAX OUT                     TCP WIN MIN IN                     FLOW DURATION MS
+              2                  FLOW DURATION MS                    TCP WIN MAX IN                     TCP WIN MAX IN
+              3                  TCP WIN MIN OUT                     FLOW DURATION MS                   TCP WIN MAX OUT
+              4                  TCP WIN MAX IN                      TCP FLAGS                          TCP WIN MIN IN
+              5
+
+Table 13 The CICIDS-2017 dataset's feature significance (the top five features) for every kind of assault.
+
+Feature  Normal                                DoS                            Port Scan                                     Bot
+ Rank
+         Destination Port                      Destination Port               Packet Length Mean                            Destination Port
+     1   Bwd Packet Length Mean                Packet Length Std              Init Win Bytes Fwd                            Init Win Bytes Bwd
+     2   Total Length of Bwd Packets           Init Win Bytes Bwd             Packet Length Std                             Init Win Bytes Fwd
+     3   Packet Length Std                     Total Length of Bwd Packets    Total Length Fwd Packets                      Packet Length Std
+     4   Init Win Bytes Fwd                    Bwd Packet Length Max          Average Packet Size                           Packet Length Mean
+     5
+         Web Attack                            Brute Force                    Infiltration
+Feature
+ Rank    Destination Port                      Destination Port               Destination Port
+         Init Win Bytes Bwd                    Init Win Bytes Bwd             Init Win Bytes Bwd
+     1   Init Win bytes Fwd                    Init Win bytes Fwd             Init Win bytes Fwd
+     2   Bwd Packet Length Mean                Total Length of Fwd Packets    Bwd Packet Length Mean
+     3   Packed Length Std                     Total Length of Bwd packets    Total Length of Fwd Packets
+     4
+     5
+
+Table 14 AI performance under the best features chosen by our framework compared to information gain [43] and K-best [54].
+For the two datasets, our system performs better (bold text) in 22 out of 28 AI models.
+
+                                  CICIDS-2017                                                           RoEduNet-SIMARGL2021
+
+AI Model k = 15            Acc   Prec Rec        F1   Bacc    Mcc    AucRoc   AI Model k = 15           Acc Prec Rec        F1     Bacc    Mcc    AucRoc
+
+RF (our framework)        0.988  0.959 0.959   0.959  0.976  0.952     0.385  RF (our framework)        0.999 0.999 0.999 0.999    0.999  0.999     0.999
+RF (IG [43])              0.979  0.928 0.928   0.928  0.958   0.916    0.678  RF (K-best [54])          0.998 0.998 0.998 0.998    0.998   0.997    0.999
+
+ADA (our framework)       0.745  0.110 0.110   0.110  0.481  -0.037    0.972  ADA (our framework)       0.765 0.647 0.647 0.647    0.735  0.471     0.513
+ADA (IG [43])             0.762  0.169 0.169   0.169  0.515   0.030    0.432  ADA (K-best [54])         0.745 0.617 0.617 0.617    0.713   0.426    0.566
+
+DNN (our framework)       0.737  0.080 0.080   0.080  0.463  -0.072    0.937  DNN (our framework)       0.557  0.336 0.336  0.336  0.502   0.004    0.392
+DNN (IG [43])             0.769  0.194 0.194   0.194  0.529   0.059    0.931  DNN (K-best [54])         0.560  0.341 0.341  0.341  0.505  0.011     0.472
+
+SVM (our framework)       0.972  0.904 0.904   0.904  0.944   0.888    0.795  SVM (our framework)       0.986 0.979 0.979 0.979    0.984  0.969     0.972
+SVM (IG [43])             0.933  0.765 0.765   0.765  0.863   0.726    0.532  SVM (K-best [54])         0.940 0.910 0.910 0.910    0.932   0.865    0.965
+
+KNN (our framework)       0.999  0.999 0.999   0.999  0.999  0.999     0.998  KNN (our framework)       0.998 0.998 0.998 0.998    0.998  0.997     0.998
+KNN (IG [43])             0.999  0.997 0.997   0.997  0.998   0.998    0.996  KNN (K-best [54])         0.997 0.996 0.996 0.996    0.997   0.995    0.999
+
+MLP (our framework)       0.766  0.181 0.181   0.181  0.522  0.045     0.991  MLP (our framework)       0.555 0.333 0.333 0.333    0.500  0.000     0.999
+MLP (IG [43])             0.759  0.158 0.158   0.158  0.508   0.017    0.458  MLP (K-best [54])         0.555 0.333 0.333 0.333    0.500  0.000     0.995
+
+LightGBM (our framework)  0.996  0.988 0.988   0.988  0.993  0.986     0.991  LightGBM (our framework)  0.999 0.999 0.999 0.999    0.999  0.999     0.999
+LightGBM (IG [43])        0.872  0.552 0.552   0.552  0.738   0.477    0.981  LightGBM (K-best [54])    0.872 0.552 0.552 0.552    0.738   0.477    0.981
+
+AI Model k = 10            Acc   Prec Rec        F1   Bacc    Mcc    AucRoc   AI Model k = 10           Acc Prec Rec        F1     Bacc    Mcc    AucRoc
+
+RF (our framework)        0.992  0.971 0.971   0.971  0.983  0.967     0.679  RF (our framework)        0.998 0.997 0.997 0.997    0.998   0.995    0.999
+RF (IG [43])              0.973  0.906 0.906   0.906  0.945   0.891    0.572  RF (K-best [54])          0.998 0.997 0.997 0.997    0.998  0.996     0.999
+
+ADA (our framework)       0.752  0.132 0.132   0.132  0.494  -0.012    0.960  ADA (our framework)       0.999 0.999 0.999 0.999    0.999  0.999     0.579
+ADA (IG [43])             0.753  0.135 0.135   0.135  0.495  -0.009    0.959  ADA (K-best [54])         0.999 0.999 0.999 0.999    0.999  0.999     0.567
+
+DNN (our framework)       0.759  0.156 0.156   0.156  0.508  0.015     0.929  DNN (our framework)       0.560 0.341 0.341 0.341    0.506   0.012    0.988
+DNN (IG [43])             0.756  0.147 0.147   0.147  0.502   0.005    0.931  DNN (K-best [54])         0.563 0.345 0.345 0.345    0.509  0.018     0.411
+
+SVM (our framework)       0.929  0.751 0.751   0.751  0.854  0.709     0.626  SVM (our framework)       0.956 0.934 0.934 0.934    0.951  0.902     0.921
+SVM (IG [43])             0.917  0.709 0.709   0.709  0.830   0.661    0.615  SVM (K-best [54])         0.940 0.910 0.910 0.910    0.933   0.866    0.916
+
+KNN (our framework)       0.999  0.997 0.997   0.997  0.998  0.997     0.998  KNN (our framework)       0.999 0.999 0.999 0.999    0.999  0.998     0.996
+KNN (IG [43])             0.999  0.996 0.996   0.996  0.998   0.995    0.996  KNN (K-best [54])         0.999 0.999 0.999 0.999    0.999  0.998     0.998
+
+MLP (our framework)       0.759  0.158 0.158   0.158  0.509  0.018     0.987  MLP (our framework)       0.555 0.333 0.333 0.333    0.500  0.000     0.995
+MLP (IG [43])             0.758  0.153 0.153   0.153  0.506   0.012    0.976  MLP (K-best [54])         0.555 0.333 0.333 0.333    0.500  0.000     0.993
+
+LightGBM (our framework)  0.872  0.552 0.552   0.552  0.738   0.477    0.986  LightGBM (our framework)  0.999 0.999 0.999 0.999    0.999  0.998     0.999
+LightGBM (IG [43])        0.910  0.685 0.685   0.685  0.817  0.633     0.999  LightGBM (K-best [54])    0.999 0.999 0.999 0.999    0.999  0.998     0.999
+
+is taken into consideration for this study has been tested                    the quantity of features. Now, we get into the setup and
+using our suggested selection techniques.                                     key results for the runtime analysis.
+
+4.5 RunTime Analysis                                                              Computing Resources: A renowned public uni-
+                                                                              versity's high-performance computer (HPC) was used
+Lastly, we display the computational effectiveness of the                     for the tests. Four NVIDIA A100 GPUs, 64 GPU-
+various AI models that our system makes use of. We                            accelerated nodes with 256 GB of RAM apiece, and
+also demonstrate how runtime metrics are impacted by                          a single 64-core AMD EPYC 7713 CPU with a clock
+                                                                              speed of 2.0 GHz and 225 watts are all included in
+                                                                              the HPC system. Maximum performance with this ar-
+16
+
+Table 15 Results of feature selection (top incursion features using various approaches) for the datasets RoEduNet-
+SIMARGL2021 and CICIDS-2017. For both datasets, we extract the top-5 (k = 5) and top-10 (k = 10) features, respectively.
+
+CICIDS-2017   Common Features by Overall Rank                                 Chi-square                                     Feature Correlation       Feature Importance
+
+         1                   Packet Length Std                             Destination Port                                  Init Win bytes forward   Avg Bwd Segment Size
+         2                     Destination Port                      Bwd Packet Length Max                                  Init Win bytes backward  Bwd Packet Length Mean
+         3                Init Win bytes forward                    Bwd Packet Length Mean                                   Packet Length Variance
+         4                  Packet Length Mean                                                                              Bwd Packet Length Max          Destination Port
+         5              Bwd Packet Length Mean                           Max Packet Length                                                               Max Packet Length
+                                                                        Packet Length Mean                                      Packet Length Std       Packet Length Mean
+         6                  Average Packet Size
+         7               Init Win bytes backward                         Packet Length Std                                        Destination Port   Bwd Packet Length Max
+         8                Avg Bwd Segment Size                        Packet Length Variance                               Bwd Packet Length Mean     Init Win bytes forward
+         9               Bwd Packet Length Max
+        10                Packet Length Variance                        Average Packet Size                                  Avg Bwd Segment Size        Average Packet Size
+                                                                      Avg Bwd Segment Size                                      Max Packet Length         Packet Length Std
+CICIDS-2017    Models + Attacks Ranking Score                         Init Win bytes forward                                    Subflow Fwd Bytes    Init Win bytes backward
+
+         1                     Destination Port   Common Features by Overall Weighted Rank     Common Features by Overall Normalized Weighted Rank     Combined Selection
+         2                   Packet Length Std
+         3                Init Win bytes forward                        Average Packet Size                                    Average Packet Size        Packet Length Std
+         4                Avg Bwd Segment Size                       Init Win bytes backward                                      Destination Port    Init Win bytes forward
+         5              Bwd Packet Length Mean                        Init Win bytes forward                                                         Bwd Packet Length Mean
+                                                                  Total Length of Fwd Packets                                  Packet Length Mean    Bwd Packet Length Max
+         6                  Packet Length Mean                       Bwd Packet Length Max                                   Init Win bytes forward
+         7                  Average Packet Size                                                                             Init Win bytes backward        Destination Port
+         8               Init Win bytes backward                         Packet Length Std
+         9               Bwd Packet Length Max                          Packet Length Mean                                      Packet Length Std       Packet Length Mean
+        10                  Max Packet Length                            Max Packet Length                                   Avg Bwd Segment Size        Average Packet Size
+                                                                  Total Length of Bwd Packets                               Bwd Packet Length Max    Init Win bytes backward
+                                                                    Bwd Packet Length Mean                                 Bwd Packet Length Mean     Avg Bwd Segment Size
+                                                                                                                                                      Init Win bytes forward
+                                                                                                                                Max Packet Length
+
+SIMARGL2021   Common Features by Overall Rank                                 Chi-square                                     Feature Correlation                Feature Importance
+
+           1               TCP WIN SCALE IN                FLOW DURATION MILLISECONDS                                           TCP WIN MSS IN                    TCP WIN MSS IN
+           2                 TCP WIN MIN IN                                  PROTOCOL                                           TCP WIN MIN IN                    TCP WIN MAX IN
+           3                TCP WIN MAX IN                                                                                     TCP WIN MAX IN                     TCP WIN MIN IN
+           4                 TCP WIN MSS IN                             TCP WIN MAX IN                                        TCP WIN SCALE IN                  TCP WIN SCALE IN
+           5                     TCP FLAGS                            TCP WIN MAX OUT
+                                                                                                                                    PROTOCOL                          TCP FLAGS
+           6   FLOW DURATION MILLISECONDS                                TCP WIN MIN IN
+           7              TCP WIN MAX OUT                                                                                    TCP WIN MAX OUT         FLOW DURATION MILLISECONDS
+           8               TCP WIN MIN OUT                             TCP WIN MIN OUT                                        TCP WIN MIN OUT                   TCP WIN MAX OUT
+           9                       SRC TOS                             TCP WIN SCALE IN                                     TCP WIN SCALE OUT                   TCP WIN MIN OUT
+          10                       DST TOS                           TCP WIN SCALE OUT                                         FIRST SWITCHED                   TOTAL FLOWS EXP
+                                                                                                                                                                  LAST SWITCHED
+SIMARGL2021    Models + Attacks Ranking Score                                  SRC TOS                                          LAST SWITCHED
+                                                                               DST TOS                                                                          Combined Selection
+           1                 TCP WIN MSS IN                                                    Common Features by Overall Normalized Weighted Rank
+           2                TCP WIN MAX IN        Common Features by Overall Weighted Rank                                                                      TCP WIN SCALE IN
+           3               TCP WIN SCALE IN                                                                                   TCP WIN SCALE IN                    TCP WIN MIN IN
+           4                 TCP WIN MIN IN                FLOW DURATION MILLISECONDS                             FLOW DURATION MILLISECONDS                      TCP WIN MAX IN
+           5   FLOW DURATION MILLISECONDS                               FIRST SWITCHED                                                                            TCP WIN MSS IN
+                                                                                                                                TCP WIN MSS IN
+           6              TOTAL FLOWS EXP                              TOTAL FLOWS EXP                                         TCP WIN MAX IN        FLOW DURATION MILLISECONDS
+           7                     TCP FLAGS                               LAST SWITCHED                                          TCP WIN MIN IN
+           8                     PROTOCOL                                                                                                                       TCP WIN MAX OUT
+           9                                                           TCP WIN SCALE IN                                      TOTAL FLOWS EXP                          TCP FLAGS
+          10              TCP WIN MAX OUT                                                                                      FIRST SWITCHED                          PROTOCOL
+                                   SRC TOS                               TCP WIN MSS IN                                             TCP FLAGS
+                                                                        TCP WIN MAX IN                                                                          TCP WIN MIN OUT
+                                                                         TCP WIN MIN IN                                      TCP WIN MAX OUT                    TOTAL FLOWS EXP
+                                                                                                                                    PROTOCOL
+                                                                             PROTOCOL
+                                                                             TCP FLAGS
+
+rangement is about 7 petaFLOPs. This supercomputer                                             the CICIDS-2017 dataset, which is the cause of this
+is meant to support academics in carrying out complex                                          discrepancy. Furthermore, Table 17 illustrates that, de-
+AI and machine learning tasks at a high level.                                                 spite its effective training, KNN has the slowest predic-
+                                                                                               tion runtime, whereas RF exhibits the quickest predic-
+    (a) AI Model Training Runtime: The training                                                tion runtime. It is significant to remember that these
+runtimes of the AI models on the CICIDS-2017 dataset                                           timeframes might change based on the computer power
+are shown in Table 17. As can be shown, most of the                                            used.
+AI models in our study simply require a few minutes
+to train these models on millions of data. The chart                                               (c) SHAP Feature Importance Runtime: We
+also shows that using all characteristics for training,                                        also present the efficiency (duration in hours) of SHAP
+as opposed to just the top 15, leads to longer train-                                          explanation generation for various AI models and sam-
+ing periods, with an average increase of 2.1X for all AI                                       ple counts. The Appendix's Table 18 illustrates the time
+models. For this dataset, the individual models with                                           required to generate the importance of the SHAP fea-
+the quickest training runtimes are KNN and RF. In                                              ture. In SHAP, the global feature significance is gen-
+contrast, out of all the AI models under consideration,                                        erated quickly by the RF, DNN, and LightGBM mod-
+LightGBM has the slowest training duration. Table 17                                           els, regardless of the quantity of data used for the ex-
+shows that SVM has the slowest training runtime while                                          planation. For instance, generating feature significance
+RF and MLP have the fastest training runtimes for the                                          using SHAP with 10,000 samples takes 18.36 minutes
+RoEduNet-SIMARGL2021 dataset.                                                                  with DNN, 2.76 minutes with RF, and 0.36 minutes
+                                                                                               with LightGBM. However, ADA and KNN models take
+    (b) AI Classification Runtime: The predic-                                                 many hours to run and are not scalable for a higher
+tion runtimes of the AI models are displayed in Ta-                                            number of samples. All things considered, SHAP out-
+ble 17. The traffic test data from the CICIDS-2017                                             performs the other models in terms of time performance
+dataset shows that most AI models have quick predic-                                           when using RF, DNN, and LightGBM.
+tion speeds, finishing the task in less than two min-
+utes. RF has the quickest prediction runtime of all the                                        5 Related Work
+AI models for all feature combinations. Table 17 com-
+pares the two datasets and shows that the RoEduNet-                                            Existing Efforts for Leveraging XAI for IDS:
+SIMARGL2021 dataset has a longer classification run-                                           The use of XAI in IDS has been the subject of many
+time than the CICIDS-2017 dataset. The RoEduNet-
+SIMARGL2021 dataset is around 15 times bigger than
+                                                                                                                         17
+
+Table 16 The optimal feature selection strategies for various configurations of RoEduNet-SIMARGL2021 and CICIDS-2017.
+When compared to baseline approaches, our suggested methods perform better at choosing the optimal features for various
+AI models.
+
+AI Model  Best Feature Selection Method                               Accuracy  Precision  Recall    F1   BACC    MCC    AUC ROC
+
+RF                                       CICIDS-2017 (k = 5)                       0.999   0.999   0.999   0.999  0.998      0.828
+ADA                                                                                0.802   0.802   0.802   0.885  0.769      0.869
+DNN       Common Features by Overall Weighted Rank (Ours)             0.999        0.824   0.824   0.824   0.897  0.795      0.482
+LightGBM  Feature Correlation                                         0.943        0.954   0.954   0.954   0.973  0.946      0.999
+MLP       Common Features by Overall Rank (Ours)                      0.949        0.931   0.931   0.931   0.959  0.919      0.996
+KNN       Common Features by Overall Rank (Ours)                      0.987        0.996   0.996   0.996   0.997  0.995      0.656
+SVM       Common Features by Overall Normalized Weighted Rank (Ours)  0.980        0.977   0.977   0.977   0.987  0.973      0.759
+          Common Features by Overall Weighted Rank (Ours)             0.999
+RF        Common Features by Overall Normalized Weighted Rank (Ours)  0.993        0.999   0.999   0.999   0.999  0.998      0.546
+ADA                                                                                0.793   0.793   0.793   0.879  0.758      0.940
+DNN                                      CICIDS-2017 (k = 10)                      0.803   0.803   0.803   0.885  0.770      0.589
+LightGBM                                                                           0.940   0.940   0.940   0.965  0.930      0.997
+MLP       Common Features by Overall Weighted Rank (Ours)             0.999        0.988   0.988   0.988   0.993  0.986      0.997
+KNN       Chi-square                                                  0.941        0.917   0.917   0.917   0.952  0.903      0.633
+          Model Specific Features (Ours)                              0.944        0.917   0.917   0.917   0.952  0.903      0.633
+SVM       Chi-square                                                  0.983        0.917   0.917   0.917   0.952  0.903      0.633
+          Models + Attacks Ranking Score (Ours)                       0.997        0.917   0.917   0.917   0.952  0.903      0.633
+RF        Common Features by Overall Rank (Ours)                      0.976        0.917   0.917   0.917   0.952  0.903      0.633
+          Chi-square                                                  0.976        0.917   0.917   0.917   0.952  0.903      0.633
+ADA       Feature Correlation                                         0.976        0.915   0.915   0.915   0.950  0.901      0.598
+DNN       Feature Importance                                          0.976        0.915   0.915   0.915   0.951  0.901      0.609
+LightGBM  Models + Attacks Ranking Score (Ours)                       0.976        0.915   0.915   0.915   0.951  0.901      0.592
+          Common Features by Overall Normalized Weighted Rank (Ours)  0.976        0.915   0.915   0.915   0.951  0.901      0.592
+MLP       Common Features by Overall Rank (Ours)                      0.976        0.915   0.915   0.915   0.951  0.901      0.592
+KNN       Feature Correlation                                         0.976
+          Feature Importance                                          0.976        0.917   0.917   0.917   0.938  0.875      0.987
+SVM       Models + Attacks Ranking Score (Ours)                       0.976        0.917   0.917   0.917   0.938  0.875      0.987
+          Common Features by Overall Normalized Weighted Rank (Ours)  0.976        0.917   0.917   0.917   0.938  0.875      0.987
+RF                                                                                 0.999   0.999   0.999   0.999  0.999      0.487
+                                         RoEduNet-SIMARGL2021 (k = 5)              0.625   0.625   0.625   0.719  0.438      0.729
+ADA                                                                                0.950   0.950   0.950   0.963  0.926      0.997
+DNN       Models + Attacks Ranking Score (Ours)                       0.944        0.950   0.950   0.950   0.963  0.926      0.997
+LightGBM  Common Features by Overall Weighted Rank (Ours)             0.944        0.950   0.950   0.950   0.963  0.926      0.997
+          Common Features by Overall Normalized Weighted Rank (Ours)  0.944        0.999   0.999   0.999   0.999  0.999      0.487
+MLP       Combined Selection (Ours)                                   0.999        0.995   0.995   0.995   0.996  0.993      0.952
+KNN       Common Features by Overall Rank (Ours)                      0.750        0.640   0.640   0.640   0.730  0.461      0.592
+SVM       Models + Attacks Ranking Score (Ours)                       0.967        0.640   0.640   0.640   0.730  0.460      0.593
+          Common Features by Overall Weighted Rank (Ours)             0.967        0.640   0.640   0.640   0.730  0.460      0.593
+          Common Features by Overall Normalized Weighted Rank (Ours)  0.967        0.640   0.640   0.640   0.730  0.460      0.593
+          Combined Selection (Ours)                                   0.999        0.636   0.636   0.636   0.727  0.455      0.373
+          Combined Selection (Ours)                                   0.996
+          Feature Importance                                          0.760        0.998   0.998   0.998   0.998  0.997      0.999
+          Models + Attacks Ranking Score (Ours)                       0.760        0.998   0.998   0.998   0.998  0.997      0.999
+          Common Features by Overall Weighted Rank (Ours)             0.760        0.998   0.998   0.998   0.998  0.997      0.999
+          Common Features by Overall Normalized Weighted Rank (Ours)  0.760        0.999   0.999   0.999   0.999  0.999      0.999
+          Feature Importance                                          0.758        0.358   0.358   0.358   0.519  0.374      0.541
+                                                                                   0.999   0.999   0.999   0.999  0.999      0.999
+                                         RoEduNet-SIMARGL2021 (k = 10)             0.999   0.999   0.999   0.999  0.999      0.999
+                                                                                   0.999   0.999   0.999   0.999  0.999      0.999
+          Feature Correlation                                         0.999        0.999   0.999   0.999   0.999  0.999      0.999
+          Common Features by Overall Weighted Rank (Ours)             0.999        0.981   0.981   0.981   0.989  0.978      0.996
+          Common Features by Overall Normalized Weighted Rank (Ours)  0.999        0.999   0.999   0.999   0.999  0.999      0.999
+          Combined Selection (Ours)                                   0.999        0.999   0.999   0.999   0.999  0.999      0.648
+          Chi-square                                                  0.572        0.934   0.934   0.934   0.951  0.902      0.795
+          Feature Importance                                          0.999
+          Models + Attacks Ranking Score (Ours)                       0.999
+          Common Features by Overall Weighted Rank (Ours)             0.999
+          Common Features by Overall Normalized Rank (Ours)           0.999
+          Common Features by Overall Rank (Ours)                      0.995
+          Combined Selection (Ours)                                   0.999
+          Combined Selection (Ours)                                   0.999
+          Combined Selection (Ours)                                   0.956
+
+recent research. A thorough summary of these efforts     the work [66] integrated LIME to offer local explana-
+to provide a framework for the creation of Explain-      tions for an SVM model in IDS. Most of these attempts
+able AI-based intrusion detection systems can be found   are compiled in [61], which also proposes an IDS frame-
+in the survey [61]. To standardize notions, this sur-    work and maps the state-of-the-art works in the field as
+vey presents a taxonomy, highlighting the differences    of right now.
+between opaque and transparent models, sometimes
+known as black-box and white-box models, and ex-             This framework includes a "pre-processing phase"
+amining the trade-offs between explainability and per-   that turns a raw dataset into a high-quality dataset; a
+formance. Utilizing Explainable Artificial Intelligence  "modeling phase" that uses the high-quality dataset to
+(XAI) for intrusion detection systems (IDS) has been     produce explanations for results; and a "post-modeling
+the focus of recent research [51, 66, 37, 70].           explainability phase" that includes an audience-specific
+                                                         user interface. Some notable works are [31], which con-
+    For example, [51] used the KDD dataset and deci-     tributes the DeepAID framework to overcome con-
+sion tree methods to extract rules in IDS. Using the     straints in unsupervised deep learning-based anomaly
+CICIDS-2017 dataset, [42] integrated the CIA princi-     detection systems, and [30], which introduces the
+ple to improve the explainability of AI models, whereas  OWAD framework, addressing typical concept drift in
+18
+
+Table 17 Runtimes for the CICIDS-2017 and RoEduNet-SIMARGL2021 datasets (training and testing).
+
+RoEduNet-SIMARGL2021                                    k=5                         k = 10        k = 15            k = all
+
+    Running Time (min)                           Training Testing            Training Testing     Training Testing  Training Testing
+
+                   RF                            0.002         0.148         0.504         0.019  11.572   0.697    0.793   0.019
+                 DNN                             0.876         0.387         0.526         0.632   5.993   5.667    5.613   3.126
+                 ADA                             0.696         1.555         9.507         0.769  10.913   1.472    4.696   0.050
+                 SVM                             0.401         0.193         3.226         0.444  828.511  3.409    3.348   0.192
+                 MLP                             0.012         23.467        5.267         0.016   7.851   1.683    0.535   4.165
+            LightGBM                             0.002         16.828        21.765        0.025   9.012   0.041    2.346   0.001
+                 KNN                             34.057        0.409         0.001         0.008   1.243   24.842   0.009   50.849
+
+          CICIDS-2017                                   k=5                         k = 10        k = 15            k = all
+
+    Running Time (min)                           Training Testing            Training Testing     Training Testing  Training Testing
+
+                  RF                             0.148         0.011                0.162  0.009  0.193    0.024    0.322   0.021
+                DNN                              0.387         0.230                0.492  0.413  0.588    0.111    1.042   0.299
+                ADA                              1.555         0.102                1.766  0.103  1.922    0.154    5.054   0.171
+                SVM                              0.193         0.010                0.172  0.011  0.202    0.011    0.758   0.033
+                MLP                              23.467        0.020                2.919  0.001  0.812    0.113    1.444   0.111
+            LightGBM                             16.828        0.020                1.236  0.002  7.588    0.022    13.352  0.111
+                KNN                              0.409         0.168                0.372  1.201  0.094    1.688    0.145   2.711
+
+Table 18 The efficiency, measured in hours, for producing                                  hand, takes into account how characteristics affect AI
+SHAP explanations for various AI models and sample counts.                                 model performance. Our research has shown that every
+                                                                                           AI model has a unique collection of key characteristics
+SHAP Efficiency (Samples x Hours)  RF     DNN    LGBM   MLP    ADA    SVM    KNN           that frequently set it apart from other models. This dis-
+                                                                                           covery enhances our comprehension of the AI models'
+100                                0.001  0.001  0.001  0.014  0.129  0.041  1.104         decision-making process within the framework of IDS.
+500                                0.002  0.004  0.001  0.925  3.557  0.841  28.33
+2500                               0.011  0.029  0.002  21.18  99.00  20.87  706.0             Differentiation from Our Previous Related
+10000                              0.046  0.306  0.006  385.0  1512   343.0  1654          Works: We stress that this current work tackles a dif-
+                                                                                           ferent area (i.e., XAI-based Feature Selection) of the
+SHAP Local Efficiency (Minutes)    0.001  0.001  0.001  0.001  0.001  0.001  0.001         research in the context of XAI-IDS for network security
+                                                                                           compared to our previous works [8] and [9]. In particu-
+deep learning-based models. [55] introduces Kitsune,                                       lar, the recent work [8] proposes an XAI-IDS framework
+an online anomaly detection system for network intru-                                      using SHAP and LIME, focusing on plot generation,
+sion detection, focusing on assaults in camera network                                     global and local explanations, and proof of concept for
+systems.                                                                                   a user-friendly interface. Although it displays a couple
+                                                                                           of feature selection experiments, it does not propose
+    Our current work, on the other hand, addresses sev-                                    any new XAI-based feature selection methods and does
+eral shortcomings in previous works by investigating the                                   not provide an in-depth analysis focused on the fea-
+impact of each feature on the AI's decision, supplying                                     ture selection of intrusion features subject compared to
+attack-specific and model-specific feature importance,                                     this current work. Meanwhile, the paper [9] evaluates
+and taking into account various XAI methods for pro-                                       the quality of the XAI method itself when applied to
+ducing feature importance for various network intrusion                                    IDS by applying six metrics described as Descriptive
+datasets. Our methodology provides a more thorough                                         Accuracy, Sparsity, Efficiency, Stability, Completeness,
+approach to XAI for feature analysis in IDS by taking                                      and Robustness. Then, it discusses points of improve-
+these factors into account. Moreover, our work consid-                                     ment and strong suits of the analyzed XAI methods
+ers a diverse XAI-based set of feature selection methods                                   based on these metrics. However, it does not consider
+for IDS, testing their performance on different classes                                    any XAI-based feature selection and does not provide
+of AI models. Table 19 lists the salient features that                                     comprehensive evaluations for the different feature se-
+distinguish our work from these earlier attempts.                                          lection methods considered in this current work.
+
+    Feature Selection for Intrusion Detection: Ef-                                         6 Limitations and Discussion
+fective feature selection techniques in the context of
+intrusion detection have been investigated in several                                      (1) Importance of XAI and Feature Selection
+studies [5, 52, 43, 54]. These techniques include the use                                  for IDS: Network attack frequency is predicted to rise
+of the K-best method [54, 48], correlation-based ap-
+proaches [40, 73], and information gain [5, 43, 52]. How-
+ever none of these approaches considers the unique
+properties of the AI models themselves; instead, they
+are all primarily concerned with the attributes found
+in the dataset. Our XAI-based approach, on the other
+                                                                                                                         19
+
+Table 19 a comparative analysis of several facets of our own research and previous pertinent studies on XAI for network
+
+intrusion detection (including datasets, AI models, and explanation techniques).         Explainer
+Paper                            Dataset                     Model                                                  Evaluating XAI Feature Selection
+
+Our Work                                 CICIDS-2017,         LGBM, DNN, MLP,            SHAP, Xplique              Yes
+                                 RoEduNet-SIMARGL2021        RF, SVM, ADA, KNN
+
+DeepAID [31]                           Kitsune-Mirai, HDFS,    DNN, LSTM, GNN            GLGV, DeepLog, DeepAID     No
+                                 CICIDS-2017, LANL-CMSCSE    Autoencoders, Kitsune
+
+Kitsune [55]                     Kitsune (OS Scan,           Kitnet, GMM, SVM,           Kitsune                    No
+                                 Fuzzing, and Mirai)         DNN, Autoencoders
+
+OWAD [30]                        Kyoto 2006+, BGL,           DNN, Autoencoder, DeepLog,  OWAD, CADE, TRANS          No
+                                   LANL-CMSCSE                APT (GLGV), GAN, LSTM
+
+Feature-oriented Design [90]     NSL-KDD                     CNN, DNN                    LIME, and Saliency View    No
+
+Explainable ML Framework [86]    NSL-KDD                     DNN, RF, SVM, KNN,          SHAP                       No
+                                                                      ResNet50
+
+Fooling LIME and SHAP [76]       COMPAS, German Credit,      RF                          SHAP, LIME                 No
+                                  Communities and Crime
+
+Evaluating XAI in Security [87]  Malware Genome Project,     CNN, MLP, RNN               SHAP, LIME , LEMNA,        No
+                                            CWE-119                                         IG, LRP, Gradients
+
+                                                                                         IHMC, LIME, SHAP,
+
+Survey of Current Methods [61]     NSL-KDD                   SVM, CNN, RF, MLP,             PDP, ALE, H-statistic,  Yes
+                                 CICIDS-2017                        LSTM, GAN                 Anchors,LOCO, IG,
+
+                                      UGR                                                Gradient Input, Grad-CAM,
+
+                                                                                         DeepLIFT, DTD, LRP
+
+in the present era of fast information expansion [36].              dataset, it can be deduced that "TCP WIN SCALE
+Consequently, it becomes imperative to have accurate                IN" may have a comparable contaminating impact. We
+intrusion detection systems that are backed by explain-             emphasize that our XAI-based feature significance deci-
+able artificial intelligence (XAI). We can obtain a more            sion is not dependent on a single feature, which reduces
+profound understanding of the particular characteris-               the possibility of bias influencing the model as a whole.
+tics that are important for both AI models and network              As a result, even when certain features exhibit bias,
+invasions by extracting complete intrusion features, and            the bulk of features are made to offset it. A different
+to effectively guide security analysts by gaining a thor-           strategy would be to include a warning in addition to
+ough grasp of their unique traits and behaviors thanks              the XAI explanation if one of the top features is gener-
+to this in-depth examination. By examining the impact               ated from these two possibly biased characteristics. By
+of XAI-based feature selection on the effectiveness of              drawing attention to possible biases and their effects on
+various AI intrusion detection models and taking into               the model's predictions or classifications, this method
+account various XAI-based techniques for extracting                 promotes more informed decision-making.
+the best intrusion features on various levels (intrusion-
+specific level, model-specific level, and overall level), our           (4) Combining Different XAI Frameworks for
+work offered a crucial step in this research direction.             Feature Selection: To more effectively pick the top
+                                                                    intrusion features for computer network security, our
+    (2) Exploring Our Framework on Other                            study demonstrates the possibility of integrating the
+Benchmark Datasets: We want to present a thor-                      XAI techniques (SHAP and Xplique) that were taken
+ough examination of our system with the RoEduNet-                   into consideration in this work with additional XAI
+SIMARGL2021 and CICIDS-2017 datasets in this ar-                    methods (such LEMNA [29] and LRP [61]). We leave
+ticle. Prospective directions for future study, how-                full investigation of this idea for future works.
+ever, include testing our XAI-based feature selection
+framework's efficacy on other benchmark datasets for                7 Conclusion
+network intrusion detection. NSL-KDD [21], UNSW-
+NB15 [58], CICIDS-2018 [18], CTU-13 [28], and                       This research proposed an XAI-based framework to
+UMass [67] are a few possible datasets that may be                  improve the feature selection of AI models for net-
+of interest. This would increase the possibility of our             work intrusion detection tasks. It provided a variety
+approach being used in improving feature selection for              of novel global feature selection techniques based on
+real-world network intrusion detection applications.                SHAP, identifying key characteristics unique to various
+                                                                    AI models and forms of network penetration to compre-
+    (3) Impact of Bias in Top Intrusion Features:                   hend the primary aspects that intrusion detection AI
+Some characteristics could have been biased during the              models rely on. To rank the top incursion features, we
+dataset production procedure, which would have an im-               utilized seven black-box AI models, benchmarking and
+pact on the incursion features' overall relevance. In par-          evaluating our framework on two invaluable network in-
+ticular, it has been noted that the feature "Destination            trusion datasets: the CICIDS-2017 benchmark dataset
+Port" may be biased [24] and that adding it to AI net-              and the recently released RoEduNet-SIMARGL2021
+work intrusion detection models might have contami-
+nating consequences. In the RoEduNet-SIMARGL2021
+20
+
+dataset. As a holistic analysis, we considered the top            (2024).         https://doi.org/10.3390/app14104170,
+features for each type of intrusion, the overlapping fea-
+tures across models, the overall feature importance, and          https://www.mdpi.com/2076-3417/14/10/4170
+the contribution of each feature to the model's decision.
+Additionally, we performed a benchmark comparison                 9. Arreche, O., Guntur, T.R., Roberts, J.W., Ab-
+using five state-of-the-art feature selection methods for
+network intrusion detection. The outcomes show that               dallah, M.: E-xai: Evaluating black-box explain-
+compared to these baselines, the features chosen by our
+feature selection techniques provide a more accurate de-          able ai frameworks for network intrusion de-
+piction of the AI models. Moreover, we contrasted our
+feature selection techniques with those produced by the           tection. IEEE Access 12, 23954­23988 (2024).
+various XAI techniques found in the Xplique toolkit
+to further our comprehension of the significant compo-            https://doi.org/10.1109/ACCESS.2024.3365140
+nents of deep neural network models. We have released
+our source codes so the research community can use                10. Asad, H., Gashi, I.: Dynamical analysis of diversity in
+them and expand upon them with other techniques and
+datasets.                                                         rule-based open source network intrusion detection sys-
+
+Declarations                                                      tems. Empirical Software Engineering 27(1), 1­30 (2022)
+
+Conflict of interest The authors declare full compli-             11. Balyan, A.K., Ahuja, S., Lilhore, U.K., Sharma, S.K.,
+ance with ethical standards. This paper does not con-
+tain any studies involving humans or animals performed            Manoharan, P., Algarni, A.D., Elmannai, H., Raahemi-
+by any of the authors. The authors have no conflict of
+interest that might be perceived to influence the results         far, K.: A hybrid intrusion detection model using ega-
+and/or discussion reported in this paper.
+                                                                  pso and improved random forest method. Sensors 22(16),
+References
+                                                                  5986 (2022)
+ 1. Flow information elements - nprobe 10.1 documen-
+     tation, https://www.ntop.org/guides/nprobe/flow_             12. Barradas, D., Santos, N., Signorello, S., Ramos, F.M.,
+     information_elements.html
+                                                                  Madeira, A.: Flowlens: Enabling efficient flow classifica-
+ 2. Adebayo, J., Gilmer, J., Muelly, M., Goodfellow, I.,
+     Hardt, M., Kim, B.: Sanity checks for saliency maps          tion for ml-based network security applications.
+     (2020)
+                                                                  13. Botacin, M., Ceschin, F., Sun, R., Oliveira, D., Gr´egio,
+ 3. Ahlashkari: Cicflowmeter/readme.txt at master ·
+     ahlashkari/cicflowmeter, https://shorturl.at/stji5 (Jun      A.: Challenges and pitfalls in malware research. Comput-
+     2021), https://shorturl.at/BM9r8
+                                                                  ers & Security 106, 102287 (2021)
+ 4. Al-Omari, M., Rawashdeh, M., Qutaishat, F., Alshira'H,
+     M., Ababneh, N.: An intelligent tree-based intrusion de-     14. Brownlee, J.: How to choose a feature selection method
+     tection model for cyber security. Journal of Network and
+     Systems Management 29(2), 1­18 (2021)                        for machine learning. Machine Learning Mastery 10
+
+ 5. Alazab, A., Hobbs, M., Abawajy, J., Alazab, M.: Using         (2019)
+     feature selection for intrusion detection system. In: 2012
+     international symposium on communications and infor-         15. Buczak, A.L., Guven, E.: A survey of data mining and
+     mation technologies (ISCIT). pp. 296­301. IEEE (2012)
+                                                                  machine learning methods for cyber security intrusion
+ 6. Amor, N.B., Benferhat, S., Elouedi, Z.: Naive bayes vs
+     decision trees in intrusion detection systems. In: Proceed-  detection. IEEE Communications surveys & tutorials
+     ings of the 2004 ACM symposium on Applied computing.
+     pp. 420­424 (2004)                                           18(2), 1153­1176 (2015)
+
+ 7. Arisdakessian, S., Wahab, O.A., Mourad, A., Otrok, H.,        16. Claise, B.: Cisco systems netflow services export version
+     Guizani, M.: A survey on iot intrusion detection: Fed-
+     erated learning, game theory, social psychology and ex-      9. Tech. rep. (2004)
+     plainable ai as future directions. IEEE Internet of Things
+     Journal (2022)                                               17. by Comprmoise, D.: Drive-by Compromise. https://
+
+ 8. Arreche, O., Guntur, T., Abdallah, M.: Xai-ids:               attack.mitre.org/techniques/T1189/ (2023), [Online;
+     Toward proposing an explainable artificial intel-
+     ligence framework for enhancing network intru-               accessed 21-October-2023]
+     sion detection systems. Applied Sciences 14(10)
+                                                                  18. CSE-CIC-IDS2018: CSE-CIC-IDS2018 on AWS.
+
+                                                                  https://www.unb.ca/cic/datasets/ids-2018.html/
+
+                                                                  (2018), [Online; accessed 10-November-2023]
+
+                                                                  19. Das, A., Rad, P.: Opportunities and challenges in explain-
+
+                                                                  able artificial intelligence (xai): A survey. arXiv preprint
+
+                                                                  arXiv:2006.11371 (2020)
+
+                                                                  20. Deng, H., Zeng, Q.A., Agrawal, D.P.: Svm-based intru-
+
+                                                                  sion detection system for wireless ad hoc networks. In:
+
+                                                                  2003 IEEE 58th Vehicular Technology Conference. VTC
+
+                                                                  2003-Fall (IEEE Cat. No. 03CH37484). vol. 3, pp. 2147­
+
+                                                                  2151. IEEE (2003)
+
+                                                                  21. Dhanabal, L., Shantharajah, S.: A study on nsl-kdd
+
+                                                                  dataset for intrusion detection system based on classi-
+
+                                                                  fication algorithms. International journal of advanced re-
+
+                                                                  search in computer and communication engineering 4(6),
+
+                                                                  446­452 (2015)
+
+                                                                  22. Dina, A.S., Manivannan, D.: Intrusion detection based
+
+                                                                  on machine learning techniques in computer networks.
+
+                                                                  Internet of Things 16, 100462 (2021)
+
+                                                                  23. Dutta, D., Paul, D., Ghosh, P.: Analysing feature im-
+
+                                                                  portances for diabetes prediction using machine learning.
+
+                                                                  In: 2018 IEEE 9th Annual Information Technology, Elec-
+
+                                                                  tronics and Mobile Communication Conference (IEM-
+
+                                                                  CON). pp. 924­928. IEEE (2018)
+
+                                                                  24. D'hooge, L., Verkerken, M., Volckaert, B., Wauters, T.,
+
+                                                                  De Turck, F.: Establishing the contaminating effect of
+
+                                                                  metadata feature inclusion in machine-learned network
+
+                                                                  intrusion detection models. In: International Conference
+
+                                                                  on Detection of Intrusions and Malware, and Vulnerabil-
+
+                                                                  ity Assessment. pp. 23­41. Springer (2022)
+
+                                                                  25. Fel, T., Hervier, L., Vigouroux, D., Poche, A., Plakoo,
+
+                                                                  J., Cadene, R., Chalvidal, M., Colin, J., Boissin, T.,
+
+                                                                  Bethune, L., Picard, A., Nicodeme, C., Gardes, L.,
+                                                                 21
+
+Flandin, G., Serre, T.: Xplique: A deep learning explain-             13th international symposium on computational intelli-
+                                                                      gence and design (ISCID). pp. 265­269. IEEE (2020)
+ability toolbox. Workshop on Explainable Artificial In-          41. Khan, A., Kim, H., Lee, B.: M2mon: Building an mmio-
+                                                                      based security reference monitor for unmanned vehicles.
+telligence for Computer Vision (CVPR) (2022)                          (2021)
+                                                                 42. Kim, J., Shin, N., Jo, S.Y., Kim, S.H.: Method of intru-
+26. Ferrag, M.A., Maglaras, L., Ahmim, A., Derdour, M.,               sion detection using deep neural network. In: 2017 IEEE
+                                                                      international conference on big data and smart comput-
+Janicke, H.: Rdtids: Rules and decision tree-based intru-             ing (BigComp). pp. 313­316. IEEE (2017)
+                                                                 43. Kurniabudi, Stiawan, D., Darmawijoyo, Bin Idris,
+sion detection system for internet-of-things networks. Fu-            M.Y., Bamhdi, A.M., Budiarto, R.: Cicids-2017 dataset
+                                                                      feature analysis with information gain for anomaly
+ture internet 12(3), 44 (2020)                                        detection. IEEE Access 8, 132911­132921 (2020).
+                                                                      https://doi.org/10.1109/ACCESS.2020.3009843
+27. Gajawada, S.K.: Chi-square test for feature selection in     44. Kwon, B.J.: Understand, Detect, and Block Malware Dis-
+                                                                      tribution from a Global Viewpoint. Ph.D. thesis, Univer-
+machine learning. Towards Data Science: Toronto, ON,                  sity of Maryland, College Park (2018)
+                                                                 45. Lee, C.B., Roedel, C., Silenok, E.: Detection and charac-
+Canada (2019)                                                         terization of port scan attacks. Univeristy of California,
+                                                                      Department of Computer Science and Engineering (2003)
+28. Garcia,  S.,        Grill,  M.,           Stiborek,          46. Li, L., Yang, D.Z., Shen, F.C.: A novel rule-based intru-
+                                                                      sion detection system using data mining. In: 2010 3rd
+J.,          Zunino,     A.:    Ctu-13        (2022).                 International Conference on Computer Science and In-
+                                                                      formation Technology. vol. 6, pp. 169­172. IEEE (2010)
+https://doi.org/10.34740/KAGGLE/DSV/4062076,                     47. Li, W., Yi, P., Wu, Y., Pan, L., Li, J.: A new intrusion
+                                                                      detection system based on knn classification algorithm in
+https://www.kaggle.com/dsv/4062076                                    wireless sensor network. Journal of Electrical and Com-
+                                                                      puter Engineering 2014 (2014)
+29. Guo, W., Mu, D., Xu, J., Su, P., Wang, G., Xing,             48. Li, X., Yi, P., Wei, W., Jiang, Y., Tian, L.: Lnnls-kh:
+                                                                      a feature selection method for network intrusion detec-
+X.: Lemna: Explaining deep learning based secu-                       tion. Security and Communication Networks 2021, 1­22
+                                                                      (2021)
+rity applications. In: Proceedings of the 2018 ACM               49. Lukacs, S., Lutas, D.H., COLESA, A.V., et al.: Strongly
+                                                                      isolated malware scanning using secure virtual containers
+SIGSAC Conference on Computer and Communica-                          (Aug 25 2015), uS Patent 9,117,081
+                                                                 50. Lundberg, S.M., Lee, S.I.: A unified approach to inter-
+tions Security. p. 364­379. CCS '18, Association for                  preting model predictions. Advances in neural informa-
+                                                                      tion processing systems 30 (2017)
+Computing Machinery, New York, NY, USA (2018).                   51. Mahbooba, B., Timilsina, M., Sahal, R., Serrano, M.:
+                                                                      Explainable artificial intelligence (xai) to enhance trust
+https://doi.org/10.1145/3243734.3243792                               management in intrusion detection systems using deci-
+                                                                      sion tree model. Complexity 2021 (2021)
+30. Han, D., Wang, Z., Chen, W., Wang, K., Yu, R., Wang,         52. Mebawondu, J.O., Alowolodu, O.D., Meba-
+                                                                      wondu, J.O., Adetunmbi, A.O.: Network intru-
+S., Zhang, H., Wang, Z., Jin, M., Yang, J., et al.: Anomaly           sion detection system using supervised learning
+                                                                      paradigm. Scientific African 9, e00497 (2020).
+detection in the open world: Normality shift detection,               https://doi.org/https://doi.org/10.1016/j.sciaf.2020.e00497,
+
+explanation, and adaptation. In: 30th Annual Network                  https://www.sciencedirect.com/science/article/
+                                                                      pii/S2468227620302350
+and Distributed System Security Symposium (NDSS)                 53. Mihailescu, M.E., Mihai, D., Carabas, M., Komisarek,
+                                                                      M., Pawlicki, M., Holubowicz, W., Kozik, R.: The propo-
+(2023)                                                                sition and evaluation of the roedunet-simargl2021 net-
+                                                                      work intrusion detection dataset. Sensors 21(13), 4319
+31. Han, D., Wang, Z., Chen, W., Zhong, Y., Wang, S.,                 (2021)
+                                                                 54. Mihailescu, M.E., Mihai, D., Carabas, M., Komisarek,
+Zhang, H., Yang, J., Shi, X., Yin, X.: Deepaid: Inter-                M., Pawlicki, M., Holubowicz, W., Kozik, R.: The propo-
+                                                                      sition and evaluation of the roedunet-simargl2021 net-
+preting and improving deep learning-based anomaly de-                 work intrusion detection dataset. Sensors 21(13) (2021).
+                                                                      https://doi.org/10.3390/s21134319, https://www.mdpi.
+tection in security applications (09 2021)                            com/1424-8220/21/13/4319
+                                                                 55. Mirsky, Y., Doitshman, T., Elovici, Y., Shabtai, A.: Kit-
+32. Hooker, S., Erhan, D., Kindermans, P.J., Kim, B.: A               sune: An ensemble of autoencoders for online network
+                                                                      intrusion detection (2018)
+benchmark for interpretability methods in deep neural            56. Mirzaei, O., Vasilenko, R., Kirda, E., Lu, L., Kharraz,
+                                                                      A.: Scrutinizer: Detecting code reuse in malware via de-
+networks (2019)                                                       compilation and machine learning. In: Detection of Intru-
+                                                                      sions and Malware, and Vulnerability Assessment: 18th
+33. Hussain, S.R., Karim, I., Ishtiaq, A.A., Chowdhury, O.,
+
+Bertino, E.: Noncompliance as deviant behavior: An au-
+
+tomated black-box noncompliance checker for 4g lte cel-
+
+lular devices. In: Proceedings of the 2021 ACM SIGSAC
+
+Conference on Computer and Communications Security.
+
+pp. 1082­1099 (2021)
+
+34. Ilgun, K., Kemmerer, R.A., Porras, P.A.: State transi-
+
+tion analysis: A rule-based intrusion detection approach.
+
+IEEE transactions on software engineering 21(3), 181­
+
+199 (1995)
+
+35. Ingre, B., Yadav, A., Soni, A.K.: Decision tree based in-
+
+trusion detection system for nsl-kdd dataset. In: Informa-
+
+tion and Communication Technology for Intelligent Sys-
+
+tems (ICTIS 2017)-Volume 2 2. pp. 207­218. Springer
+
+(2018)
+
+36. Insights, I.: 42 Cyber Attack Statistics by Year: A Look at
+
+the Last Decade. https://shorturl.at/7g90R (February
+
+2020), [Online; accessed 10-March-2023]
+
+37. Islam, S.R., Eberle, W., Ghafoor, S.K., Siraj, A., Rogers,
+
+M.: Domain knowledge aided explainable artificial intelli-
+
+gence for intrusion detection and response. arXiv preprint
+
+arXiv:1911.09853 (2019)
+
+38. Jackson, K.A., DuBois, D.H., Stallings, C.A.: An expert
+
+system application for network intrusion detection. Tech.
+
+rep., Los Alamos National Lab.(LANL), Los Alamos, NM
+
+(United States) (1991)
+
+39. Jin, D., Lu, Y., Qin, J., Cheng, Z., Mao, Z.: Swiftids:
+
+Real-time intrusion detection system based on lightgbm
+
+and parallel intrusion detection mechanism. Computers
+
+& Security 97, 101984 (2020)
+
+40. Kamalov, F., Moussa, S., Zgheib, R., Mashaal, O.: Fea-
+
+ture selection for intrusion detection systems. In: 2020
+22
+
+     International Conference, DIMVA 2021, Virtual Event,         74. Shrikumar, A., Greenside, P., Kundaje, A.: Learning im-
+     July 14­16, 2021, Proceedings 18. pp. 130­150. Springer           portant features through propagating activation differ-
+     (2021)                                                            ences. CoRR abs/1704.02685 (2017), http://arxiv.
+57. Moreo, A., Esuli, A., Sebastiani, F.: Distributional ran-          org/abs/1704.02685
+     dom oversampling for imbalanced text classification. In:
+     Proceedings of the 39th International ACM SIGIR con-         75. Simonyan, K., Vedaldi, A., Zisserman, A.: Deep inside
+     ference on Research and Development in Information Re-            convolutional networks: Visualising image classification
+     trieval. pp. 805­808 (2016)                                       models and saliency maps (2014)
+58. Moustafa, N., Slay, J.: Unsw-nb15: a comprehensive data
+     set for network intrusion detection systems (unsw-nb15       76. Slack, D., Hilgard, S., Jia, E., Singh, S., Lakkaraju, H.:
+     network data set). In: 2015 military communications and           Fooling lime and shap: Adversarial attacks on post hoc
+     information systems conference (MilCIS). pp. 1­6. IEEE            explanation methods. In: Proceedings of the AAAI/ACM
+     (2015)                                                            Conference on AI, Ethics, and Society. pp. 180­186
+59. Muhammad, M., Saleem, A.: Intelligent intrusion detec-             (2020)
+     tion system for apache web server empowered with ma-
+     chine learning approaches. International Journal of Com-     77. Smilkov, D., Thorat, N., Kim, B., Vi´egas, F., Wattenberg,
+     putational and Innovative Sciences 1(1), 1­8 (2022)               M.: Smoothgrad: removing noise by adding noise (2017)
+60. Negandhi, P., Trivedi, Y., Mangrulkar, R.: Intrusion
+     detection system using random forest on the nsl-kdd          78. Snapp, S.R., Smaha, S.E., Teal, D.M., Grance, T.: The
+     dataset. In: Emerging Research in Computing, Infor-               {DIDS}(distributed intrusion detection system) proto-
+     mation, Communication and Applications, pp. 519­531.              type. In: USENIX Summer 1992 Technical Conference
+     Springer (2019)                                                   (USENIX Summer 1992 Technical Conference) (1992)
+61. Neupane, S., Ables, J., Anderson, W., Mittal, S., Rahimi,
+     S., Banicescu, I., Seale, M.: Explainable intrusion detec-   79. Stone-Gross, B., Cova, M., Cavallaro, L., Gilbert, B.,
+     tion systems (x-ids): A survey of current methods, chal-          Szydlowski, M., Kemmerer, R., Kruegel, C., Vigna, G.:
+     lenges, and opportunities (2022)                                  Your botnet is my botnet: analysis of a botnet takeover.
+62. Northcutt, S., Novak, J.: Network intrusion detection.             In: Proceedings of the 16th ACM conference on Com-
+     Sams Publishing (2002)                                            puter and communications security. pp. 635­647 (2009)
+63. Panigrahi, R., Borah, S.: A detailed analysis of cicids2017
+     dataset for designing intrusion detection systems. Inter-    80. Strom, B.E., Applebaum, A., Miller, D.P., Nickels, K.C.,
+     national Journal of Engineering & Technology 7(3.24),             Pennington, A.G., Thomas, C.B.: Mitre att&ck: Design
+     479­482 (2018)                                                    and philosophy. In: Technical report. The MITRE Cor-
+64. Panigrahi, R., Borah, S., Pramanik, M., Bhoi, A.K., Bar-           poration (2018)
+     socchi, P., Nayak, S.R., Alnumay, W.: Intrusion detec-
+     tion in cyber­physical environment using hybrid na¨ive       81. Sundararajan, M., Taly, A., Yan, Q.: Axiomatic attribu-
+     bayes--decision table and multi-objective evolutionary            tion for deep networks (2017)
+     feature selection. Computer Communications 188, 133­
+     144 (2022)                                                   82. Tabassum, A., Erbad, A., Guizani, M.: A survey on recent
+65. Patcha, A., Park, J.M.: An overview of anomaly detec-              approaches in intrusion detection system in iots. In: 2019
+     tion techniques: Existing solutions and latest technologi-        15th International Wireless Communications & Mobile
+     cal trends. Computer networks 51(12), 3448­3470 (2007)            Computing Conference (IWCMC). pp. 1190­1197. IEEE
+66. Patil, S., Varadarajan, V., Mazhar, S.M., Sahibzada, A.,           (2019)
+     Ahmed, N., Sinha, O., Kumar, S., Shaw, K., Kotecha, K.:
+     Explainable artificial intelligence for intrusion detection  83. Tang, C., Luktarhan, N., Zhao, Y.: Saae-dnn: Deep learn-
+     system. Electronics 11(19), 3079 (2022)                           ing method on intrusion detection. Symmetry 12(10),
+67. Repository, U.T.: UMass Trace Repository. http:                    1695 (2020)
+     //traces.cs.umass.edu/index.php/Network/Network
+     (2021), [Online; accessed on 21-November-2022]               84. Tao, P., Sun, Z., Sun, Z.: An improved intrusion detection
+68. Ribeiro, M.T., Singh, S., Guestrin, C.: "why should I              algorithm based on ga and svm. Ieee Access 6, 13624­
+     trust you?": Explaining the predictions of any classi-            13631 (2018)
+     fier. CoRR abs/1602.04938 (2016), http://arxiv.org/
+     abs/1602.04938                                               85. Vasiliadis, G., Antonatos, S., Polychronakis, M.,
+69. Robertson, J., Turton, W.: . https://shorturl.at/I7iJA             Markatos, E.P., Ioannidis, S.: Gnort: High performance
+     (May 2021), [Online; accessed 30-October-2021]                    network intrusion detection using graphics processors. In:
+70. Roponena, E., Kampars, J., Grabis, J., Gail¯itis, A.: To-          Recent Advances in Intrusion Detection: 11th Interna-
+     wards a human-in-the-loop intelligent intrusion detec-            tional Symposium, RAID 2008, Cambridge, MA, USA,
+     tion system. In: CEUR Workshop Proceedings. pp. 71­81             September 15-17, 2008. Proceedings 11. pp. 116­134.
+     (2022)                                                            Springer (2008)
+71. Sabev, S.I.: Integrated approach to cyber defence: Human
+     in the loop. technical evaluation report. Information &      86. Wang, M., Zheng, K., Yang, Y., Wang, X.: An ex-
+     Security: An International Journal 44, 76­92 (2020)               plainable machine learning framework for intrusion de-
+72. Sharafaldin, I., Gharib, A., Lashkari, A.H., Ghorbani,             tection systems. IEEE Access 8, 73127­73141 (2020).
+     A.A.: Towards a reliable intrusion detection benchmark            https://doi.org/10.1109/ACCESS.2020.2988359
+     dataset. Software Networking 2018(1), 177­200 (2018)
+73. Sheikh, R.: Feature Selection Techniques in Machine           87. Warnecke, A., Arp, D., Wressnegger, C., Rieck, K.: Eval-
+     Learning with Pytho. https://shorturl.at/Ow4sT (Oc-               uating explanation methods for deep learning in security.
+     tober 2018), [Online; accessed 30-April-2023]                     In: 2020 IEEE european symposium on security and pri-
+                                                                       vacy (EuroS&P). pp. 158­174. IEEE (2020)
+
+                                                                  88. Waskle, S., Parashar, L., Singh, U.: Intrusion detection
+                                                                       system using pca with random forest approach. In: 2020
+                                                                       International Conference on Electronics and Sustainable
+                                                                       Communication Systems (ICESC). pp. 803­808. IEEE
+                                                                       (2020)
+
+                                                                  89. Week, I.: The 10 biggest cyber security attacks of
+                                                                       2020. https://searchsecurity.techtarget.com/news/
+                                                                       252494362/10-of-the-biggest-cyber-attacks (Jan
+                                                                       2021), [Online; accessed 1-March-2021]
+
+                                                                  90. Wu, C., Qian, A., Dong, X., Zhang, Y.: Feature-
+                                                                       oriented design of visual analytics system for inter-
+                                                                       pretable deep learning based intrusion detection. In:
+                                                              23
+
+     2020 International Symposium on Theoretical Aspects      probability is set to `True,' the kernel to `linear,' and
+     of Software Engineering (TASE). pp. 73­80 (2020).        the gamma to 0.5.
+     https://doi.org/10.1109/TASE49443.2020.00019
+91. Yulianto, A., Sukarno, P., Suwastika, N.A.: Improving         Multi-layer Perceptron (MLP): MLP was the
+     adaboost-based intrusion detection system (ids) perfor-  next classifier to be employed. We used the same DNN
+     mance on cic ids 2017 dataset. In: Journal of Physics:   configuration for this classifier.
+     Conference Series. vol. 1192, p. 012018. IOP Publishing
+     (2019)                                                       LightGBM: LightGBM was a classifier utilized in
+92. Zeiler, M.D., Fergus, R.: Visualizing and understanding   this investigation. We utilized it with the following de-
+     convolutional networks (2013)                            fault hyper-parameters: n splits = 10, n repeats = 3,
+                                                              error score = `raise', n jobs = 1, and scoring = `accu-
+Appendix A: Hyperparameters of AI Models                      racy' respectively.
+
+The complete specifications of the hyperparameter se-         Appendix B: Feature Selection Xplique Table
+tups for each of our various AI models are now available.
+                                                              Table 20 presents the comprehensive outcomes of
+    Deep Neural Network (DNN): A deep neural                  Xplique for every feature selection technique used to
+network is the first classifier (DNN). The architecture       the two datasets under investigation.
+of this classifier comprises an input layer with the count
+of neurons according to the employed number of fea-
+tures, and the rectified linear unit (ReLU) activation
+function. The ReLU activation function, a hidden layer
+with a size of 16 neurons, and a dropout layer with
+a dropout set at 0.01 come next. "softmax" ends the
+setup. The "categorical crossentropy" approach was se-
+lected as the optimization algorithm, and adaptive mo-
+mentum (ADAM) was used as the loss function. To
+train the model with a batch size of 1024, eleven epochs
+were required. For the other settings, we utilized their
+default values.
+
+    Random Forest (RF): The RandomForest (RF)
+classifier was utilized to find harmful samples in the
+network data. The following are the hyperparameters
+we utilized for this classifier: The maximum tree depth
+was set to 10, the minimum number of samples needed
+to separate the internal node was set to 2, and the re-
+maining settings were used as supplied by default. The
+parameter n estimators, which indicates the number of
+trees used, was set to the value of 100.
+
+    AdaBoost (ADA): AdaBoost was employed in
+this investigation as well. The classifier's parameter
+configuration is as follows: Decision Tree Classifier was
+selected as the base estimator, the maximum number
+of estimators at which boosting will be finished was set
+to 50, and the weight assigned to each classifier in each
+boosting iteration was set to 1.
+
+    K-nearest Neighbour (KNN): The KNN classi-
+fier was also utilized. In this investigation, we employed
+KNN using the following default hyperparameters: all
+weights were uniform, the search method was set to
+'auto', and the value of the `n' neighbors was set to
+five.
+
+    Support Vector Machine (SVM): The SVM
+classifier was also utilized. This classifier's parameter
+setup is as follows: The regularization is set to 0.5, the
+24
+
+Table 20 Top incursion features under various Xplique techniques for the CICIDS-2017 and RoEduNet-SIMARGL2021
+datasets are the results of feature selection. For each dataset, we extract the top-5 (k = 5) and top-10 (k = 10) features.
+
+    CICIDS-2017               Saliency           Integrated Gradients                Occlusion                SmoothGrad                    DeconvNet
+
+             1         Packet Length Mean             Destination Port           Destination Port             Bwd Packets/s              Destination Port
+             2             Bwd Packets/s          Avg Bwd Segment Size      Init Win bytes forward  Total Length of Bwd Packets  Total Length of Fwd Packets
+             3                                  Bwd Packet Length Mean      Avg Bwd Segment Size                                 Total Length of Bwd Packets
+             4         Subflow Bwd Bytes         Bwd Packet Length Max     Bwd Packet Length Mean         Subflow Fwd Bytes
+             5   Total Length of Bwd Packets                                                              Subflow Bwd Bytes         Bwd Packet Length Max
+                                                       FIN Flag Count            Down/Up Ratio            Max Packet Length        Bwd Packet Length Mean
+             6       Init Win bytes forward
+             7                                      Max Packet Length      Bwd Packet Length Max              Flow IAT Std             Max Packet Length
+             8      Bwd Packet Length Max             URG Flag Count             FIN Flag Count         Init Win bytes forward         Packet Length Mean
+             9             Flow IAT Std              Packet Length Std                                  Avg Bwd Segment Size            Packet Length Std
+            10                                          Flow IAT Std           Max Packet Length                                    Packet Length Variance
+                       Average Packet Size             Down/Up Ratio            Packet Length Std            Down/Up Ratio             Average Packet Size
+    CICIDS-2017        Max Packet Length                                      Packet Length Mean       Bwd Packet Length Max
+                       Subflow Fwd Bytes                SquareGrad                                                                              Voting
+             1                                                                          LIME                GradientInput
+             2                VarGrad               Subflow Bwd Bytes                                                                  Packet Length Mean
+             3                                      Max Packet Length            Destination Port          Packet Length Std             Destination Port
+             4         Packet Length Mean        Bwd Packet Length Max      Avg Bwd Segment Size       Packet Length Variance
+             5         Subflow Bwd Bytes            Packet Length Mean     Bwd Packet Length Mean      Bwd Packet Length Max     Total Length of Fwd Packets
+                    Bwd Packet Length Max         Avg Bwd Segment Size     Bwd Packet Length Max        Avg Bwd Segment Size     Total Length of Bwd Packets
+             6         Max Packet Length                                                              Bwd Packet Length Mean
+             7       Avg Bwd Segment Size               Flow IAT Std           Max Packet Length                                    Bwd Packet Length Max
+             8                                  Bwd Packet Length Mean                                        Flow IAT Std
+             9     Bwd Packet Length Mean                                       Packet Length Std       Init Win bytes forward     Bwd Packet Length Mean
+            10             Flow IAT Std                 Bwd Packets/s            Down/Up Ratio                                         Max Packet Length
+                           Bwd Packets/s      Total Length of Bwd Packets        FIN Flag Count           Max Packet Length             Packet Length Std
+                                                                                                          Packet Length Mean
+                      Subflow Fwd Packets         Init Win bytes forward    Init Win bytes forward                                  Packet Length Variance
+                 Total Length of Bwd Packets                                       Flow IAT Std              Down/Up Ratio             Average Packet Size
+
+SIMARGL2021                Saliency           Integrated Gradients                  Occlusion              SmoothGrad                              DeconvNet
+
+           1      TCP WIN SCALE IN             TCP WIN SCALE IN             TCP WIN SCALE IN         TCP WIN SCALE IN                       TCP WIN SCALE IN
+           2           L4 SRC PORT               TCP WIN MSS IN               TCP WIN MSS IN              L4 SRC PORT                            L4 SRC PORT
+           3               FLOW ID               TCP WIN MIN IN               TCP WIN MIN IN                  FLOW ID                                FLOW ID
+           4                                        L4 SRC PORT                  L4 SRC PORT
+           5       TCP WIN MIN OUT                      FLOW ID                      FLOW ID          TCP WIN MIN OUT                       TCP WIN MIN OUT
+                    TCP WIN MIN IN                                                                     TCP WIN MIN IN                         TCP WIN MIN IN
+           6                                     TCP WIN MAX IN               TCP WIN MAX IN
+           7     TCP WIN SCALE OUT                    PROTOCOL                     PROTOCOL         TCP WIN SCALE OUT                     TCP WIN SCALE OUT
+           8      TCP WIN MAX OUT                                                                    TCP WIN MAX OUT                        TCP WIN MAX OUT
+           9      TOTAL FLOWS EXP                FIRST SWITCHED               FIRST SWITCHED         TOTAL FLOWS EXP                        TOTAL FLOWS EXP
+          10                                          TCP FLAGS                    TCP FLAGS
+                         PROTOCOL                                                                           PROTOCOL                               PROTOCOL
+SIMARGL2021              TCP FLAGS            TCP WIN SCALE OUT            TCP WIN SCALE OUT               -TCP FLAGS                             TCP FLAGS
+
+           1               VarGrad                   SquareGrad                        LIME              GradientInput                                Voting
+           2
+           3      TCP WIN SCALE IN             TCP WIN SCALE IN             TCP WIN SCALE IN         TCP WIN SCALE IN            FLOW DURATION MILLISECONDS
+           4               FLOW ID                  L4 SRC PORT               TCP WIN MSS IN           TCP WIN MSS IN                        FIRST SWITCHED
+           5                                            FLOW ID               TCP WIN MIN IN           TCP WIN MIN IN
+                       L4 SRC PORT                                               L4 SRC PORT              L4 SRC PORT                       TOTAL FLOWS EXP
+           6        TCP WIN MIN IN              TCP WIN MIN OUT                      FLOW ID                  FLOW ID                         TCP WIN MSS IN
+           7     TCP WIN SCALE OUT               TCP WIN MIN IN                                                                               LAST SWITCHED
+           8                                                                  TCP WIN MAX IN           TCP WIN MAX IN
+           9       TCP WIN MIN OUT            TCP WIN SCALE OUT                    PROTOCOL                 PROTOCOL                          TCP WIN MAX IN
+          10      TCP WIN MAX OUT              TCP WIN MAX OUT                                                                                TCP WIN MIN IN
+                                               TOTAL FLOWS EXP                FIRST SWITCHED           FIRST SWITCHED                       TCP WIN MIN OUT
+                         PROTOCOL                                                  TCP FLAGS                TCP FLAGS
+                    TCP WIN MSS IN                    PROTOCOL                                                                                     PROTOCOL
+                                                      TCP FLAGS            TCP WIN SCALE OUT        TCP WIN SCALE OUT                       TCP WIN MAX OUT
+                         TCP FLAGS
+
