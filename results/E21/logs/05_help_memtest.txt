@@ -1,0 +1,8 @@
+usage: memtest.py [-h] [--frac FRAC] [--model MODEL]
+                  [--feature-set FEATURE_SET]
+
+options:
+  -h, --help            show this help message and exit
+  --frac FRAC
+  --model MODEL
+  --feature-set FEATURE_SET

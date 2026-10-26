@@ -1,0 +1,16 @@
+# Exact versions used for E0-E21 (Python 3.12.7, Windows 11); verified in the existing interpreter in E21.
+# Installed in the user's existing Python 3.12 interpreter; no virtual environment was created
+# (limited free disk space at the time).
+numpy==2.2.2
+pandas==2.2.3
+pyarrow==19.0.0
+scipy==1.15.1
+scikit-learn==1.8.0
+imbalanced-learn==0.14.1
+lightgbm==4.6.0
+tensorflow==2.20.0
+shap==0.51.0        # needed from E3 on
+matplotlib==3.9.2
+psutil==6.0.0
+PyMuPDF==1.26.0     # only for reading literature PDFs (docs/literature); version observed in E21
+pytest==9.0.3       # only for running tests/ (tests also run as plain scripts); version observed in E21

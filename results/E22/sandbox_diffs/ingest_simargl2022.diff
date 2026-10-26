@@ -1,0 +1,74 @@
+--- src/xai_ids_audit/ingest_simargl2022.py
++++ results/E22/sandbox/xai_ids_audit_e22/ingest_simargl2022.py
+@@ -33,7 +33,8 @@
+ import numpy as np
+ import pandas as pd
+ 
+-from .paths import (AUTHOR_FILES, DATA_INTERIM, DATA_RAW, KAGGLE_DATASET,
++from xai_ids_audit_e22._e22_safe import guard as _e22_guard, prepare_out_dir as _e22_prepare_out_dir
++from xai_ids_audit.paths import (AUTHOR_FILES, DATA_INTERIM, DATA_RAW, KAGGLE_DATASET,
+                     KAGGLE_DOWNLOAD_URL, KAGGLE_LIST_URL, RESULTS)
+ 
+ STRING_COLS = ["PROTOCOL_MAP", "IPV4_SRC_ADDR", "IPV4_DST_ADDR", "ALERT"]
+@@ -53,6 +54,10 @@
+     with urllib.request.urlopen(url, timeout=60) as r:
+         meta = json.load(r)
+     return {f["name"]: f["totalBytes"] for f in meta["datasetFiles"]}
++
++
++NO_DOWNLOAD = False
++_SAFE = False
+ 
+ 
+ def download(fname: str) -> Path:
+@@ -62,6 +67,8 @@
+         p = DATA_RAW / (fname + ext)
+         if p.exists() and p.stat().st_size > 0:
+             return p
++    if NO_DOWNLOAD:
++        raise SystemExit(f"{fname} not found in {DATA_RAW} and --no-download was given")
+     url = KAGGLE_DOWNLOAD_URL.format(ds=KAGGLE_DATASET, fname=fname)
+     tmp = DATA_RAW / (fname + ".part")
+     with urllib.request.urlopen(url, timeout=600) as r, open(tmp, "wb") as f:
+@@ -174,7 +181,7 @@
+     sample["SOURCE_FILE"] = fname
+     sample["FILE_IDX"] = idx
+     out = out_dir / fname.replace(".csv", ".parquet")
+-    sample.to_parquet(out, index=False, compression="zstd")
++    sample.to_parquet(_e22_guard(out, _SAFE), index=False, compression="zstd")
+     info = {
+         "file": fname, "file_idx": idx, "local_path": str(path.relative_to(DATA_RAW.parents[2])),
+         "local_bytes": path.stat().st_size, "sha256": digest, "csv_member": member,
+@@ -191,18 +198,28 @@
+     ap.add_argument("--seed", type=int, default=20261018)
+     ap.add_argument("--store-frac", type=float, default=0.05)
+     ap.add_argument("--only", nargs="*", help="subset of file names (debug)")
++    ap.add_argument("--sample-root", help="new/empty dir in which the sample directory is created (default data/interim)")
++    ap.add_argument("--audit-dir", help="new/empty dir for file_stats_seed<seed>.json (default results/data_audit)")
++    ap.add_argument("--no-download", action="store_true",
++                    help="never download: stop if a raw file is missing; skip the Kaggle file listing")
+     args = ap.parse_args(argv)
+-
+-    out_dir = DATA_INTERIM / f"simargl2022_sample_u{args.store_frac:g}_seed{args.seed}"
++    global NO_DOWNLOAD, _SAFE
++    NO_DOWNLOAD = args.no_download
++    if bool(args.sample_root) != bool(args.audit_dir):
++        raise SystemExit("give --sample-root and --audit-dir together (no mixing with original locations)")
++    _SAFE = bool(args.sample_root)
++    sample_root = _e22_prepare_out_dir(args.sample_root) if _SAFE else DATA_INTERIM
++
++    out_dir = sample_root / f"simargl2022_sample_u{args.store_frac:g}_seed{args.seed}"
+     out_dir.mkdir(parents=True, exist_ok=True)
+-    audit_dir = RESULTS / "data_audit"
++    audit_dir = _e22_prepare_out_dir(args.audit_dir) if _SAFE else RESULTS / "data_audit"
+     audit_dir.mkdir(parents=True, exist_ok=True)
+     stats_path = audit_dir / f"file_stats_seed{args.seed}.json"
+     done = {}
+     if stats_path.exists():
+         done = {d["file"]: d for d in json.loads(stats_path.read_text())["files"]}
+ 
+-    expected = kaggle_file_sizes()
++    expected = {} if NO_DOWNLOAD else kaggle_file_sizes()
+     files = args.only or AUTHOR_FILES
+     for idx, fname in enumerate(AUTHOR_FILES):
+         if fname not in files:

@@ -1,0 +1,29 @@
+﻿check_id,text_in_E30,found_in_E30,value_from_E29,expected_text,source,result
+N1,24 seed pairs,True,24,24 seed pairs,seedwise_similarity.csv,PASS
+N2,all 34 within-condition seed pairs,True,34,all 34 within-condition seed pairs,seedwise_similarity.csv,PASS
+N3,τ_b was 0.74–0.97,True,"(np.float64(0.74294670846395), np.float64(0.9733333333333332))",τ_b was 0.74–0.97,seedwise_similarity.csv primary E6,PASS
+N3b,(pairwise Kendall τ_b 0.74–0.97),True,"(np.float64(0.74294670846395), np.float64(0.9733333333333332))",(pairwise Kendall τ_b 0.74–0.97),all 34 pairs,PASS
+N4,condition means 0.80–0.95,True,"(np.float64(0.7993730407523513), np.float64(0.9525925925925925))",condition means 0.80–0.95,seedwise_similarity.csv,PASS
+N5,at least four of their top-5 features in every pair,True,4.0,at least four of their top-5 features in every pair,seedwise_similarity.csv (all 34),PASS
+N6,(0.78–0.97),True,"(np.float64(0.7805642633228841), np.float64(0.9733333333333332), 17)",(0.78–0.97),"seedmatched_cross_condition.csv P1 vs P2, E6+E9",PASS
+N6b,0.78–0.97 when each seed is compared under both protocols,True,,0.78–0.97 when each seed is compared under both protocols,same,PASS
+N7,"by 0.01–0.10, mean 0.042",True,"(np.float64(0.012549019607842715), np.float64(0.0979250634423049), np.float64(0.04234986938196117))","by 0.01–0.10, mean 0.042",primary minus S1,PASS
+N8,range 0.65–0.96 over all 34 pairs,True,"(np.float64(0.645021645021645), np.float64(0.9607843137254904))",range 0.65–0.96 over all 34 pairs,S1,PASS
+N9,"MIN_IP_PKT_LEN, MAX_IP_PKT_LEN, TOTAL_PKTS_EXP and TOTAL_BYTES_EXP",True,MAX_IP_PKT_LEN; MIN_IP_PKT_LEN; TOTAL_BYTES_EXP; TOTAL_PKTS_EXP,"MIN_IP_PKT_LEN, MAX_IP_PKT_LEN, TOTAL_PKTS_EXP and TOTAL_BYTES_EXP",seedwise_shares_per_run.csv (zero in all 35 runs),PASS
+N10,"0.48–0.65 for the same seed, ALL26 and M4",True,"(np.float64(0.4769963662555228), np.float64(0.6533333333333334), 12)","0.48–0.65 for the same seed, ALL26 and M4",seedmatched RF vs LGBM E6,PASS
+N11,0.88–0.96 for the same seed),True,"(np.float64(0.8823529411764705), np.float64(0.96078431372549), 6)",0.88–0.96 for the same seed),seedmatched RF M4 vs M5_SRC,PASS
+N12,(RF: 3 of 3 seeds; LightGBM: both available seeds),True,"{'RF': 3, 'LGBM': 2}",(RF: 3 of 3 seeds; LightGBM: both available seeds),seedmatched P1 vs P2 M4 vs M5_SRC,PASS
+N13,(0.84 and 0.80 for each seed),True,"{0: np.float64(0.8431372549019607), 2: np.float64(0.8039215686274509)}",(0.84 and 0.80 for each seed),seedmatched LGBM fold M4 vs M5_SRC,PASS
+N14,(τ_b 0.87 and 0.86),True,"{'0-1': np.float64(0.8666666666666667), '0-2': np.float64(0.9733333333333332), '1-2': np.float64(0.8577777777777779)}",(τ_b 0.87 and 0.86),seedwise_similarity.csv,PASS
+N15,was 0.86 in both pairs,True,"(np.float64(0.86469222972135), np.float64(0.8585471208132945))",was 0.86 in both pairs,seedwise_share_comparison.csv,PASS
+N16,factors of 213 and 93,True,"(np.float64(212.89905629612653), np.float64(92.91123923813124))",factors of 213 and 93,seedwise_share_comparison.csv,PASS
+N17,a factor of 2.3 in magnitude (distance 0.08),True,"(np.float64(2.29142413815477), np.float64(0.0797971981198311))",a factor of 2.3 in magnitude (distance 0.08),seedwise_share_comparison.csv,PASS
+N18,"In the other 31 seed pairs, the distance was at most 0.11 and magnitudes differed by at most 4%",True,"(31, np.float64(0.1071059968816755), np.float64(1.0392794145425843))","In the other 31 seed pairs, the distance was at most 0.11 and magnitudes differed by at most 4%",seedwise_share_comparison.csv,PASS
+N19,"(çift bazında Kendall τ_b 0,74–0,97)",True,,"(çift bazında Kendall τ_b 0,74–0,97)",N3b,PASS
+N20,"protokoller arasında (0,78–0,97)",True,,"protokoller arasında (0,78–0,97)",N6,PASS
+R1,τ_b 0.84–0.89,True,"24 verification rows, all PASS: True",τ_b 0.84–0.89,results/E29/verification_vs_stored.csv,PASS
+R2,τ_b 0.53–0.62,True,"18 verification rows, all PASS: True",τ_b 0.53–0.62,results/E29/verification_vs_stored.csv,PASS
+R3,τ_b 0.93–0.96,True,"12 verification rows, all PASS: True",τ_b 0.93–0.96,results/E29/verification_vs_stored.csv,PASS
+R4,0.849→0.912,True,"6 verification rows, all PASS: True",0.849→0.912,results/E29/verification_vs_stored.csv,PASS
+R5,0.867→0.922,True,"6 verification rows, all PASS: True",0.867→0.922,results/E29/verification_vs_stored.csv,PASS
+R6,τ_b = 0.824,True,"6 verification rows, all PASS: True",τ_b = 0.824,results/E29/verification_vs_stored.csv,PASS

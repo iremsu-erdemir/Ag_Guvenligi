@@ -1,0 +1,23 @@
+loaded 243,743 rows {'Denial of Service': 51347, 'None': 150758, 'Port Scanning': 41638}; config 39362918ea9d6122
+RF    ALL26_M5_SRC seed=0 macroF1=0.9957 mcc=0.9936 bacc=0.9981 seen=0.540
+LGBM  ALL26_M5_SRC seed=0 macroF1=0.9956 mcc=0.9935 bacc=0.9980 seen=0.540
+RF    ALL26_M5_DST seed=0 macroF1=0.9935 mcc=0.9892 bacc=0.9967 seen=0.253
+LGBM  ALL26_M5_DST seed=0 macroF1=0.9951 mcc=0.9916 bacc=0.9973 seen=0.253
+RF    ALL26_M5_SRC seed=1 macroF1=0.9962 mcc=0.9944 bacc=0.9983 seen=0.542
+LGBM  ALL26_M5_SRC seed=1 macroF1=0.9962 mcc=0.9943 bacc=0.9982 seen=0.542
+RF    ALL26_M5_DST seed=1 macroF1=0.9935 mcc=0.9893 bacc=0.9967 seen=0.253
+LGBM  ALL26_M5_DST seed=1 macroF1=0.9953 mcc=0.9919 bacc=0.9974 seen=0.253
+RF    ALL26_M5_SRC seed=2 macroF1=0.9956 mcc=0.9935 bacc=0.9980 seen=0.541
+LGBM  ALL26_M5_SRC seed=2 macroF1=0.9957 mcc=0.9936 bacc=0.9980 seen=0.541
+RF    ALL26_M5_DST seed=2 macroF1=0.9937 mcc=0.9896 bacc=0.9968 seen=0.252
+LGBM  ALL26_M5_DST seed=2 macroF1=0.9956 mcc=0.9925 bacc=0.9976 seen=0.252
+RF    ALL26_M5_SRC seed=3 macroF1=0.9957 mcc=0.9937 bacc=0.9981 seen=0.541
+LGBM  ALL26_M5_SRC seed=3 macroF1=0.9957 mcc=0.9937 bacc=0.9981 seen=0.541
+RF    ALL26_M5_DST seed=3 macroF1=0.9937 mcc=0.9897 bacc=0.9968 seen=0.252
+LGBM  ALL26_M5_DST seed=3 macroF1=0.9953 mcc=0.9919 bacc=0.9973 seen=0.252
+RF    ALL26_M5_SRC seed=4 macroF1=0.9958 mcc=0.9937 bacc=0.9980 seen=0.541
+LGBM  ALL26_M5_SRC seed=4 macroF1=0.9957 mcc=0.9937 bacc=0.9980 seen=0.541
+RF    ALL26_M5_DST seed=4 macroF1=0.9934 mcc=0.9892 bacc=0.9967 seen=0.254
+LGBM  ALL26_M5_DST seed=4 macroF1=0.9952 mcc=0.9918 bacc=0.9973 seen=0.254
+{"tag": "random_attempt2", "free_gb_start": 9.894, "pagefile_mb_start": 7197.0, "ram_avail_gb_start": 1.5, "limits": {"min_free_gb": 1.0, "max_drop_gb": 0.5, "max_pagefile_growth_mb": 512, "min_ram_gb": 0.25, "ram_strikes": 3}, "status": "ok", "returncode": 0, "seconds": 156.4, "free_gb_min": 9.893, "free_gb_end": 9.892, "pagefile_mb_max_seen": 7197.0, "pagefile_mb_end": 7197.0, "ram_avail_gb_min": 0.78, "cmd": "C:/Users/erdem/AppData/Local/Programs/Python/Python312/python.exe -u -m xai_ids_audit.e1_pipeline --config ../configs/e8.json --models RF LGBM --out ../results/E8/random/runs.jsonl"}
+guard_exit=0

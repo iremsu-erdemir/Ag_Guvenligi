@@ -1,0 +1,132 @@
+[
+ {
+  "doi": "10.1109/TON.2026.3731893",
+  "title": "XAI-Based Feature Selection for Improved Network Intrusion Detection Systems",
+  "authors": "Arreche, Osvaldo; Guntur, Tanish R.; Abdallah, Mustafa",
+  "venue": "IEEE Transactions on Networking",
+  "year": 2026,
+  "type": "journal-article",
+  "volume": "34",
+  "page": "7047-7062",
+  "oa_url": "https://arxiv.org/pdf/2410.10050",
+  "pdf_urls": [
+   "https://arxiv.org/pdf/2410.10050"
+  ]
+ },
+ {
+  "doi": "10.1109/ACCESS.2024.3365140",
+  "title": "E-XAI: Evaluating Black-Box Explainable AI Frameworks for Network Intrusion Detection",
+  "authors": "Arreche, Osvaldo; Guntur, Tanish R.; Roberts, Jack W.; Abdallah, Mustafa",
+  "venue": "IEEE Access",
+  "year": 2024,
+  "type": "journal-article",
+  "volume": "12",
+  "page": "23954-23988",
+  "oa_url": "https://ieeexplore.ieee.org/ielx7/6287639/6514899/10433134.pdf",
+  "pdf_urls": [
+   "https://ieeexplore.ieee.org/ielx7/6287639/6514899/10433134.pdf"
+  ]
+ },
+ {
+  "doi": "10.1016/j.cose.2025.104510",
+  "title": "Network intrusion datasets: A survey, limitations, and recommendations",
+  "authors": "Goldschmidt, Patrik; Chudá, Daniela",
+  "venue": "Computers &amp; Security",
+  "year": 2025,
+  "type": "journal-article",
+  "volume": "156",
+  "page": "104510",
+  "oa_url": "https://arxiv.org/pdf/2502.06688",
+  "pdf_urls": [
+   "https://arxiv.org/pdf/2502.06688"
+  ]
+ },
+ {
+  "doi": "10.5220/0011853300003482",
+  "title": "Castles Built on Sand: Observations from Classifying Academic Cybersecurity Datasets with Minimalist Methods",
+  "authors": "D’hooge, Laurens; Verkerken, Miel; Wauters, Tim; De Turck, Filip; Volckaert, Bruno",
+  "venue": "Proceedings of the 8th International Conference on Internet of Things, Big Data and Security",
+  "year": 2023,
+  "type": "proceedings-article",
+  "volume": null,
+  "page": "61-72",
+  "oa_url": "http://dx.doi.org/10.5220/0011853300003482",
+  "pdf_urls": [
+   "https://biblio.ugent.be/publication/01GZDZT436A4ZTH93KBT5D7W87/file/01HET4GM1BSJFQHYP79MXE9BBK.pdf"
+  ]
+ },
+ {
+  "doi": "10.1109/ACCESS.2026.3703481",
+  "title": "SHAP-Guided Feature Selection for Cross-Dataset Generalization in Network Intrusion Detection Systems",
+  "authors": "Kılıç, Can; Şengül, Gökhan",
+  "venue": "IEEE Access",
+  "year": 2026,
+  "type": "journal-article",
+  "volume": "14",
+  "page": "90926-90936",
+  "oa_url": "https://doi.org/10.1109/access.2026.3703481",
+  "pdf_urls": []
+ },
+ {
+  "doi": "10.3390/app10051775",
+  "title": "Towards a Reliable Comparison and Evaluation of Network Intrusion Detection Systems Based on Machine Learning Approaches",
+  "authors": "Magán-Carrión, Roberto; Urda, Daniel; Díaz-Cano, Ignacio; Dorronsoro, Bernabé",
+  "venue": "Applied Sciences",
+  "year": 2020,
+  "type": "journal-article",
+  "volume": "10",
+  "page": "1775",
+  "oa_url": "https://www.mdpi.com/2076-3417/10/5/1775/pdf?version=1583331586",
+  "pdf_urls": [
+   "https://www.mdpi.com/2076-3417/10/5/1775/pdf?version=1583331586",
+   "https://digibug.ugr.es/bitstream/10481/98543/1/Mag%c3%a1n-Carri%c3%b3n%20et%20al.%20-%202020%20-%20Towards%20a%20Reliable%20Comparison%20and%20Evaluation%20of%20Ne.pdf",
+   "https://riubu.ubu.es/bitstream/10259/7240/1/Urda-as_2020.pdf",
+   "https://rodin.uca.es/bitstream/10498/22871/1/2020_173.pdf"
+  ]
+ },
+ {
+  "doi": "10.1109/ACCESS.2024.3472907",
+  "title": "Machine Learning in Network Intrusion Detection: A Cross-Dataset Generalization Study",
+  "authors": "Cantone, Marco; Marrocco, Claudio; Bria, Alessandro",
+  "venue": "IEEE Access",
+  "year": 2024,
+  "type": "journal-article",
+  "volume": "12",
+  "page": "144489-144508",
+  "oa_url": "https://doi.org/10.1109/access.2024.3472907",
+  "pdf_urls": [
+   "https://arxiv.org/pdf/2402.10974",
+   "https://iris.unicas.it/bitstream/11580/110014/1/2024%20-%20Machine%20Learning%20in%20Network%20Intrusion%20Detection%20-%20A%20Cross-Dataset%20Generalization%20Study.pdf"
+  ]
+ },
+ {
+  "doi": "10.3390/jcp3020008",
+  "title": "Characterizing the Impact of Data-Damaged Models on Generalization Strength in Intrusion Detection",
+  "authors": "D’hooge, Laurens; Verkerken, Miel; Wauters, Tim; De Turck, Filip; Volckaert, Bruno",
+  "venue": "Journal of Cybersecurity and Privacy",
+  "year": 2023,
+  "type": "journal-article",
+  "volume": "3",
+  "page": "118-144",
+  "oa_url": "https://www.mdpi.com/2624-800X/3/2/8/pdf?version=1680506065",
+  "pdf_urls": [
+   "https://www.mdpi.com/2624-800X/3/2/8/pdf?version=1680506065",
+   "https://biblio.ugent.be/publication/01GZDZZXFE2Q1RCMG1PBXQWNE9/file/01H3M771V5R03ZCPM5MT5RXTQ5.pdf"
+  ]
+ },
+ {
+  "doi": "10.1145/3465481.3470065",
+  "title": "On the Evaluation of Sequential Machine Learning for Network Intrusion Detection",
+  "authors": "Corsini, Andrea; Yang, Shanchieh Jay; Apruzzese, Giovanni",
+  "venue": "Proceedings of the 16th International Conference on Availability, Reliability and Security",
+  "year": 2021,
+  "type": "proceedings-article",
+  "volume": null,
+  "page": "1-10",
+  "oa_url": "https://arxiv.org/pdf/2106.07961",
+  "pdf_urls": [
+   "https://arxiv.org/pdf/2106.07961",
+   "https://opinvisindi.is/bitstreams/0bb6ab99-4a0c-4cc6-8fd5-f97f2668524d/download"
+  ]
+ }
+]

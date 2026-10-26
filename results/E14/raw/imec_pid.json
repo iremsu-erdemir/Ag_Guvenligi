@@ -1,0 +1,315 @@
+{
+  "id" : "ea02825c-bdbd-4896-a8db-50ee7acf4a21",
+  "uuid" : "ea02825c-bdbd-4896-a8db-50ee7acf4a21",
+  "name" : "Establishing the Contaminating Effect of Metadata Feature Inclusion in Machine-Learned Network Intrusion Detection Models",
+  "handle" : "20.500.12860/40718",
+  "metadata" : {
+    "dc.contributor.author" : [ {
+      "value" : "D'hooge, Laurens",
+      "language" : null,
+      "authority" : "5063d8d4-e483-4a33-a1cc-4024ee18d9f0",
+      "confidence" : 600,
+      "place" : 0
+    }, {
+      "value" : "Verkerken, Miel",
+      "language" : null,
+      "authority" : "f4004503-5b5c-4de1-b15e-4766bab29002",
+      "confidence" : 600,
+      "place" : 1
+    }, {
+      "value" : "Volckaert, Bruno",
+      "language" : null,
+      "authority" : "be209fe9-cb8c-4c91-821b-9c93bd548ca7",
+      "confidence" : 600,
+      "place" : 2
+    }, {
+      "value" : "Wauters, Tim",
+      "language" : null,
+      "authority" : "cc837ec8-2eb7-46b6-90d8-480d745c3fcc",
+      "confidence" : 600,
+      "place" : 3
+    }, {
+      "value" : "De Turck, Filip",
+      "language" : null,
+      "authority" : "505a9fa2-2261-4859-8c77-73c2ba21244c",
+      "confidence" : 600,
+      "place" : 4
+    } ],
+    "dc.contributor.imecauthor" : [ {
+      "value" : "D'hooge, Laurens",
+      "language" : null,
+      "authority" : "e459f52c093ad1a9fda48b3cdf90f8d056b9fbb4",
+      "confidence" : 600,
+      "place" : 0
+    }, {
+      "value" : "Verkerken, Miel",
+      "language" : null,
+      "authority" : "edd9c452c5436f1ef3314c3d1efff2562f3d9587",
+      "confidence" : 600,
+      "place" : 1
+    }, {
+      "value" : "Volckaert, Bruno",
+      "language" : null,
+      "authority" : "8581e1643361d198dc0d8bd9da3e0278587ff457",
+      "confidence" : 600,
+      "place" : 2
+    }, {
+      "value" : "Wauters, Tim",
+      "language" : null,
+      "authority" : "da1bf0eaa890034d796cb65ed3642697e699e49c",
+      "confidence" : 600,
+      "place" : 3
+    }, {
+      "value" : "De Turck, Filip",
+      "language" : null,
+      "authority" : "59d381214d5126a85526829c455fbd68b009b659",
+      "confidence" : 600,
+      "place" : 4
+    } ],
+    "dc.contributor.orcidimec" : [ {
+      "value" : "D'hooge, Laurens::0000-0001-5086-6361",
+      "language" : null,
+      "authority" : null,
+      "confidence" : -1,
+      "place" : 0
+    }, {
+      "value" : "Verkerken, Miel::0000-0002-1781-900X",
+      "language" : null,
+      "authority" : null,
+      "confidence" : -1,
+      "place" : 1
+    }, {
+      "value" : "Volckaert, Bruno::0000-0003-0575-5894",
+      "language" : null,
+      "authority" : null,
+      "confidence" : -1,
+      "place" : 2
+    }, {
+      "value" : "Wauters, Tim::0000-0003-2618-3311",
+      "language" : null,
+      "authority" : null,
+      "confidence" : -1,
+      "place" : 3
+    }, {
+      "value" : "De Turck, Filip::0000-0003-4824-1199",
+      "language" : null,
+      "authority" : null,
+      "confidence" : -1,
+      "place" : 4
+    } ],
+    "dc.date.accessioned" : [ {
+      "value" : "2023-05-17T08:28:54Z",
+      "language" : null,
+      "authority" : null,
+      "confidence" : -1,
+      "place" : 0
+    } ],
+    "dc.date.available" : [ {
+      "value" : "2022-11-12T03:03:37Z",
+      "language" : null,
+      "authority" : null,
+      "confidence" : -1,
+      "place" : 0
+    }, {
+      "value" : "2022-11-14T11:04:33Z",
+      "language" : null,
+      "authority" : null,
+      "confidence" : -1,
+      "place" : 1
+    }, {
+      "value" : "2023-05-17T08:28:54Z",
+      "language" : null,
+      "authority" : null,
+      "confidence" : -1,
+      "place" : 2
+    } ],
+    "dc.date.embargo" : [ {
+      "value" : "2023-06-24",
+      "language" : null,
+      "authority" : null,
+      "confidence" : -1,
+      "place" : 0
+    } ],
+    "dc.date.issued" : [ {
+      "value" : "2022",
+      "language" : null,
+      "authority" : null,
+      "confidence" : -1,
+      "place" : 0
+    } ],
+    "dc.identifier.doi" : [ {
+      "value" : "10.1007/978-3-031-09484-2_2",
+      "language" : null,
+      "authority" : null,
+      "confidence" : -1,
+      "place" : 0
+    } ],
+    "dc.identifier.eisbn" : [ {
+      "value" : "978-3-031-09484-2",
+      "language" : null,
+      "authority" : null,
+      "confidence" : -1,
+      "place" : 0
+    } ],
+    "dc.identifier.isbn" : [ {
+      "value" : "978-3-031-09483-5",
+      "language" : null,
+      "authority" : null,
+      "confidence" : -1,
+      "place" : 0
+    } ],
+    "dc.identifier.issn" : [ {
+      "value" : "0302-9743",
+      "language" : null,
+      "authority" : null,
+      "confidence" : -1,
+      "place" : 0
+    } ],
+    "dc.identifier.uri" : [ {
+      "value" : "https://imec-publications.be/handle/20.500.12860/40718",
+      "language" : null,
+      "authority" : null,
+      "confidence" : -1,
+      "place" : 0
+    } ],
+    "dc.publisher" : [ {
+      "value" : "SPRINGER INTERNATIONAL PUBLISHING AG",
+      "language" : null,
+      "authority" : null,
+      "confidence" : -1,
+      "place" : 0
+    } ],
+    "dc.source.beginpage" : [ {
+      "value" : "23",
+      "language" : null,
+      "authority" : null,
+      "confidence" : -1,
+      "place" : 0
+    } ],
+    "dc.source.conference" : [ {
+      "value" : "19th International Conference on Detection of Intrusions and Malware and Vulnerability Assessment (DIMVA)",
+      "language" : null,
+      "authority" : null,
+      "confidence" : -1,
+      "place" : 0
+    } ],
+    "dc.source.conferencedate" : [ {
+      "value" : "JUN 29-JUL 01, 2022",
+      "language" : null,
+      "authority" : null,
+      "confidence" : -1,
+      "place" : 0
+    } ],
+    "dc.source.conferencelocation" : [ {
+      "value" : "Cagliari",
+      "language" : null,
+      "authority" : null,
+      "confidence" : -1,
+      "place" : 0
+    } ],
+    "dc.source.endpage" : [ {
+      "value" : "41",
+      "language" : null,
+      "authority" : null,
+      "confidence" : -1,
+      "place" : 0
+    } ],
+    "dc.source.journal" : [ {
+      "value" : "Lecture Notes in Computer Science",
+      "language" : null,
+      "authority" : null,
+      "confidence" : -1,
+      "place" : 0
+    } ],
+    "dc.source.numberofpages" : [ {
+      "value" : "19",
+      "language" : null,
+      "authority" : null,
+      "confidence" : -1,
+      "place" : 0
+    } ],
+    "dc.source.volume" : [ {
+      "value" : "13358",
+      "language" : null,
+      "authority" : null,
+      "confidence" : -1,
+      "place" : 0
+    } ],
+    "dc.subject.keywords" : [ {
+      "value" : "PERFORMANCE",
+      "language" : null,
+      "authority" : null,
+      "confidence" : -1,
+      "place" : 0
+    } ],
+    "dc.title" : [ {
+      "value" : "Establishing the Contaminating Effect of Metadata Feature Inclusion in Machine-Learned Network Intrusion Detection Models",
+      "language" : null,
+      "authority" : null,
+      "confidence" : -1,
+      "place" : 0
+    } ],
+    "dc.type" : [ {
+      "value" : "Proceedings paper",
+      "language" : null,
+      "authority" : null,
+      "confidence" : -1,
+      "place" : 0
+    } ],
+    "dspace.entity.type" : [ {
+      "value" : "Publication",
+      "language" : null,
+      "authority" : null,
+      "confidence" : -1,
+      "place" : 0
+    } ]
+  },
+  "inArchive" : true,
+  "discoverable" : true,
+  "withdrawn" : false,
+  "lastModified" : "2023-09-12T21:15:31.324+00:00",
+  "entityType" : "Publication",
+  "type" : "item",
+  "uniqueType" : "core.item",
+  "_links" : {
+    "accessStatus" : {
+      "href" : "https://imec-publications.be/server/api/core/items/ea02825c-bdbd-4896-a8db-50ee7acf4a21/accessStatus"
+    },
+    "bundles" : {
+      "href" : "https://imec-publications.be/server/api/core/items/ea02825c-bdbd-4896-a8db-50ee7acf4a21/bundles"
+    },
+    "identifiers" : {
+      "href" : "https://imec-publications.be/server/api/core/items/ea02825c-bdbd-4896-a8db-50ee7acf4a21/identifiers"
+    },
+    "mappedCollections" : {
+      "href" : "https://imec-publications.be/server/api/core/items/ea02825c-bdbd-4896-a8db-50ee7acf4a21/mappedCollections"
+    },
+    "owningCollection" : {
+      "href" : "https://imec-publications.be/server/api/core/items/ea02825c-bdbd-4896-a8db-50ee7acf4a21/owningCollection"
+    },
+    "relationships" : {
+      "href" : "https://imec-publications.be/server/api/core/items/ea02825c-bdbd-4896-a8db-50ee7acf4a21/relationships"
+    },
+    "version" : {
+      "href" : "https://imec-publications.be/server/api/core/items/ea02825c-bdbd-4896-a8db-50ee7acf4a21/version"
+    },
+    "templateItemOf" : {
+      "href" : "https://imec-publications.be/server/api/core/items/ea02825c-bdbd-4896-a8db-50ee7acf4a21/templateItemOf"
+    },
+    "metrics" : {
+      "href" : "https://imec-publications.be/server/api/core/items/ea02825c-bdbd-4896-a8db-50ee7acf4a21/metrics"
+    },
+    "thumbnail" : {
+      "href" : "https://imec-publications.be/server/api/core/items/ea02825c-bdbd-4896-a8db-50ee7acf4a21/thumbnail"
+    },
+    "submitter" : {
+      "href" : "https://imec-publications.be/server/api/core/items/ea02825c-bdbd-4896-a8db-50ee7acf4a21/submitter"
+    },
+    "export-types" : {
+      "href" : "https://imec-publications.be/server/api/core/items/ea02825c-bdbd-4896-a8db-50ee7acf4a21/export-types"
+    },
+    "self" : {
+      "href" : "https://imec-publications.be/server/api/core/items/ea02825c-bdbd-4896-a8db-50ee7acf4a21"
+    }
+  }
+}

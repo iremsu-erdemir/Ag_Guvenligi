@@ -1,0 +1,837 @@
+                                       On Generalisability of Machine Learning-based
+                                             Network Intrusion Detection Systems
+
+                                          Siamak Layeghy, Marius Portmann
+                                                           School of ITEE
+
+                                                    University of Queensland
+                                                 Brisbane, QLD 4072, Australia
+                                       siamak.layeghy@uq.net.au, marius@ieee.org
+
+arXiv:2205.04112v1 [cs.NI] 9 May 2022  Abstract--Many of the proposed machine learning (ML) based         based NIDSs in practical network deployments with close
+                                       network intrusion detection systems (NIDSs) achieve near           to 100% detection performance.
+                                       perfect detection performance when evaluated on synthetic
+                                       benchmark datasets. Though, there is no record of if and               We believe that an investigation into the generalisability
+                                       how these results generalise to other network scenarios, in        properties of ML-based NIDSs is an important, but so far
+                                       particular to real-world networks. In this paper, we investigate   under-investigated step towards bridging the gap between
+                                       the generalisability property of ML-based NIDSs by extensively     the excellent results achieved by the academic research com-
+                                       evaluating seven supervised and unsupervised learning models       munity, and the practical impact of the research. In particu-
+                                       on four recently published benchmark NIDS datasets. Our            lar, we assume that the setup/environment in which bench-
+                                       investigation indicates that none of the considered models is      mark NIDS datasets are created/collected varies among the
+                                       able to generalise over all studied datasets. Interestingly, our   different available benchmark datasets, and most likely also
+                                       results also indicate that the generalisability has a high degree  varies significantly from the characteristics of potential real-
+                                       of asymmetry, i.e., swapping the source and target domains         world deployment networks.
+                                       can significantly change the classification performance. Our
+                                       investigation also indicates that overall, unsupervised learning       Applying machine learning for detecting unseen datasets
+                                       methods generalise better than supervised learning models in       and unseen classes of the same datasets has been explored in
+                                       our considered scenarios. Using SHAP values to explain these       many previous works. This includes studies that investigate
+                                       results indicates that the lack of generalisability is mainly due  zero-day/unseen attack detection such as [6] and [7] or
+                                       to the presence of strong correspondence between the values of     studies that examine domain adaptation and transfer learning
+                                       one or more features and Attack/Benign classes in one dataset-     in the field of ML-based NIDSs such as [8] and [9]. Though,
+                                       model combination and its absence in other datasets that have      none of these works specifically investigates the general-
+                                       different feature distributions.                                   isability in ML-based NIDSs. Perhaps the only previous
+                                                                                                          works that partially/indirectly investigate the generalisability
+                                       1. Introduction                                                    of ML-based NIDSs are [10] and [11] in which the cross-
+                                                                                                          evaluation of ML-based NIDSs has been explored. Apart
+                                           A quick search of the academic literature in network           from these studies that have been discussed in the related
+                                       intrusion detection systems (NIDSs) reveals that there are         works of this paper, we have not been able to find other
+                                       hundreds of proposals based on machine learning (ML)               works considering the generalisability of these NIDSs.
+                                       algorithms. In most of these proposals, the performance
+                                       is evaluated using a publicly available benchmark NIDS                 Our work aims to address this gap by taking advantage
+                                       dataset such as UNSW [1], CIC-IDS [2], and KDD99 [3].              of four recently published NIDS benchmark datasets [12],
+                                       For this purpose, like in other fields that use machine            which have been converted from their original format into
+                                       learning, the benchmark dataset is divided into the training       a common NetFlow-based format, with an identical feature
+                                       and test subsets, the ML models are trained on the training        set. We evaluate the generalisability in both directions across
+                                       subset and evaluated on the test subset. In some of these          different datasets, i.e., each dataset is used as the training
+                                       studies, such as [4] and [5], multiple benchmark dataset           and test dataset, against all other datasets. In addition, we
+                                       are used in this way. That is, the ML model is trained and         evaluate the generalisability of both supervised as well as
+                                       tested on each benchmark dataset separately.                       unsupervised learning models.
+
+                                           While the accuracy, detection rate and other performance           Then we compare the results of single domain evalua-
+                                       metrics reported in many of these studies are near perfect,        tion, in which the same benchmark dataset is used for both
+                                       and the studies are designed and performed rigorously, these       training and evaluation, with the results of generalisability
+                                       excellent results have unfortunately not translated into ML-       evaluation in which a trained model is evaluated against the
+                                                                                                          other three benchmark datasets. Finally, we apply the Shap-
+                                                                                                          ley values [13] on data and models in different scenarios
+                                                                                                          and explain the generalisability by comparing the Shapley
+                                                                                                          values for different experiments.
+2. Related Works                                                    3. Datasets
+
+    While there is no previous work systematically eval-                Table 1 shows the summary information of the four
+uating the generalisability of ML-based NIDSs, there are            datasets used in this study, all in NetFlow (NF) format.
+two previous studies that partially investigate evaluation of       These datasets, which include NFv2-UNSW-NB15, NFv2-
+ML-based NIDSs via datasets unseen during training which            CIC-2018, NFv2-ToN-IoT and NFv2-BoT-IoT [12], are con-
+include [10] and [11].                                              verted from their original formats published as UNSW-
+                                                                    NB15 [1], CIC-2018 [2], ToN-IoT [18] and BoT-IoT [19]
+    In [10] it is shown that the near perfect performance of        respectively. The first version of the NetFlow format datasets
+simple supervised ML models on the dataset used for their           (NFv1) with 20 features has been published in [4], and the
+training considerably drops when evaluated on other, un-            second version, that is used in this work and includes 43
+seen benchmark datasets. This study uses the Kyoto+ [14],           features, is discussed in [12]. The procedure for converting
+gureKDD [15] and NSL-KDD [16] NIDS datasets which are               the original format into NetFlow and the labelling of the
+published in 2006, 2008 and 2009 respectively. However, the         converted flows are also explained in [12].
+Kyoto+ dataset is not included in the evaluation of unseen
+datasets, due to the difference in the feature set with other           The three original datasets UNSW-NB15, ToN-IoT and
+datasets. While this study discusses cross evaluation of ML-        BoT-IoT are published by same research group. Since the
+based NIDSs, it does not investigate the factors for the            network setup used for the traffic generation for each dataset
+poor performance on the ML-models on unseen benchmark               is very different, they represent different network environ-
+datasets. In addition, the results presented in [10] are based      ments and represent a valid basis for the evaluation of
+on only two old benchmark datasets, which makes it hard             the generalisability of NIDSs. This is also the case for
+to draw conclusions about the generalisability of ML-based          CIC-2018, the fourth considered dataset, which has been
+NIDSs more broadly. Furthermore, the study only includes            generated by a different research group in a completely
+the supervised learning models and does not include an              different network setup.
+evaluation of unsupervised learning models.
+                                                                    TABLE 1: Summary information of classes in the NetFlow
+    The [11] is the other work in which the cross evaluation        datasets studied in this paper
+of ML-based NIDSs is discussed. The main focus of this
+study is proposing a framework for cross evaluation of              Dataset  Records (#)       Class               Class (#) Class (%)
+ML-based NIDSs by creating various combinations of the
+Benign and Attack classes of one or more datasets for the             NFv2-BoT-IoT 37,763,497       Benign         135,037     0.36
+training and evaluation. The proposed framework consists             NFv2-CIC-2018 18,893,708       DDoS           18,331,847  48.54
+of 10 different combinations in which combination num-                NFv2-ToN-IoT 16,940,496         DoS          16,673,183  44.15
+ber 4 considers generalisation capabilities. In this scenario       NFv2-UNSW-NB15 2,390,275   Reconnaissance      2,620,999   6.94
+while the Benign class of the same dataset is used for the                                           Theft                     0.01
+model training and evaluation, the attack classes of different                                                       2,431
+datasets are used for the training and evaluation. Then they                                        Benign                     88.05
+provide the results for this generalisation evaluation, and                                     DDOS-HOIC          16,635,567  5.72
+show that there is a significant performance drop in detecting                                                     1,080,858   2.29
+various attacks. The study uses the same 4 datasets used                                          DoS-Hulk         432,648     1.63
+in our study for the uniform scenarios but provides the                                                            307,300     0.76
+detection ratios for the Botnet, DoS and Other (all the other                                   DDoS-LOIC-HTTP     143,097     0.62
+classes) separately. While this is the closest study to what                                                       116,361     0.50
+we are doing in this paper, using the Benign class of the                                             Bot                      0.15
+same dataset in the training and evaluation makes it different                                   Infilteration      94,979     0.14
+from our work that evaluates generalisability over a full new                                  SSH-Bruteforce       27,723     0.08
+dataset.                                                                                                            25,933     0.05
+                                                                                                  DoS-GoldenEye     14,116     0.01
+    Although the two above works partially study the gener-                                                          9,512     0.01
+alisability of ML-based NIDSs, their main focus is a differ-                                      FTP-BruteForce     2,143     0.01
+ent subject. As such, they do not investigate different aspects                                                      2,112     0.01
+of generalisability such as the effect of swapping the source                                   DoS-SlowHTTPTest
+and target datasets. More importantly, since generalisability                                                         927      36.01
+is not the main focus of these works, they do not investigate                                  DoS-Slowloris          432      22.32
+the reason behind lack or existence of the generalisability                                                                    14.49
+between two datasets. In addition, the fact that [11] uses                                        Brute Force-Web  6,099,469   11.96
+the Benign class of the same dataset for the training and                                                          3,781,419   6.81
+evaluation, and the importance of the Benign traffic in ML-                                     DDOS-LOIC-UDP      2,455,020   4.21
+based NIDSs as shown in [17], makes their investigations                                                           2,026,234   4.04
+completely different from the objective of our study.                                             Brute Force-XSS  1,153,323    0.1
+                                                                                                                   712,609     0.05
+                                                                                               SQL Injection       684,465     0.02
+
+                                                                                                    Benign          16,809     96.02
+                                                                                                   scanning          7,723     1.32
+                                                                                                                     3,425     0.93
+                                                                                                      xss                      0.69
+                                                                                                     ddos          2,295,222   0.53
+                                                                                                   password         31,551     0.24
+                                                                                                      dos           22,310     0.10
+                                                                                                   injection        16,560     0.09
+                                                                                                   backdoor         12,779     0.06
+                                                                                                     mitm            5,794     0.01
+                                                                                                 ransomware          2,299
+                                                                                                                     2,169
+                                                                                                    Benign           1,427
+                                                                                                   Exploits           164
+                                                                                                    Fuzzers
+                                                                                                   Generic
+                                                                                               Reconnaissance
+
+                                                                                                      DoS
+                                                                                                   Analysis
+                                                                                                  Backdoor
+                                                                                                  Shellcode
+                                                                                                    Worms
+
+                                                                 2
+    Since the sizes of these datasets are different, e.g. NFv2-     even for the single-domain evaluation, which might be found
+UNSW-NB15 has 2,390,275 flows and the BoT-IoT dataset               in the literature.
+has 37,763,497 flows, we used a stratified (with regards to
+classes) sampling strategy with a size of 1,000,000 flows               We chose four simple supervised learning models in-
+and we ran all the experiments on the sampled datasets.             cluding two deep and two shallow learning methods. For
+                                                                    the deep learning we chose the same number of layers and
+    As can be seen, all these datasets come with a Benign           nodes from two different architectures. The first model is a
+class and various numbers of different attack classes. Since        simple Feed Forward neural network with 5 hidden layers,
+the set of attack classes is different for each dataset, we         each with 10 nodes. The second model is a Long Short-Term
+therefore focus on binary classification only, i.e. Benign          Memory (LSTM) network with the same number of layers
+vs Attack traffic in our analysis. Consequently, all attack         and nodes on each layer. For the shallow learning methods,
+classes of each dataset are aggregated under a single class         we used a Random Forest and an Extra-Tree classifier, which
+called Attack. Hence, the datasets used in this study have          allow us to easily implement our NIDSs without much effort
+two classes, i.e. Benign and Attack.                                to tune hyperparameters.
+
+    Initially, when we ran the experiments related to un-               It is possible to search and fine tune the hyperparameters
+supervised learning algorithms, we noticed that the perfor-         of the ML-models to achieve the best possible performances
+mance (F1-Score) of the models was very poor when trained           on a training dataset. However, this increases the chance of
+or evaluated on two datasets NFv2-BoT-IoT and NFv2-ToN-             over-fitting to the training dataset and reduces the perfor-
+IoT, in both single domain or multi-domain evaluations. This        mance on other datasets, not seen during the training.
+was mainly due to the unrealistically high imbalance of the
+datasets, i.e. the ratio of the Attack to Benign records, as            Since in the next steps of this study we are going to
+can be seen in Table 1. Accordingly, we created and used            evaluate the performance of these models via the multi-
+a balanced version of all four datasets (via down sampling)         domain approach, hyperparameter fine tuning will bias the
+in terms of Attack-Benign labels, and used for the unsuper-         performance results towards the single domain evaluation.
+vised learning models experiments. These datasets, extended         Accordingly, in order to avoid over-fitting to the training
+with a "-b" suffix such as NFv2-BoT-IoT-b, indicate the             datasets, we used the default hyperparameters for the dif-
+balanced version of the (e.g. NFv2-BoT-IoT) dataset.                ferent models, as provided by the corresponding software
+                                                                    libraries, i.e. scikit-learn (for the shallow learning meth-
+4. Single Domain Evaluation                                         ods) [21] and TensorFlow (for the deep learning meth-
+                                                                    ods) [22].
+    In this section we evaluate the ML-based NIDSs using
+the common method of NIDS evaluation i.e., using a single               Table 2 shows the classification performance (F1-Score)
+dataset for the training and evaluation. In this method, a          for the four supervised learning models trained and evalu-
+publicly available benchmark NIDS dataset is divided into           ated on the same NetFlow dataset (single-domain evalua-
+the training and test subsets, and the ML model is trained          tion). As can be seen, the performance on each dataset are
+and tested against these subsets of the same dataset. In            mostly consistent across all four ML-based NIDSs (1% to
+some cases, such as [4] and [5], more than one dataset              5% variations), except the Feed Forward NN model, which
+is selected for the evaluation. However, the ML model is            its performance is up to 50% different, in one case, from
+trained and tested/evaluated against each dataset separately,       the rest of models. It is noticeable that even these simple
+and the generalisability across datasets is not considered.         models, without fine tuning of their hyperparameters, are
+Since the training and test data are both collected from the        able to achieve a very high classification performance in
+same environment, this approach is referred to as single            most cases. For instance, all these simple models have been
+domain evaluation.                                                  able to achieve a F1-Score above 99% on the NFv2-BoT-
+                                                                    IoT dataset, and for the rest of the datasets there is at least
+4.1. Supervised Learning                                            one NIDS model which achieves a F1-Score greater than
+                                                                    92%.
+    Initially, we evaluate supervised learning methods via the
+single domain evaluation approach. There are many previous          TABLE 2: Performance (F1-Score (%)) of 4 supervised (2
+studies which achieve a very high detection performance             shallow and 2 deep) learning methods when trained and
+using this approach, based on the same benchmark NIDS               evaluated on the same dataset
+datasets that we consider in this paper, but in their original
+(non NetFlow) format, in particular UNSW-NB15 [1] and                  Source/Target  Extra   Random     Feed   LSTM
+CIC-2018 [2]. Since the NetFlow version of these datasets                              Tree    Forest  Forward
+have been published relatively recently, there are only a few          NFv2-BoT-IoT                             99.92%
+studies such as [4], [5] and [20], that have used them.               NFv2-CIC-2018   99.82%  99.82%      NN    90.17%
+However, we cannot use their results in our comparisons                NFv2-ToN-IoT   84.62%  95.44%            76.38%
+because we need to evaluate the same model later in the             NFv2-UNSW-NB15    77.63%  77.33%    99.76%  92.82%
+multi-domain setup, and these studies do not provide such                             91.73%  92.17%
+evaluation. As such, we use the result of our experiment,                                               46.27%
+
+                                                                                                        93.98%
+
+                                                                                                        90.63%
+
+                                                                 3
+TABLE 3: Performance (F1-Score (%)) of 3 unsupervised             most of the cases in both the supervised and unsupervised
+(semi-supervised) learning methods when trained and eval-         learning methods.
+uated on the same dataset
+                                                                      While having a high performance in a single domain
+    Source/Target  IsolationForest  oSVM    SGD-oSVM              evaluation is a necessary condition for any NIDS targeting
+   NFv2-BoT-IoT-b       87.58%      72.62%     72.70%             the real-world application, there are other conditions to be
+  NFv2-CIC-2018-b       85.05%      65.62%     65.60%             met as well. One such condition is the generalisability, i.e.,
+   NFv2-ToN-IoT-b       57.15%      54.65%     54.64%             the ability to generalise and translate the high performance
+NFv2-UNSW-NB15-b        73.67%      76.26%     76.25%             on a single domain to other domains.
+
+4.2. Unsupervised Learning                                            In order to evaluate the generalisability of an NIDS
+                                                                  model, we need to separate domains/datasets. The first do-
+    While the generalisability of supervised learning models      main/dataset, which is called the source domain, is used
+has partly been investigated for the NIDS application in          for the training, and the second domain/dataset, which is
+a previous study [10], there are no such results for unsu-        referred to as the target domain, is used for the evaluation.
+pervised learning methods in the context of NIDS, to the          In this way, the NIDS model is only trained on the source
+best of our knowledge. As such, we have included three            domain and it does not see the target domain during training.
+unsupervised learning models in our investigation. These
+models, which include the Isolation Forest (IsolationFor-         5.1. Supervised Learning
+est) [23], One-Class Support Vector Machines(oSVM) [24],
+and Stochastic Gradient Descent one-Class Support Vector              Here we evaluate the generalisability of the same four
+Machines (SGD-oSVM) [25], are used for the purpose of             supervised learning models considered in the previous sec-
+anomaly/attack detection in our context.                          tion. We ran a set of four experiments for each NIDS
+                                                                  model in which the model is trained on a source benchmark
+    Although these models are typically considered unsu-          dataset and evaluated against the other three benchmark
+pervised learning algorithms, since they are very sensitive       datasets without any further training. Hence, for each target
+to anomalies/outliers in the training set [24], we have used      domain/dataset we have three different results for the same
+them in a semi-supervised manner. This means the models           NIDS model, each indicating the performance of the model
+are exposed to one class of data during the training phase,       when trained on a different source domain/dataset.
+but are tested against both classes.
+                                                                      Table 4 shows the results of these experiments, ordered
+    To achieve this, each benchmark dataset is divided into       by the target domain and source domain, to allow easy
+the training and test subsets. Then, the Attack samples are       comparison with the single domain results shown in Ta-
+removed from the training subset. Hence, the models are           ble 2. As can be seen, each supervised learning-based NIDS
+trained only on normal/Benign data samples and evaluated          model is evaluated for the 12 different source/target domain
+against the test subset, which includes samples of both the       combinations.
+Benign and Attack classes.
+                                                                      Figure 1 provides a more visual representation of both
+    Similar to the case of the supervised learning models,        the single-domain and the multi-domain evaluation results,
+we did not fine tune the hyperparameters of the models,           with each sub-figure showing the F1-Score results for a
+for achieving the best possible performances, and mostly          different supervised model. The used colour map indicates
+used the default values provided in the scikit-Learn package.     a very high F1-Score (100%) in dark blue, and a very low
+Table 3 shows the results of applying these three NIDS            value (0%) in light yellow, with the in-between values as
+models on the four considered benchmark datasets. The             indicated. The source datasets are indicated on the vertical
+main conclusion from this table can be summarised in              axis, and the corresponding target datasets are shown on
+two points. First, all models have lower performance on           the horizontal axis. In order to make the name of dataset
+NFv2-ToN-IoT, which was also the case for the supervised          readable in this figure, we used larger font sizes, that neces-
+learning models (except the Feed Forward model). Second,          sitated to remove the "NFv2-" prefix from the name of all
+the Isolation Forest model has higher performances across         datasets to make them fit to the spaces. On the diagonal, we
+all the four datasets.                                            observe the single-domain results, where a model is trained
+                                                                  and evaluated on the same dataset. The off-diagonal results
+5. Generalisability Evaluation                                    show the multi-domain results, which provide information
+                                                                  about the degree of generalisability of the different models.
+    In the previous section we evaluated the performance of
+both supervised and unsupervised learning NIDS algorithms             The mostly dark colouring on the diagonal indicates
+via a single domain approach, which is the current de-facto       a generally high performance in the single-domain eval-
+standard in the NIDS literature. As it was shown, we were         uation of all the four supervised models. However, the
+able to get close to the high performance values reported in      mostly lighter colours, and hence lower F1-Scores, indicate
+the literature, using our simple non-fine-tuned models, for       a generally poor ability of the models to generalise from a
+                                                                  source dataset to a different target dataset. There are some
+                                                                  exceptions though. For example, for the Extra Tree model
+                                                                  (Figure 1-a), UNSW-NB15 as the source domain generalises
+
+                                                               4
+TABLE 4: F1-Score (%) of supervised learning-based NIDSs for a target domain when trained on three different domains
+
+                                                                                                                                                                 Classifier
+
+                                                Target          Source                              Extra Tree                                          Random   Feed               LSTM
+                                                                                                                                                        Forest   Forward
+                                                                                                                                                                                      54.74%
+                                                                  NFv2-CIC-2018                     0.14%                                               12.91%          91.83%         0.04%
+                                                                   NFv2-ToN-IoT                     24.42%                                                                            81.78%
+                                                                NFv2-UNSW-NB15                      94.83%                                              46.75%          0.56%         28.15%
+                                                                                                                                                                                      21.82%
+                                          NFv2-BoT-IoT             NFv2-BoT-IoT                     22.32%                                              7.61%           71.38%        14.20%
+                                         NFv2-CIC-2018             NFv2-ToN-IoT                     44.83%                                                                            83.65%
+                                          NFv2-ToN-IoT          NFv2-UNSW-NB15                      17.47%                                              22.32%          22.32%        48.03%
+                                       NFv2-UNSW-NB15                                                                                                   4.50%           57.55%        81.40%
+                                                                   NFv2-BoT-IoT                     85.50%                                              7.70%           34.89%         4.41%
+                                                                  NFv2-CIC-2018                     62.25%                                                                             9.63%
+                                                                NFv2-UNSW-NB15                      73.39%                                              85.50%          85.50%         0.40%
+                                                                                                                                                        30.28%          69.01%
+                                                                   NFv2-BoT-IoT                     4.90%                                               0.00%           3.82%
+                                                                  NFv2-CIC-2018                     0.57%
+                                                                   NFv2-ToN-IoT                     0.00%                                               4.90%           4.90%
+                                                                                                                                                        0.84%           0.05%
+                                                                                                                                                        0.25%           0.00%
+
+                                       BoT-IoT  CIC-2T0a1rg8et DataTsoeNt-IoT UNSW-NB15  100                                                            BoT-IoT  CIC-2T0a1rg8et DataTsoeNt-IoT UNSW-NB15  100
+
+Source Dataset                         99.82    22.32   85.50   4.90                                F1-Score(%) - (Extra Tree)                          99.82    22.32       85.50  4.90
+   UNSW-NB15 ToN-IoT CIC-2018 BoT-IoT                                                                           Source Dataset
+                                                                                         80                                                                                                               80
+                                                                                                                    UNSW-NB15 ToN-IoT CIC-2018 BoT-IoT
+                                       0.14     84.62   62.25   0.57                     60                                                             12.91    95.44       30.28  0.84                  60           F1-Score(%) - (Random Forest)
+
+                                       24.42    44.83   77.63   0.00                     40                                                             46.75    4.50        77.33  0.25                  40
+
+                                                                                         20                                                                                                               20
+
+                                       94.83    17.47   73.39   91.73                                                                                   7.61     7.70        0.00   92.17
+
+                                                                                               0                                                                                                                    0
+
+                                                (a) Extra Tree                                                                                                   (b) Random Forest
+
+                                                Target Dataset                                                                                                   Target Dataset
+                                       BoT-IoT CIC-2018 ToN-IoT UNSW-NB15                                                                               BoT-IoT CIC-2018 ToN-IoT UNSW-NB15
+                                                                                         100                                                                                                              100
+
+Source Dataset                         99.76    22.32   85.50   4.90                                F1-Score(%) - (Feed Forward)                        99.92    28.15       83.65  4.41
+   UNSW-NB15 ToN-IoT CIC-2018 BoT-IoT                                                                           Source Dataset
+                                                                                         80                                                                                                               80
+                                                                                                                    UNSW-NB15 ToN-IoT CIC-2018 BoT-IoT
+                                       91.83    46.27   69.01   0.05                     60                                                             54.74    90.17       48.03  9.63                  60           F1-Score(%) - (LSTM)
+
+                                       0.56     57.55   93.98   0.00                     40                                                             0.04     21.82       76.38  0.40                  40
+
+                                                                                         20                                                                                                               20
+
+                                       71.38    34.89   3.82    90.63                                                                                   81.78    14.20       81.40  92.82
+
+                                                                                                 0                                                                                                                 0
+
+                                                (c) Feed Forward                                                                                                        (d) LSTM
+
+Figure 1: F1-Score (%) of supervised learning-based NIDSs when trained and tested on different datasets for (a) Extra Tree,
+(b) Random Forest, (c) Feed Forward, and (d) LSTM models. The diagonal entries show the single domain evaluation and
+off-diagonal values indicate the generalisability evaluation.
+
+                                                                                                    5
+TABLE 5: Average performance (F1-Score (%)) decay per                        NIDSs using the same four benchmark datasets as we
+model and source domain for the supervised learning models                   used for the single domain evaluation. As per the single
+                                                                             domain evaluation, training is performed using only the
+  Source/Training     Extra    Random       Feed      LSTM      Average      normal/Benign class of the source domain, while the trained
+        dataset       Tree      Forest    Forward     Decay    Decay per     model is exposed to both the Benign and Attack classes of
+                     Decay      Decay                  (avg.)                the target domain for the evaluation of its generalisability.
+   NFv2-BoT-IoT       (avg.)     (avg.)    Decay                 Source
+  NFv2-CIC-2018                             (avg.)  61.18%                       Table 6 shows the results of generalisability evaluation of
+   NFv2-ToN-IoT    62.24%     62.25%                52.70%     61.96%        the unsupervised learning algorithms. Similar to supervised
+NFv2-UNSW-NB15                           62.19%     68.96%     47.43%        learning algorithms, each model is trained on one dataset
+Average Decay per  63.63%     80.77%                33.70%     64.57%        and evaluated on the other three datasets that were not used
+                                         -7.36%                51.13%        for training. For each of the four datasets used as the source
+        Model      54.55%     60.16%                54.13%                   domain, we consider the other three as the target domain,
+                                         74.60%                56.28%        resulting in 12 target/source domain combinations that are
+                   29.84%     87.07%                                         the basis for the generalisability evaluation.
+                                         53.93%
+                   52.57%     72.56%                                             Figure 2 visualises the results for the three consid-
+                                         45.84%                              ered unsupervised algorithms, and also includes the single-
+                                                                             domain results on the diagonal, corresponding to Figure 1.
+well to the BoT-IoT dataset as the target domain, with an                    As can be seen, while the performance of the models is
+F1-Score of 94.83%.                                                          not as high as the supervised learning algorithms, in the
+                                                                             single domain experiments, there are many cases in which
+    Interestingly, this result is highly asymmetrical. If we                 the generalisability is equal or higher than single domain
+swap the source and target domain, and use BoT-IoT as the                    evaluation.
+source and UNSW-NB15 as the target, the Extra Tree only
+achieves 4.90%. While this is the most prominent example,                        Table 7 quantifies these outcomes in terms of the perfor-
+we observe a generally high degree of asymmetry of the                       mance (F1-Score) decays. It shows the average performance
+generalisability across different source/target domain pairs                 decay for each unsupervised learning model when evaluated
+and supervised learning models.                                              on three datasets not used for the training compared to
+                                                                             evaluation on the training dataset. Each column indicates an
+    If we compare the generalisability results across the four               unsupervised learning model, each row indicates a source
+different ML models, we observe some consistent patterns,                    domain, and each value indicates the average of three F1-
+but we also notice some significant differences. The Random                  Score values. Investigating these performance decays indi-
+Forest model seems to perform quite differently from the                     cates that
+other three modeles, in particluar for the UNSW-NB15
+dataset as the source domain (bottom row).                                    (a) There is no unsupervised learning model that gener-
+                                                                                   alises over all combination of source-target domains.
+    Finally, we also observe significant differences among
+the datasets. Most strikingly, we see that if the UNSW-                       (b) The two unsupervised algorithms oSVM and SGD-
+NB15 dataset is chosen as the target domain, the results                           oSVM are better generalised than Isolation Forest, even
+are very poor for any of the other datasets chosen as the                          though their single domain performance is weaker.
+source domain (rightmost column). This is consistent across
+all four ML models.                                                           (c) There is an average performance decay of 28.33%
+                                                                                   when an unsupervised learning model is evaluated on
+    Table 5 shows the average performance decay per model                          a dataset other than its training dataset.
+when evaluated on a dataset not used for training ver-
+sus datasets used for the training. Each column indicates                    TABLE 6: F1-Score (%) of unsupervised learning-based
+a supervised learning model and each row indicates a                         NIDSs for a target domain when trained on three different
+source/training dataset. For instance, the cell in the first                 domains
+row and first column shows the average decay of the per-
+formance of the Extra Tree model trained on NFv2-BoT-                              target            source        IsolationForest  oSVM    SGD-oSVM
+IoT when tested on NFv2-CIC-2018, NFv2-ToN-IoT and                                                                      49.35%      77.87%
+NFv2-UNSW-NB15 datasets, compared to its performance                            NFv2-BoT-IoT-b    NFv2-CIC-2018-b       60.52%      80.38%  77.87%
+when tested on NFv2-BoT-IoT dataset. Investigating the                         NFv2-CIC-2018-b     NFv2-ToN-IoT-b       34.33%      0.23%   80.86%
+performance decays presented in Table 5 indicates that:                         NFv2-ToN-IoT-b  NFv2-UNSW-NB15-b                             0.23%
+                                                                             NFv2-UNSW-NB15-b                           0.18%       56.86%
+ (a) There is no supervised learning-based NIDS generalis-                                         NFv2-BoT-IoT-b       0.25%       56.24%  58.71%
+      ing over all combination of source-target domains.                                           NFv2-ToN-IoT-b       13.84%      56.66%  58.12%
+                                                                                                NFv2-UNSW-NB15-b                            57.74%
+ (b) Deep learning-based NIDSs generalise better than shal-                                                             66.75%      29.20%
+      low learning-based NIDSs in average.                                                         NFv2-BoT-IoT-b       62.12%      22.23%  30.45%
+                                                                                                  NFv2-CIC-2018-b       0.00%       7.10%   22.17%
+ (c) There is an average performance decay of 56.28%                                            NFv2-UNSW-NB15-b                             7.10%
+      when a supervised learning model is evaluated on a                                                                0.00%       76.29%
+      dataset other than its training dataset.                                                     NFv2-BoT-IoT-b       26.22%      64.80%  76.28%
+                                                                                                  NFv2-CIC-2018-b       0.00%       64.85%  64.80%
+5.2. Unsupervised Learning                                                                         NFv2-ToN-IoT-b                           64.85%
+
+    Similar to the supervised learning algorithms, we eval-
+uated the generalisability of unsupervised learning-based
+
+                                                                          6
+                                                                 Target Dataset            100                                                  TABLE 7: Average performance (F1-Score (%)) decay per
+                                               BoT-IoT-b CIC-2018-b ToN-IoT-b UNSW-NB15-b                                                       model and source for the unsupervised learning models
+
+Source Dataset                                 87.58  0.18   66.75    0.00                                                                                                                   oSVM
+   UNSW-NB15-b ToN-IoT-b CIC-2018-b BoT-IoT-b                                                                                                                                                Decay
+                                                                                           80                                                   Source/Training dataset  Isolation Forest     (avg.)  SGD-oSVM       Decay per
+                                                                                                                                                                           Decay (avg.)               Decay (avg.)  source (avg.)
+                                               49.35  85.05  62.12    26.22                60               F1-Score(%) - (IsolationForest)     NFv2-BoT-IoT-b                             19.80%
+                                                                                                                                                NFv2-CIC-2018-b            39.51%           9.04%      19.71%        26.34%
+                                               60.52  0.25   57.15    0.00                 40                                                   NFv2-ToN-IoT-b             80.29%          35.14%      7.41%         32.25%
+                                                                                                                                                                           14.19%           7.61%      34.73%        28.02%
+                                                                                           20                                                     NFv2-UNSW-NB15-b         64.93%                      7.60%         26.72%
+                                                                                                                                                                                           17.90%
+                                                                                                                                                Decay per Model            49.73%                     17.36%         28.33%
+                                                                                                                                                        (avg.)
+
+                                               34.33  13.84  0.00     73.67
+
+                                                                                                         0                                       (a) The unsupervised learning models generalise better
+                                                                                                                                                      with an overall average performance decay of 28.33%,
+                                                      (a) Isolation Forest                                                                            compared to the supervised learning models with an
+                                                                                                                                                      overall average performance decay of 56.28%.
+                                                                 Target Dataset            100
+                                               BoT-IoT-b CIC-2018-b ToN-IoT-b UNSW-NB15-b                                                        (b) The superiority of unsupervised learning models is
+                                                                                                                                                      consistent across all source domains, i.e., the average
+Source Dataset                                 72.62  56.86  29.20    76.29                                                                           per source domain decay (last column of Tables 5
+   UNSW-NB15-b ToN-IoT-b CIC-2018-b BoT-IoT-b                                                                                                         and 7) is significantly lower for unsupervised learning
+                                                                                           80                                                         models for all the four datasets.
+
+                                               77.87  65.62  22.23    64.80                60               F1-Score(%) - (oSVM)                6. Explaining Generalisability
+
+                                               80.38  56.24  54.65    64.85                40                                                       Explaining the behavior of a machine learning model
+                                                                                                                                                usually requires to investigate the impact of the features
+                                                                                           20                                                   of input data on output. There are a range of tools and
+                                                                                                                                                techniques to study and estimate the feature importance and
+                                               0.23   56.66  7.10     76.26                                                                     how much each feature impacts the model output. SHapley
+                                                                                                                                                Additive exPlanations (SHAP) values [26] is one of the
+                                                                                                        0                                       recent trends in explaining and interpreting the output of
+                                                                                                                                                the AI/ML models in terms of the features of the datasets.
+                                                             (b) oSVM                                                                           It provides a value for each feature in the train/test datasets,
+                                                                                                                                                which indicates how much a feature has contributed to the
+                                                      Target Dataset                                                                            generated output. Hence, these values depend on the training
+                                               BoT-IoT-b CIC-2018-b ToN-IoT-b UNSW-NB15-b                                                       dataset, the ML model, and the evaluation dataset.
+                                                                                           100
+                                                                                                                                                    Figure 3 shows the mean absolute SHAP value for the
+Source Dataset                                 72.70  58.71  30.45    76.28                                                                     top ten features where the Feed forward model is trained
+   UNSW-NB15-b ToN-IoT-b CIC-2018-b BoT-IoT-b                                                                                                   on NFv2-BoT-IoT and evaluated on (a) NFv2-BoT-IoT and
+                                                                                           80                                                   (b) NFv2-UNSW-NB15. These figures, called the feature
+                                                                                                                                                importance plot, show the features in descending order (of
+                                               77.87  65.60  22.17    64.80                60               F1-Score(%) - (SGD-oSVM)            their mean of absolute SHAP values) on the vertical axis
+                                                                                                                                                and the mean SHAP value on the horizontal axis.
+                                               80.86  58.12  54.64    64.85                40
+                                                                                                                                                    Comparing the two feature importance plots clearly
+                                                                                           20                                                   shows that feature orders and the mean SHAP values
+                                                                                                                                                of features significantly varies between the two. For in-
+                                               0.23   57.74  7.10     76.25                                                                     stance, in Figure 3-(a), PROTOCOL is the most im-
+                                                                                                                                                portant feature with a mean SHAP value of 0.005,
+                                                                                                      0                                         while in Figure 3-(b), the most important feature is
+                                                                                                                                                FLOW DURATION IN MILLISECONDS with a mean
+                                                      (c) SGD-oSVM                                                                              SHAP value of 0.014, and PROTOCOL is fifth impor-
+                                                                                                                                                tant feature with a mean SHAP value of 0.008. This is
+Figure 2: F1-Score (%) of unsupervised learning-based                                                                                           a clear indication that the behaviour of the Feed Forward
+NIDSs when trained and tested on different datasets for (a)                                                                                     model trained on NFv2-BoT-IoT is entirely different when
+Isolation Forest, (b) oSVM, and (c) SGD-oSVM models.                                                                                            tested on NFv2-BoT-IoT datasets and when tested on NFv2-
+The diagonal entries show the single domain evaluation and                                                                                      UNSW-NB15. This conclusion is consistent with the results
+off-diagonal values indicate the generalisability evaluation.                                                                                   shown in Figure 1-(C) for the Feed Forward model.
+
+5.3. Supervised vs Unsupervised Learning Models:
+
+    Comparing the results shown in Table 5 and Table 7
+indicates
+
+                                                                                                                                             7
+                     PROTOCOL                                        FLOW_DURATION_MILLISECONDS
+FLOW_DURATION_MILLISECONDS                                                        DNS_TTL_ANSWER
+
+                     L7_PROTO                                           SRC_TO_DST_SECOND_BYTES
+                  DURATION_IN                                                    SERVER_TCP_FLAGS
+                                                                                          PROTOCOL
+                      MAX_TTL                                                     CLIENT_TCP_FLAGS
+                       MIN_TTL                                                           TCP_FLAGS
+                     ICMP_TYPE                                                             MAX_TTL
+            SERVER_TCP_FLAGS                                                        MAX_IP_PKT_LEN
+               ICMP_IPV4_TYPE                                                               MIN_TTL
+   SRC_TO_DST_SECOND_BYTES                                                                        0.000 0.002 0.004 0.006 0.008 0.010 0.012 0.014
+
+                             0.000 0.001 0.002 0.003 0.004 0.005                                       Mean SHAP Value
+
+                                  Mean SHAP Value
+
+(a) Source: BoT-IoT, Target: BoT-IoT                                 (b) Source: BoT-IoT, Target: UNSW-NB15
+
+Figure 3: Feature importance (Mean absolute SHAP value) of top 10 features for the Feed Forward model trained on
+NFv2-BoT-IoT dataset and evaluated on(a) NFv2-BoT-IoT and (b) NFv2-UNSW-NB15 datasets
+
+    Accordingly, comparing the feature importance across             model decays (17.90% and 17.36%).
+all the 16 combinations of source-target domains will reveal             While the analysis of feature importance values explains
+the overall model behaviour. For this purpose, we computed
+the mean SHAP value of all features across all the experi-           the overall behaviour of the models in terms of generalisabil-
+ments, and plotted their distributions side by side. Figure 4        ity, it cannot answer a question like why a model performs
+shows the distribution of these mean SHAP values for the             well on one dataset and not well on another dataset. To
+three unsupervised learning models, the Isolation Forest,            answer this kind of questions about the behaviour of the
+oSVM and SGD-oSVM respectively plotted in Figure 4-(a),              models, we need a more detailed analysis of the SHAP
+(b), and (c). The horizontal axis indicates the features and         values.
+vertical axis indicates the normalized mean SHAP value.
+Since the range of mean SHAP values for different features               The SHAP summary plot seems an appropriate tool for
+were different, they have been normalized to make them               this kind of analysis. A SHAP summary plot shows the
+comparable. The features are sorted in terms of their overall        SHAP value of features for individual data points. It shows
+average in descending order, and the overall average of the          how much impact each feature of a single data point has
+mean SHAP value of each feature is also shown by a red               on generating the corresponding output. Figure 5 shows
+circle.                                                              two examples of SHAP summary plots. In each SHAP
+                                                                     summary plot the horizontal axis indicates the SHAP value,
+    As can be seen, the variance of the mean SHAP values             the vertical axis indicates the features, and the feature values
+of features in the case of Isolation Forest, Figure 4-(a), is        are shown using the color range, from blue (low) to red
+significantly larger than the other two models, oSVM and             (high). A positive SHAP value in our experiments indicates
+SGD-oSVM shown in Figure 4-(b) and (c) respectively. As              the impact of the feature towards the Benign class and
+it was shown in Figure 3, the variations of feature order            a negative SHAP value indicates the impact towards the
+and importance values are directly linked to the variations          Attack class.
+of model behaviour. Similarly, the considerable variations
+of the importance and order of the features across different             Each point in this plot is created by two values, the
+source-target combinations for the Isolation Forest model in-        feature and the SHAP values. Accordingly, a single instance
+dicates variations of its behaviour across these experiments.        of a dataset sample corresponds with the number of points
+                                                                     equal to the number of features. Since in these summary
+    The next two model, oSVM and SGD-oSVM, shown in                  plots, only ten features are shown, a sample form a dataset
+Figure 4-(b) and (c) respectively, have much lower variations        corresponds with ten dots (data points) in a summary plot,
+compared to Isolation Forest. As such, it is expected that           one point per feature. Wherever multiple samples have the
+their behaviour is more similar across different combinations        same SHAP value, their representative dot-points are piled
+of source-targets, which means these two model are more              up in a histogram manner. Hence, the larger height of the
+generalisable compared to Isolation forest. This can be              pile of dots indicates features of more sample points have
+easily verified by comparing the average decay per model as          the same SHAP value.
+shown in Table 7, which is 49.73%, 17.90% and 17.36% for
+the Isolation Forest, oSVM and SGD-oSVM, respectively.                   Since it is not possible to investigate the SHAP summary
+The oSVM and SGD-oSVM models, in addition to the lower               plots of all the experiment pairs separately, we chose three
+variance of mean SHAP values, share the same order/rank              pairs of experiments with the maximum contrasting results
+for many of the features. This similarity in the distribution        that explain the main aspects of generalisability observed in
+of mean SHAP value of features, which is an indicator                the results.
+of model behaviour similarity, explains their close average
+                                                                         The first aspect is the high performance of a model
+                                                                     evaluated against the datasets it was trained on compared
+                                                                     to the low performance of the same model when evaluated
+
+                                                                  8
+Normalised SHAP Value (Impact on Model Output)1.0Mean Value                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            Most of the Blue dots (low feature values) have positive
+      NFSDLNURSNNOUMCNTUUR_S__MDWURE_P_TTRMMSRETF__PMKCTDOORET_TR__PP__TKETUPRTTPATSKKSDTRR__KATTSOORNSRSAAC1__T_NSSTCSLATH05__NSSO__DISS_OTMN2121CSORAASEIOMMDCSUL4225NCTDIVVRTTRMINI__P__MP86NITGMTM_TGGNECV_MTT___CISSTSAD__EEITAESPEDNTTT_MTOOEETTTM_SSWEN_UIXND__RTTDINTOOOECC__TTPL_HH__RDQD11___IITSWE__U_NI_L_DOOTTTIRRIOOA_U50125L_IPPPFF_RDLCROOT_CCCIINN__PEN12215UUOOSQ_LRLIM7AEI_IPPPAPPUUMMTDDN44826VTNREUU_UOOTOMO___AT___________TNTNIIKKY4PANMCPE_TGGFFF____XN___BBBBBBBBBBBWWTTSOXNAORRC__LLLHHO__PPPP__TTTYYYYYYYYYYY__XNYNAAAOLLOPPOOCWPPYYYTTTTTKTTTTKTTKKTT___TEEIIIEETEEEEEEEETGGEDGTETDPUUPUPUKKOTTSSSSSSSSSSSSESRTTESSTELNSLSODTSNELNTSNT     SHAP values (Benign) and most of the Red dots (high
+0.8                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    feature values) have negative SHAP values (Attack). This
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       is a simple multi-rule classifier that can separate the Attack
+0.6                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    and Benign classes based on the simple rules in terms of
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       the feature values.
+0.4
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           In Figure 5-(b), however, this correspondence of the
+0.2                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    feature values with the Attack and Benign classes hardly
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       can be seen and most of the feature values either indicate
+0.0                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    the Benign class or mixes of two classes. This is obviously
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       due to the difference of the feature distribution in the
+                         Features                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      new target domain, NFv2-ToN-IoT with the source domain
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       NFv2-UNSW-NB15 dataset. The result shown in Figure 1-
+     (a) Isolation Forest                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              (c) confirms our conclusion from the SHAP summary plots
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       and show a significant performance drop for the this case.
+Normalised SHAP Value (Impact on Model Output)1.0Mean Value
+      NFSDLNURSNNOUMCNTUUR_S__MDWURE_P_TTRMMSRETF__PMKCTDOORET_TR__PP__TKETUPRTTPATSKKSDTRR__KATTSOORNSRSAAC1__T_NSSTCSLATH05__NSSO__DISS_OTMN2121CSORAASEIOMMDCSUL4252NTCDIVVRTTRMINI__P__MP68NITGMTM_TGGNECV_MTT___CISSTSAD__EEITAESPEDNTTT_MTOOEETTTM_SSWEN_UIXND__RTTDINTOOOECC__TTPL_HH__RDQD11___IITSWE__U_NI_L_DOOTTTIRRIOOA_U50125L_IPPPFF_RDLCROOT_CCCIINN__PEN12251UUOOSQ_LRLIM7AEI_IPPPAPPUUMMTDDN44826VTNREUU_UOOTOMO___AT___________TNTNIIKKY4PANMCPE_TGGFFF____XN___BBBBBBBBBBBWWTTSOXNAORRC__LLLHHO__PPPP__TTTYYYYYYYYYYY__XNYNAAAOLLOPPOOCWPPYYYTTTTTKTTTTKTTKKTT___TEEIIIEETEEEEEEEETGGEDGTETDPUUPUPUKKOTTSSSSSSSSSSSSESRTTESSTLENSLSODTSNELNTSNT         The other aspect of generalisability observed in our
+0.8                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    results is its asymmetric behaviour, i.e., while a model has
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       a high performance in a combination of the source-target
+0.6                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    domains, it has a low performance when the source and
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       target domains are swapped. Figure 6-(a) and (b) illustrate
+0.4                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    an example of SHAP summary plots for such a case. The
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       Extra Tree model in (a) is trained on NFv2-UNSW-NB15
+0.2                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    dataset and evaluated on NFv2-BoT-IoT dataset, and in (b) it
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       is trained on NFv2-BoT-IoT dataset and evaluated on NFv2-
+0.0                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    UNSW-NB15 dataset.
+
+              Features                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     As can be seen, in both SHAP summary plots most of
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       the features have a zero SHAP value, indicating no impact
+     (b) oSVM                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          on model output. Though, in Figure 6-(a) the low (blue) and
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       high (red) values of the first important feature, MAX TTL,
+Normalised SHAP Value (Impact on Model Output)1.0Mean Value                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            have a clear correspondence with the Benign and Attack
+      NFSDLNURSNNOUMCNTUUR_S__MDWURE_P_TTRMMSRETF__PMKCTDOORET_TR__PP__TKETUPRTTPATSKKSDTRR__KATTSOORNSRSAAC1__T_NSSTCSLATH05__NSSO__DISS_OTMN2121CSORAASEIOMMDCSUL4225NTCDIVVRTTRMINI__P__MP68NITGMTM_TGGNECV_MTT___CISSTSAD__EEITAESPEDNTTT_MTOOEETTTMS_SWEN_UIXND__RTTDINTOOOECC__TTPL_HH__RDQD11___IITSWE__U_NI_L_DOOTTTIRRIOOA_U50152L_IPPPFF_RDLCROOT_CCCIINN__PEN12251UUOOSQ_LRLIM7AEI_IPPPAPPUUMMTDDN44826VTNREUU_UOOTOMO___AT___________TNTNIIKKY4PANMCPE_TGGFFF____XN___BBBBBBBBBBBWWTTSOXNAORRC__LLLHHO__PPPP__TTTYYYYYYYYYYY__XNYNAAAOLLOPPOOCWPPYYYTTTTTKTTTTKTTKKTT___TEEIIIEETEEEEEEEETGGEDGTETDPUUPUPUKKOTTSSSSSSSSSSSSESRTTESSTELNSLSODTSNELNTSNT     classes (low feature values have positive and high feature
+0.8                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    values have negative SHAP values). However, in Figure 6-
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       (b) most of the MAX TTL values have positive SHAP
+0.6                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    values. This means that the model has almost assigned
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       all the MAX TTL values to the Benign class while other
+0.4                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    features have not been used in the classification at all.
+
+0.2                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        Hence, while a high performance is expected for the
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       observed single-rule classifier in Figure 6-(a) (with a huge
+0.0                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    difference between the SHAP values of the low and high
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       MAX TTL values), it is hard to imagine a similar perfor-
+                                                                                Features                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               mance for the model in Figure 6-(b) that has a single feature
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       mostly indicating to the Benign class. Both of these conclu-
+                                   (c) SGD-oSVM                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        sions are consistent with the results shown in Figure 1-(a).
+
+Figure 4: Distribution of mean SHAP values of features for                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 Finally, we investigate another case of asymmetric gen-
+(a) Isolation Forest, (b) oSVM and (c) SGD-oSVM models                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 eralisability with a different distribution of SHAP values as
+in 16 different experiments. Each Boxplot shows the range                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              shown in Figure 7. In Figure 7-(a) the Extra Tree model is
+of mean SHAP values of a feature for the same model in                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 trained on NFv2-BoT-IoT dataset and evaluated on NFv2-
+16 different combinations of the source-target domains.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                ToN-IoT dataset, and in (b) it is trained on NFv2-ToN-IoT
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       dataset and evaluated on NFv2-BoT-IoT dataset.
+against other datasets (not seen during training). Figure 5-
+(a) and (b) are examples of SHAP summary plots for such a                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  As can be seen in Figure 7-(a) the SHAP values of all
+case in which the Feed Forward model is trained on NFv2-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               features except the MAX TTL is zero, i.e. they do not affect
+UNSW-NB15 dataset and is evaluated against (a) the NFv2-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               either of classes. The dataset samples with a low MAX TTL
+UNSW-NB15 dataset and (b) the NFv2-ToN-IoT dataset.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    value are classified as Benign and samples with a high
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       MAX TTL value are classified as Attack. In Figure 7-(b),
+    As can be seen, in Figure 5-(a) the feature values have                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            however, it is not possible to identify such a simple corre-
+a clear correspondence with the Benign and Attack classes.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             spondence between the feature values and classes. A mix
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       of low and high feature values can be seen in the positive
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       and negative ranges of the SHAP value. Accordingly, it is
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    9
+                                                                         High                                                                                                                  High
+
+      CLIENT_TCP_FLAGS                                                                   DNS_TTL_ANSWER
+      SERVER_TCP_FLAGS                                                                  CLIENT_TCP_FLAGS
+                                                                                       SERVER_TCP_FLAGS
+         MAX_IP_PKT_LEN
+     LONGEST_FLOW_PKT                                                                     MAX_IP_PKT_LEN
+                                                                                                TCP_FLAGS
+              TCP_FLAGS
+          DNS_QUERY_ID                                                                LONGEST_FLOW_PKT
+        TCP_WIN_MAX_IN                                                                      DNS_QUERY_ID
+
+              ICMP_TYPE                                                                 TCP_WIN_MAX_OUT
+FTP_COMMAND_RET_CODE                                                                      TCP_WIN_MAX_IN
+                                                                                                PROTOCOL
+         ICMP_IPV4_TYPE
+                                                                         Low
+                                                                         Feature value
+                                                                                                                                                                                                                Feature value
+
+                              0.02  0.01  0.00  0.01                                                                                           0.02  0.01  0.00  0.01                    0.02  Low
+
+                              SHAP value (impact on model output)                                                                              SHAP value (impact on model output)
+
+(a) Feed Forward - source:UNSW, target:UNSW                                                                      (b) Feed Forward - source:UNSW, target:ToN
+
+Figure 5: SHAP summary plots for the top 10 features in the experiments using the Feed Forward model where in (a)
+source: UNSW and target: UNSW and in (b) source: UNSW and target: ToN.
+
+expected that the model in Figure 7-(a) that is equivalent to                                                    NIDS datasets. In these experiments, each ML-based NIDS
+a simple single threshold classifier perform much better than                                                    is trained on a dataset and evaluated against all the four
+the model in Figure 7-(b). These conclusions are consistent                                                      datasets, including the one used for its training. This makes
+with the results shown in Figure 1-(a).                                                                          it possible to compare a model's performance in a single-
+                                                                                                                 domain and multi-domain (generalisability) evaluation.
+7. Conclusion
+                                                                                                                     The results indicate that while some models are able to
+    Machine learning (ML) based network intrusion detec-                                                         generalise over one or two datasets, none of the studied mod-
+tion systems (NIDSs) have been around for many years to                                                          els generalise well across all datasets. The other observation
+address the shortcomings of signature-based NIDSs. While                                                         is that generalisability can be asymmetric, which means
+a large number of methods have been proposed in the                                                              performance of the model can significantly change when the
+academic literature of NIDS with near perfect detection                                                          source and target domains are swapped. The last observation
+and classification performances, the ML-based NIDSs rarely                                                       indicates that the unsupervised ML-based NIDSs generalise
+have been used in the real-world scenarios. Since the eval-                                                      better than the supervised ML-based NIDSs, even though
+uation of these methods is predominantly based on the                                                            their single domain performance is lower than the supervised
+datasets used for their training, we assume generalisability                                                     ML-based NIDSs.
+is the missing link to use these models in the real world
+applications.                                                                                                        We have further explained our results by finding the
+                                                                                                                 SHAP values for the model outputs. Comparing the SHAP
+    In this paper we extensively evaluate the generalis-                                                         values of different dataset-model combinations indicates
+ability of seven supervised and unsupervised ML-based                                                            that the high classification performances in a combination
+NIDSs across four recently published publicly available                                                          of the model and source-target domains is mainly due to
+                                                                                                                 having one or more features that have strong correspon-
+
+                                                                                                       High                           MAX_TTL                                                        High
+                                                                                                                      FTP_COMMAND_RET_CODE
+MAX_TTL                                                                                                          FLOW_DURATION_MILLISECONDS                                              0.025 Low
+
+TCP_WIN_MAX_IN                                                                                                                 MIN_IP_PKT_LEN
+                                                                                                                          SHORTEST_FLOW_PKT
+     FTP_COMMAND_RET_CODE                                                                                                  LONGEST_FLOW_PKT
+FLOW_DURATION_MILLISECONDS
+                                                                                                                                      MIN_TTL
+              MIN_IP_PKT_LEN                                                                                                    DURATION_OUT
+         SHORTEST_FLOW_PKT
+          LONGEST_FLOW_PKT                                                                                                        DURATION_IN
+                                                                                                                            SERVER_TCP_FLAGS
+                     MIN_TTL                                             Feature value
+                                                                                                                                                                                                                                Feature value
+
+DURATION_OUT
+
+DURATION_IN
+
+                              0.7 0.6 0.5 0.4 0.3 0.2 0.1 0.0            Low                                                                   0.000 0.005 0.010 0.015 0.020
+
+                                    SHAP value (impact on model output)                                                                             SHAP value (impact on model output)
+
+(a) Extra Tree - source:UNSW, target:BoT                                                                         (b) Extra Tree - source:BoT, target:UNSW
+
+Figure 6: SHAP summary plots for the top 10 features in the experiments using the Random Forest model where in (a)
+source: BoT and target: ToN, and in (b) source: ToN and target: BoT.
+
+                                                                                                             10
+                     MAX_TTL                                                                                    High                 SERVER_TCP_FLAGS                                                        High
+     FTP_COMMAND_RET_CODE                                                                                                                      MAX_TTL
+FLOW_DURATION_MILLISECONDS    0.000 0.005 0.010 0.015 0.020 0.025 Low                                                                                                                               0.4 Low
+                                                                                                                                       TCP_WIN_MAX_IN
+              MIN_IP_PKT_LEN       SHAP value (impact on model output)                                                                CLIENT_TCP_FLAGS
+         SHORTEST_FLOW_PKT
+          LONGEST_FLOW_PKT                                                                                                                    L7_PROTO
+                                                                                                                          FLOW_DURATION_MILLISECONDS
+                     MIN_TTL
+               DURATION_OUT                                                                                                               DNS_QUERY_ID
+                                                                                                                                    LONGEST_FLOW_PKT
+                 DURATION_IN
+           SERVER_TCP_FLAGS                                                                                                                    IN_BYTES
+                                                                                                                                   SHORTEST_FLOW_PKT
+
+                                                                                                                                                            0.2 0.1 0.0 0.1 0.2 0.3
+
+                                                                                                                                                               SHAP value (impact on model output)
+
+                                                                                                                                             (b) Extra Tree - source:ToN, target:BoT
+                                                                                                                    Feature value
+                                                                                                                                                                                                                                                                           Feature value
+
+(a) Extra Tree - source:BoT, target:ToN
+
+Figure 7: SHAP summary plots for the top 10 features in the experiments where in (a) source: BoT and target: ToN, and
+in (b) source: ToN and target: BoT, and in c) source: UNSW and target: BoT, and in (d) source: BoT and target: UNSW
+using Extra Tree model.
+
+dence with the Attack/Benign classes (positive and negative                                                               [5] W. W. Lo, S. Layeghy, M. Sarhan, M. Gallagher, and M. Portmann,
+SHAP values). Clearly, when such a simple rule (single or                                                                       "E-GraphSAGE: A Graph Neural Network based Intrusion Detection
+multi-threshold classifier) defines a model's performance, it                                                                   System," arXiv preprint arXiv:2103.16329, 2021.
+can hardly be generalised to another target domain where
+features can have different distributions. As such, the lack                                                              [6] M. Sarhan, S. Layeghy, M. Gallagher, and M. Portmann, "From zero-
+of generalisation of the model performance from one do-                                                                         shot machine learning to zero-day attack detection," arXiv preprint
+main to the other, and the asymmetric behaviour of models                                                                       arXiv:2109.14868, 2021.
+generalisability can all be attributed to the presence of these
+simple rule classifiers for one combination of model-source-                                                              [7] J. Rivero, B. Ribeiro, N. Chen, and F. S. Leite, "A Grassmannian
+target datasets and its absence in other combinations due to                                                                    Approach to Zero-Shot Learning for Network Intrusion Detection," in
+different feature distributions.                                                                                                International Conference on Neural Information Processing, pp. 565­
+                                                                                                                                575, Springer, Cham, 2017.
+    As for our future research direction, we are investigating
+the ML-based approaches that can deal with/compensate for                                                                 [8] J. Zhao, S. Shetty, J. W. Pan, C. Kamhoua, and K. Kwiat, "Transfer
+this feature distribution shifts in the alternate target domain,                                                                Learning for Detecting Unknown Network Attacks," Eurasip Journal
+to enhance the generalisability of ML-based NIDSs.                                                                              on Information Security, vol. 2019, no. 1, pp. 1­13, 2019.
+
+Acknowledgments                                                                                                           [9] P. Wu, H. Guo, and R. Buckland, "A Transfer Learning Approach for
+                                                                                                                                Network Intrusion Detection," in 4th IEEE International Conference
+    This research is made possible by an Advance                                                                                on Big Data Analytics, 2019.
+Queensland Industry Research Fellowship, grant number
+RM2019002409.                                                                                                             [10] S. Al-riyami, F. Coenen, and A. Lisitsa, "A Re-evaluation of Intrusion
+                                                                                                                                Detection Accuracy : an Alternative Evaluation Strategy," in ACM
+References                                                                                                                      SIGSAC Conference on Computer and Communications Security,
+                                                                                                                                pp. 2195­2197, 2018.
+[1] N. Moustafa and J. Slay, "UNSW-NB15: A Comprehensive Data Set
+      for Network Intrusion Detection Systems (UNSW-NB15 Network                                                          [11] G. Apruzzese, L. Pajola, and M. Conti, "The Cross-evaluation of Ma-
+      Data Set)," in Military communications and information systems                                                            chine Learning-based Network Intrusion Detection Systems," IEEE
+      conference (MilCIS) (pp. 1-6). IEEE., pp. 1­6, IEEE, 2015.                                                                Transactions on Network and Service Management, pp. 1­18, 2022.
+
+[2] I. Sharafaldin, A. H. Lashkari, and A. A. Ghorbani, "Toward Gen-                                                      [12] M. Sarhan, S. Layeghy, N. Moustafa, and M. Portmann, "To-
+      erating a New Intrusion Detection Dataset and Intrusion Traffic                                                           wards a Standard Feature Set of NIDS Datasets," arXiv preprint
+      Characterization," ICISSP 2018 - Proceedings of the 4th International                                                     arXiv:2101.11315, 2021.
+      Conference on Information Systems Security and Privacy, vol. 2018-
+      January, pp. 108­116, 2018.                                                                                         [13] S. Shapley Ll, "A value for n-person games," Contributions to the
+                                                                                                                                Theory of Games II, Annals of Mathematical Studies, vol. 28, 1953.
+[3] University of California, Irvine, "KDD Cup 1999 Data." http://
+      kdd.ics.uci.edu/databases/kddcup99/kddcup99.html, 1999. Accessed:                                                   [14] J. Song, H. Takakura, and Y. Okabe, "Description of Kyoto
+      2020-07-30.                                                                                                               University Benchmark Data." http://www.takakura.com/Kyoto data/
+                                                                                                                                BenchmarkData-Description-v5.pdf, 2006.
+[4] M. Sarhan, S. Layeghy, N. Moustafa, and M. Portmann, "Netflow
+      Datasets for Machine Learning-based Network Intrusion Detection                                                     [15] I. Perona, I. Gurrutxaga, O. Arbelaitz, J. I. Mart´in, J. Muguerza,
+      Systems," arXiv preprint arXiv:2011.09144, 2020.                                                                          and J. M. Pe´rez, "Service-independent Payload Analysis to Improve
+                                                                                                                                Intrusion Detection in Network Traffic," in 7th Australasian Data
+                                                                                                                                Mining Conference, vol. 87, pp. 171­178, 2008.
+
+                                                                                                                          [16] M. Tavallaee, E. Bagheri, W. Lu, and A. A. Ghorbani, "A detailed
+                                                                                                                                Analysis of the KDD CUP 99 Data Set," in 2009 IEEE Symposium
+                                                                                                                                on Computational Intelligence for Security and Defense Applications,
+                                                                                                                                pp. 1­6, 2009.
+
+                                                                                                                          [17] "benchmarking the benchmark-analysis of synthetic nids datasets,"
+
+                                                                                                                      11
+[18] N. Moustafa, "TON IoT Datasets for Cybersecurity Applications
+      based Artificial Intelligence," in Proceedings of the eResearch Aus-
+      tralasia Conference, pp. 3­5, 2019.
+
+[19] N. Koroniotis, N. Moustafa, E. Sitnikova, and B. Turnbull, "Towards
+      the development of realistic botnet dataset in the Internet of Things
+      for network forensic analytics: Bot-IoT dataset," Future Generation
+      Computer Systems, 2019.
+
+[20] S. Hosseininoorbin, S. Layeghy, M. Sarhan, R. Jurdak, and M. Port-
+      mann, "Exploring Edge TPU for Network Intrusion Detection in IoT,"
+      arXiv preprint arXiv:2103.16295, 2021.
+
+[21] F. Pedregosa, G. Varoquaux, A. Gramfort, V. Michel, B. Thirion,
+      O. Grisel, M. Blondel, P. Prettenhofer, R. Weiss, V. Dubourg, J. Van-
+      derplas, A. Passos, D. Cournapeau, M. Brucher, M. Perrot, and
+      E. Duchesnay, "Scikit-learn: Machine learning in Python," Journal
+      of Machine Learning Research, vol. 12, pp. 2825­2830, 2011.
+
+[22] M. Abadi, A. Agarwal, P. Barham, E. Brevdo, Z. Chen, C. Citro, G. S.
+      Corrado, A. Davis, J. Dean, M. Devin, S. Ghemawat, I. Goodfellow,
+      A. Harp, G. Irving, M. Isard, Y. Jia, R. Jozefowicz, L. Kaiser, M. Kud-
+      lur, J. Levenberg, D. Mane´, R. Monga, S. Moore, D. Murray, C. Olah,
+      M. Schuster, J. Shlens, B. Steiner, I. Sutskever, K. Talwar, P. Tucker,
+      V. Vanhoucke, V. Vasudevan, F. Vie´gas, O. Vinyals, P. Warden,
+      M. Wattenberg, M. Wicke, Y. Yu, and X. Zheng, "TensorFlow: Large-
+      scale machine learning on heterogeneous systems," 2015. Software
+      available from tensorflow.org.
+
+[23] F. T. Liu, K. M. Ting, and Z.-H. Zhou, "Isolation-based Anomaly
+      Detection," ACM Transactions on Knowledge Discovery from Data,
+      vol. 6, no. 1, Article 3, 2012.
+
+[24] M. Amer, M. Goldstein, and D. Slim Abdennadher, "Enhancing One-
+      class Support Vector Machines for Unsupervised Anomaly Detec-
+      tion," in ACM SIGKDD workshop on outlier detection and descrip-
+      tion, pp. 8­15, 2013.
+
+[25] T. Zhang, "Solving Large Scale Linear Prediction Problems Using
+      Stochastic Gradient Descent Algorithms×," in The twenty-first inter-
+      national conference on Machine learning, pp. 116­123, 2004.
+
+[26] S. M. Lundberg and S.-I. Lee, "A Unified Approach to Interpreting
+      Model Predictions," in Neural Information Processing Systems (NIPS
+      2017)), (Long Beach, CA, USA), 2017.
+
+                                                                          12
+

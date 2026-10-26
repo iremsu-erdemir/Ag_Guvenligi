@@ -1,0 +1,38 @@
+{
+ "n_runs": 180,
+ "config_hashes": [
+  "1f23d5bd5579b962"
+ ],
+ "one_test_split_per_seed": true,
+ "one_n_test_per_seed": true,
+ "test_support_per_seed": {
+  "0": {
+   "support_DoS": 15404,
+   "support_Normal": 45228,
+   "support_PortScan": 12491
+  },
+  "1": {
+   "support_DoS": 15404,
+   "support_Normal": 45228,
+   "support_PortScan": 12491
+  },
+  "2": {
+   "support_DoS": 15404,
+   "support_Normal": 45228,
+   "support_PortScan": 12491
+  },
+  "3": {
+   "support_DoS": 15404,
+   "support_Normal": 45228,
+   "support_PortScan": 12491
+  },
+  "4": {
+   "support_DoS": 15404,
+   "support_Normal": 45228,
+   "support_PortScan": 12491
+  }
+ },
+ "runs_per_cell": [
+  5
+ ]
+}

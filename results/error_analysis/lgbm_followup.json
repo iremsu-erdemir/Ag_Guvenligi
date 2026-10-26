@@ -1,0 +1,118 @@
+{
+ "03-15": {
+  "n_iterations": 100,
+  "train_accuracy_per_class_natural_rows": {
+   "Denial of Service": 1.0,
+   "None": 0.9999345630630303,
+   "Port Scanning": 1.0
+  },
+  "test_PS_rows": 16648,
+  "test_PS_rows_with_vector_seen_in_train_PS": 1,
+  "prediction_for_those_rows": {
+   "Denial of Service": 0,
+   "None": 0,
+   "Port Scanning": 1
+  },
+  "train_PS_rows_with_same_vectors_predicted_PS": 1.0,
+  "abs_raw_score_quantiles_test": {
+   "0.5": 6.251614444652633,
+   "0.95": 8.013304396533558,
+   "1.0": 10.94630726394116
+  },
+  "test_PS_recall_by_iteration_diagnostic_only": {
+   "1": 0.7961316674675637,
+   "5": 0.7961316674675637,
+   "10": 0.7990148966842864,
+   "25": 0.3725973089860644,
+   "50": 0.004024507448342143,
+   "100": 0.0014416146083613647
+  }
+ },
+ "03-16": {
+  "n_iterations": 100,
+  "train_accuracy_per_class_natural_rows": {
+   "Denial of Service": 1.0,
+   "None": 0.9999339551335207,
+   "Port Scanning": 0.9999588036582352
+  },
+  "test_PS_rows": 17364,
+  "test_PS_rows_with_vector_seen_in_train_PS": 0,
+  "prediction_for_those_rows": {
+   "Denial of Service": 0,
+   "None": 0,
+   "Port Scanning": 0
+  },
+  "train_PS_rows_with_same_vectors_predicted_PS": null,
+  "abs_raw_score_quantiles_test": {
+   "0.5": 6.695362739411647,
+   "0.95": 8.01498239736151,
+   "1.0": 11.081109483182615
+  },
+  "test_PS_recall_by_iteration_diagnostic_only": {
+   "1": 0.3805574752361207,
+   "5": 0.3805574752361207,
+   "10": 0.3805574752361207,
+   "25": 0.37491361437456805,
+   "50": 0.010020732550103663,
+   "100": 0.0007486754204100438
+  }
+ },
+ "03-19": {
+  "n_iterations": 100,
+  "train_accuracy_per_class_natural_rows": {
+   "Denial of Service": 0.9969152746189841,
+   "None": 0.9997983509589532,
+   "Port Scanning": 1.0
+  },
+  "test_PS_rows": 4728,
+  "test_PS_rows_with_vector_seen_in_train_PS": 1,
+  "prediction_for_those_rows": {
+   "Denial of Service": 0,
+   "None": 0,
+   "Port Scanning": 1
+  },
+  "train_PS_rows_with_same_vectors_predicted_PS": 1.0,
+  "abs_raw_score_quantiles_test": {
+   "0.5": 6.961967786719782,
+   "0.95": 8.108125458335232,
+   "1.0": 62187.45289878577
+  },
+  "test_PS_recall_by_iteration_diagnostic_only": {
+   "1": 0.4289340101522843,
+   "5": 0.4316835871404399,
+   "10": 0.4357021996615905,
+   "25": 0.4316835871404399,
+   "50": 0.10596446700507614,
+   "100": 0.0006345177664974619
+  }
+ },
+ "03-20": {
+  "n_iterations": 100,
+  "train_accuracy_per_class_natural_rows": {
+   "Denial of Service": 1.0,
+   "None": 0.9998577120091064,
+   "Port Scanning": 0.9999741882195033
+  },
+  "test_PS_rows": 2896,
+  "test_PS_rows_with_vector_seen_in_train_PS": 0,
+  "prediction_for_those_rows": {
+   "Denial of Service": 0,
+   "None": 0,
+   "Port Scanning": 0
+  },
+  "train_PS_rows_with_same_vectors_predicted_PS": null,
+  "abs_raw_score_quantiles_test": {
+   "0.5": 6.658540472213483,
+   "0.95": 8.049819939772318,
+   "1.0": 14.515709520504684
+  },
+  "test_PS_recall_by_iteration_diagnostic_only": {
+   "1": 0.8383977900552486,
+   "5": 0.8653314917127072,
+   "10": 0.868439226519337,
+   "25": 0.868439226519337,
+   "50": 0.03142265193370166,
+   "100": 0.0010359116022099447
+  }
+ }
+}

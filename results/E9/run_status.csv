@@ -1,0 +1,13 @@
+protocol,model,seed,status
+random,RF,0,"main_ok (E6 method, additivity check on, model verified vs E8)"
+random,RF,1,"main_ok (E6 method, additivity check on, model verified vs E8)"
+random,RF,2,"main_ok (E6 method, additivity check on, model verified vs E8)"
+random,LGBM,0,"main_ok (E6 method, additivity check on, model verified vs E8)"
+random,LGBM,1,"main_ok (E6 method, additivity check on, model verified vs E8)"
+random,LGBM,2,"main_ok (E6 method, additivity check on, model verified vs E8)"
+fold,RF,0,"main_ok (E6 method, additivity check on, model verified vs E8)"
+fold,RF,1,"main_ok (E6 method, additivity check on, model verified vs E8)"
+fold,RF,2,"main_ok (E6 method, additivity check on, model verified vs E8)"
+fold,LGBM,0,"main_ok (E6 method, additivity check on, model verified vs E8)"
+fold,LGBM,1,failed in main run (shap ExplainerError: additivity check); NOT in main analysis; diagnostic_only re-computations in results/E9/diagnostic_only/ (check off: 0/2700 cells over tolerance; check on: no error) - excluded by protocol
+fold,LGBM,2,"main_ok (E6 method, additivity check on, model verified vs E8)"

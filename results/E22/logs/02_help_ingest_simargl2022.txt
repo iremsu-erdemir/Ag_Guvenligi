@@ -1,0 +1,17 @@
+usage: ingest_simargl2022.py [-h] [--seed SEED] [--store-frac STORE_FRAC]
+                             [--only [ONLY ...]] [--sample-root SAMPLE_ROOT]
+                             [--audit-dir AUDIT_DIR] [--no-download]
+
+options:
+  -h, --help            show this help message and exit
+  --seed SEED
+  --store-frac STORE_FRAC
+  --only [ONLY ...]     subset of file names (debug)
+  --sample-root SAMPLE_ROOT
+                        new/empty dir in which the sample directory is created
+                        (default data/interim)
+  --audit-dir AUDIT_DIR
+                        new/empty dir for file_stats_seed<seed>.json (default
+                        results/data_audit)
+  --no-download         never download: stop if a raw file is missing; skip
+                        the Kaggle file listing

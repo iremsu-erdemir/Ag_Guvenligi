@@ -1,0 +1,42 @@
+indexed dos-03-15-2022-15-44-32.csv: 51,054 rows (0s)
+indexed dos-03-16-2022-13-45-18.csv: 24,422 rows (1s)
+indexed dos-03-17-2022-16-22-53.csv: 1,286,188 rows (8s)
+indexed dos-03-18-2022-19-27-05.csv: 2,573,974 rows (26s)
+indexed dos-03-19-2022-20-01-53.csv: 1,297,004 rows (36s)
+indexed dos-03-20-2022-14-27-54.csv: 1,192,519 rows (46s)
+indexed normal-03-15-2022-15-43-44.csv: 1,316,832 rows (60s)
+indexed normal-03-16-2022-13-44-27.csv: 1,448,637 rows (75s)
+indexed normal-03-17-2022-16-21-30.csv: 4,502,798 rows (119s)
+indexed normal-03-18-2022-19-17-31.csv: 5,000,001 rows (169s)
+indexed normal-03-18-2022-19-25-48.csv: 4,588,221 rows (218s)
+indexed normal-03-19-2022-20-01-16.csv: 1,661,764 rows (236s)
+indexed normal-03-20-2022-14-27-30.csv: 1,033,881 rows (247s)
+indexed portscanning-03-15-2022-15-44-06.csv: 1,658,370 rows (260s)
+indexed portscanning-03-16-2022-13-44-50.csv: 1,754,219 rows (273s)
+indexed portscanning-03-17-2022-16-22-53.csv: 198 rows (273s)
+indexed portscanning-03-18-2022-19-27-05.csv: 396 rows (273s)
+indexed portscanning-03-19-2022-20-01-45.csv: 465,907 rows (277s)
+indexed portscanning-03-20-2022-14-27-49.csv: 291,302 rows (279s)
+bucket 0: 1,881,306 rows, 360,857 duplicates
+bucket 1: 1,881,623 rows, 360,732 duplicates
+bucket 2: 1,884,424 rows, 362,264 duplicates
+bucket 3: 1,884,835 rows, 362,082 duplicates
+bucket 4: 1,883,836 rows, 361,500 duplicates
+bucket 5: 1,885,615 rows, 362,720 duplicates
+bucket 6: 1,885,302 rows, 362,486 duplicates
+bucket 7: 1,885,146 rows, 362,375 duplicates
+bucket 8: 1,886,314 rows, 362,668 duplicates
+bucket 9: 1,884,418 rows, 362,091 duplicates
+bucket 10: 1,882,456 rows, 361,656 duplicates
+bucket 11: 1,883,869 rows, 361,282 duplicates
+bucket 12: 1,884,260 rows, 361,428 duplicates
+bucket 13: 1,887,016 rows, 362,727 duplicates
+bucket 14: 1,883,613 rows, 360,842 duplicates
+bucket 15: 1,883,654 rows, 361,480 duplicates
+{"total_rows": 30147687, "duplicate_rows": 5789190, "rows_after_dedup": 24358497, "flow_id_mismatch_among_hash_duplicates": 0}
+{'first_occurrence_in': 'dos-03-17-2022-16-22-53.csv', 'duplicate_in': 'dos-03-18-2022-19-27-05.csv', 'rows': 1286188}
+{'first_occurrence_in': 'normal-03-15-2022-15-43-44.csv', 'duplicate_in': 'normal-03-15-2022-15-43-44.csv', 'rows': 6}
+{'first_occurrence_in': 'normal-03-17-2022-16-21-30.csv', 'duplicate_in': 'normal-03-18-2022-19-17-31.csv', 'rows': 2137809}
+{'first_occurrence_in': 'normal-03-17-2022-16-21-30.csv', 'duplicate_in': 'normal-03-18-2022-19-25-48.csv', 'rows': 2364989}
+{'first_occurrence_in': 'portscanning-03-17-2022-16-22-53.csv', 'duplicate_in': 'portscanning-03-18-2022-19-27-05.csv', 'rows': 198}
+exit=0

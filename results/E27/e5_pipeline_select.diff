@@ -1,0 +1,91 @@
+--- src/xai_ids_audit/e5_pipeline.py
++++ results/E27/sandbox/xai_ids_audit_e27/e5_pipeline_select.py
+@@ -30,8 +30,8 @@
+                              matthews_corrcoef, precision_recall_fscore_support)
+ from sklearn.preprocessing import MinMaxScaler
+ 
+-from . import e1_pipeline as e1
+-from .paths import CONFIGS, RESULTS
++from xai_ids_audit import e1_pipeline as e1
++from xai_ids_audit.paths import CONFIGS, RESULTS
+ 
+ CLASSES = e1.CLASSES
+ 
+@@ -75,11 +75,40 @@
+     ap.add_argument("--config", type=Path, default=CONFIGS / "e5.json")
+     ap.add_argument("--models", nargs="+", default=["RF", "LGBM", "DUMMY"])
+     ap.add_argument("--out", type=Path, default=RESULTS / "E5" / "runs.jsonl")
++    # ---- E27 additions (optional; absent = original behaviour) ----
++    ap.add_argument("--single-cell", action="store_true", help="run exactly one recorded cell (E27)")
++    ap.add_argument("--fold", help="fold id, e.g. 03-19 (single-cell mode)")
++    ap.add_argument("--feature-set", help="feature-set name from the config (single-cell mode)")
++    ap.add_argument("--seed", type=int, help="seed (single-cell mode)")
++    ap.add_argument("--dry-run", action="store_true", help="list cells that would run; fit nothing, write nothing")
+     args = ap.parse_args(argv)
+     cfg = json.loads(args.config.read_text())
++    sel_given = [args.fold is not None, args.feature_set is not None, args.seed is not None]
++    target = None
++    if any(sel_given) and not args.single_cell:
++        raise SystemExit("--fold/--feature-set/--seed require --single-cell")
++    if args.single_cell:
++        if not all(sel_given):
++            raise SystemExit("--single-cell requires --fold, --feature-set and --seed")
++        if len(args.models) != 1:
++            raise SystemExit("--single-cell requires exactly one --models value")
++        if args.feature_set not in cfg["feature_sets"]:
++            raise SystemExit(f"unknown feature set {args.feature_set!r}")
++        if args.seed not in cfg["seeds"]:
++            raise SystemExit(f"seed {args.seed} not in config seeds {cfg['seeds']}")
++        if args.models[0] == "DUMMY" and args.feature_set != "ALL26":
++            raise SystemExit("DUMMY runs only with ALL26 in E5")
++        if not args.dry_run:
++            od = args.out.parent.resolve()
++            if args.out.exists():
++                raise SystemExit(f"refusing: {args.out} exists")
++            if od.exists() and any(od.iterdir()):
++                raise SystemExit(f"refusing: output directory {od} is not empty")
++        target = (args.fold, args.models[0], args.feature_set, args.seed)
+     cfg_hash = hashlib.sha256(json.dumps({k: cfg[k] for k in ("data", "feature_sets")},
+                                          sort_keys=True).encode()).hexdigest()[:16]
+-    args.out.parent.mkdir(parents=True, exist_ok=True)
++    if not args.dry_run:
++        args.out.parent.mkdir(parents=True, exist_ok=True)
+     done = set()
+     if args.out.exists():   # append-only
+         prev = [json.loads(l) for l in args.out.read_text().splitlines()]
+@@ -90,6 +119,9 @@
+     df["GROUP"] = df.SOURCE_FILE.map(group_of)
+     groups = sorted(df.GROUP.unique())
+     print(f"loaded {len(df):,} rows; groups {groups}; config {cfg_hash}", flush=True)
++    if target is not None and target[0] not in groups:
++        raise SystemExit(f"unknown fold {target[0]!r}; available {groups}")
++    planned = []
+ 
+     fold_info = []
+     for g in groups:
+@@ -115,6 +147,11 @@
+                     key = (g, model, fs_name, seed)
+                     if key in done or (model == "DUMMY" and fs_name != "ALL26"):
+                         continue   # the prior model ignores features: one run per fold/seed
++                    if target is not None and key != target:
++                        continue   # E27 single-cell mode
++                    planned.append(key)
++                    if args.dry_run:
++                        continue
+                     Xtr_raw = df.iloc[tr][feats].astype("float64").reset_index(drop=True)
+                     Xte_raw = df.iloc[te][feats].astype("float64").reset_index(drop=True)
+                     scaler = MinMaxScaler().fit(Xtr_raw)
+@@ -143,6 +180,13 @@
+                     print(f"fold={g} {model:<5} {fs_name:<9} seed={seed} "
+                           f"macroF1*={ev['macro_f1_present_classes']:.4f} mcc={ev['mcc']:.4f} "
+                           f"k={ev['n_classes_in_test']}", flush=True)
++    if args.dry_run:
++        print(f"DRY RUN: {len(planned)} cell(s) would run", flush=True)
++        for k in planned[:5]:
++            print("  ", k, flush=True)
++        return
++    if target is not None and len(planned) != 1:
++        raise SystemExit(f"single-cell mode executed {len(planned)} cells (expected 1)")
+     # written next to --out (default: results/E5/folds.json, unchanged for E5)
+     (args.out.parent / "folds.json").write_text(json.dumps(fold_info, indent=1))
+ 

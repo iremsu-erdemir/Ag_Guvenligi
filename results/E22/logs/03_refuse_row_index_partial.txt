@@ -1,0 +1,1 @@
+give --idx-dir, --dup-dir and --audit-dir together (no mixing with original locations)

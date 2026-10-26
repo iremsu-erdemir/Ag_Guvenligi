@@ -1,0 +1,378 @@
+{
+ "Dos and Don'ts of Machine Learning in Computer Security": [
+  {
+   "title": "Dos and Don'ts of Machine Learning in Computer Security",
+   "year": 2020,
+   "doi": "https://doi.org/10.48550/arxiv.2010.09470",
+   "venue": "arXiv (Cornell University)",
+   "type": "preprint",
+   "oa_url": "https://arxiv.org/pdf/2010.09470",
+   "cited": 221
+  },
+  {
+   "title": "SoK: Explainable Machine Learning for Computer Security Applications",
+   "year": 2023,
+   "doi": "https://doi.org/10.1109/eurosp57164.2023.00022",
+   "venue": "IEEE European Symposium on Security and Privacy",
+   "type": "conference-paper",
+   "oa_url": "https://arxiv.org/pdf/2208.10605",
+   "cited": 68
+  },
+  {
+   "title": "Pitfalls in Machine Learning for Computer Security",
+   "year": 2024,
+   "doi": "https://doi.org/10.1145/3643456",
+   "venue": "Communications of the ACM",
+   "type": "article",
+   "oa_url": "https://doi.org/10.1145/3643456",
+   "cited": 8
+  },
+  {
+   "title": "Lessons Learned on Machine Learning for Computer Security",
+   "year": 2023,
+   "doi": "https://doi.org/10.1109/msec.2023.3287207",
+   "venue": "IEEE Security & Privacy",
+   "type": "article",
+   "oa_url": "https://discovery.ucl.ac.uk/10176802/1/2023-spmag.pdf",
+   "cited": 15
+  },
+  {
+   "title": "Machine Learning (In) Security: A Stream of Problems",
+   "year": 2023,
+   "doi": "https://doi.org/10.1145/3617897",
+   "venue": "Digital Threats Research and Practice",
+   "type": "article",
+   "oa_url": "https://dl.acm.org/doi/pdf/10.1145/3617897",
+   "cited": 47
+  }
+ ],
+ "TESSERACT: Eliminating Experimental Bias in Malware Classification across Space and Time": [
+  {
+   "title": "TESSERACT: Eliminating Experimental Bias in Malware Classification across Space and Time",
+   "year": 2018,
+   "doi": "https://doi.org/10.48550/arxiv.1807.07838",
+   "venue": "arXiv (Cornell University)",
+   "type": "preprint",
+   "oa_url": "https://arxiv.org/pdf/1807.07838",
+   "cited": 266
+  },
+  {
+   "title": "TESSERACT: Eliminating Experimental Bias in Malware Classification across Space and Time (Extended Version)",
+   "year": 2024,
+   "doi": "https://doi.org/10.48550/arxiv.2402.01359",
+   "venue": "arXiv (Cornell University)",
+   "type": "preprint",
+   "oa_url": "https://arxiv.org/pdf/2402.01359",
+   "cited": 2
+  },
+  {
+   "title": "Transcending TRANSCEND: Revisiting Malware Classification in the Presence of Concept Drift",
+   "year": 2022,
+   "doi": "https://doi.org/10.1109/sp46214.2022.9833659",
+   "venue": "Proceedings - IEEE Symposium on Security and Privacy/Proceedings of the ... IEEE Symposium on Security and Privacy",
+   "type": "conference-paper",
+   "oa_url": "https://arxiv.org/pdf/2010.03856",
+   "cited": 100
+  },
+  {
+   "title": "Beyond the Tesseract: Trustworthy Dataset Curation for Sound Evaluations of Android Malware Classifiers",
+   "year": 2026,
+   "doi": "https://doi.org/10.1109/satml68715.2026.00052",
+   "venue": "IEEE Conference on Secure and Trustworthy Machine Learning (SaTML)",
+   "type": "conference-paper",
+   "oa_url": "https://arxiv.org/pdf/2506.23814",
+   "cited": 1
+  },
+  {
+   "title": "AdMat: A CNN-on-Matrix Approach to Android Malware Detection and Classification",
+   "year": 2021,
+   "doi": "https://doi.org/10.1109/access.2021.3063748",
+   "venue": "IEEE Access",
+   "type": "article",
+   "oa_url": "https://ieeexplore.ieee.org/ielx7/6287639/9312710/09369367.pdf",
+   "cited": 75
+  }
+ ],
+ "Bad Design Smells in Benchmark NIDS Datasets": [
+  {
+   "title": "Bad Design Smells in Benchmark NIDS Datasets",
+   "year": 2024,
+   "doi": "https://doi.org/10.1109/eurosp60621.2024.00042",
+   "venue": "IEEE European Symposium on Security and Privacy",
+   "type": "conference-paper",
+   "oa_url": "https://lirias.kuleuven.be/retrieve/3f48e5aa-ea88-471c-9772-0e292dc585aa",
+   "cited": 26
+  },
+  {
+   "title": "How Dataset Diversity Affects Generalization in ML-Based NIDS",
+   "year": 2025,
+   "doi": "https://doi.org/10.1007/978-3-032-07884-1_14",
+   "venue": "Lecture notes in computer science",
+   "type": "conference-paper",
+   "oa_url": "https://hal.science/hal-05194730v1/document",
+   "cited": 0
+  },
+  {
+   "title": "TATA: Benchmark NIDS Test Sets Assessment and Targeted Augmentation",
+   "year": 2025,
+   "doi": "https://doi.org/10.1007/978-3-032-07884-1_2",
+   "venue": "Lecture notes in computer science",
+   "type": "conference-paper",
+   "oa_url": "https://hal.science/hal-05148383/document",
+   "cited": 0
+  },
+  {
+   "title": "KNOWML: Improving Generalization of ML-NIDS with Attack Knowledge Graphs",
+   "year": 2026,
+   "doi": "https://doi.org/10.1109/eurosp68448.2026.00064",
+   "venue": "IEEE European Symposium on Security and Privacy",
+   "type": "conference-paper",
+   "oa_url": "https://arxiv.org/pdf/2506.19802",
+   "cited": 0
+  },
+  {
+   "title": "Cost Benefits of Using Machine Learning Features in NIDS for Cyber Security in UK Small Medium Enterprises (SME)",
+   "year": 2021,
+   "doi": "https://doi.org/10.3390/fi13080186",
+   "venue": "Future Internet",
+   "type": "article",
+   "oa_url": "https://www.mdpi.com/1999-5903/13/8/186/pdf?version=1635498476",
+   "cited": 41
+  }
+ ],
+ "SoK: Pragmatic Assessment of Machine Learning for Network Intrusion Detection": [
+  {
+   "title": "SoK: Pragmatic Assessment of Machine Learning for Network Intrusion Detection",
+   "year": 2023,
+   "doi": "https://doi.org/10.1109/eurosp57164.2023.00042",
+   "venue": "IEEE European Symposium on Security and Privacy",
+   "type": "conference-paper",
+   "oa_url": "https://arxiv.org/pdf/2305.00550",
+   "cited": 47
+  },
+  {
+   "title": "SoK: Reshaping Research on Network Intrusion Detection Systems",
+   "year": 2026,
+   "doi": "https://doi.org/10.1145/3779208.3807488",
+   "venue": "ACM Asia Conference on Computer and Communications Security (ASIA CCS)",
+   "type": "conference-paper",
+   "oa_url": "https://doi.org/10.1145/3779208.3807488",
+   "cited": 1
+  },
+  {
+   "title": "[SoK] Evaluations in Industrial Intrusion Detection Research",
+   "year": 2023,
+   "doi": "https://doi.org/10.5070/sr33162445",
+   "venue": "Journal of Systems Research",
+   "type": "article",
+   "oa_url": "https://doi.org/10.5070/sr33162445",
+   "cited": 8
+  },
+  {
+   "title": "ChronosGuard: A Hierarchical Machine Learning Intrusion Detection System for Modern Clouds",
+   "year": 2024,
+   "doi": "https://doi.org/10.23919/cnsm62983.2024.10814370",
+   "venue": "International Conference on Network and Service Management (CNSM)",
+   "type": "conference-paper",
+   "oa_url": "https://biblio.ugent.be/publication/01JCJK188S92VMPH1ZTN1YY9MG/file/01JCJK5R7G9Z0FKFFZJT1AVBBN.pdf",
+   "cited": 2
+  },
+  {
+   "title": "Explaining Intrusion Alert Decisions of Deep Learning-based Network Intrusion Detection Systems for Security Analysts",
+   "year": 2026,
+   "doi": "https://doi.org/10.48550/arxiv.2607.12203",
+   "venue": "arXiv (Cornell University)",
+   "type": "preprint",
+   "oa_url": "https://arxiv.org/pdf/2607.12203",
+   "cited": 0
+  }
+ ],
+ "A Unified Approach to Interpreting Model Predictions": [
+  {
+   "title": "A Unified Approach to Interpreting Model Predictions",
+   "year": 2017,
+   "doi": "https://doi.org/10.48550/arxiv.1705.07874",
+   "venue": "arXiv (Cornell University)",
+   "type": "preprint",
+   "oa_url": "https://arxiv.org/pdf/1705.07874",
+   "cited": 15618
+  },
+  {
+   "title": "Interpretability of machine learning‐based prediction models in healthcare",
+   "year": 2020,
+   "doi": "https://doi.org/10.1002/widm.1379",
+   "venue": "Wiley Interdisciplinary Reviews Data Mining and Knowledge Discovery",
+   "type": "article",
+   "oa_url": "https://arxiv.org/pdf/2002.08596",
+   "cited": 538
+  },
+  {
+   "title": "A systematic review of the prediction of hospital length of stay: Towards a unified framework",
+   "year": 2022,
+   "doi": "https://doi.org/10.1371/journal.pdig.0000017",
+   "venue": "PLOS Digital Health",
+   "type": "review",
+   "oa_url": "https://doi.org/10.1371/journal.pdig.0000017",
+   "cited": 231
+  },
+  {
+   "title": "A Unified and Fast Interpretable Model for Predictive Analytics",
+   "year": 2021,
+   "doi": "https://doi.org/10.48550/arxiv.2111.08255",
+   "venue": "arXiv (Cornell University)",
+   "type": "preprint",
+   "oa_url": "https://arxiv.org/pdf/2111.08255",
+   "cited": 0
+  },
+  {
+   "title": "FXAM: A Unified and Fast Interpretable Model for Predictive Analytics",
+   "year": 2023,
+   "doi": "https://doi.org/10.1016/j.eswa.2024.123890",
+   "venue": "Expert Systems with Applications",
+   "type": "article",
+   "oa_url": "https://doi.org/10.2139/ssrn.4391743",
+   "cited": 6
+  }
+ ],
+ "LightGBM: A Highly Efficient Gradient Boosting Decision Tree": [
+  {
+   "title": "LightGBM: A Highly Efficient Gradient Boosting Decision Tree",
+   "year": 2017,
+   "doi": null,
+   "venue": "HAL (Le Centre pour la Communication Scientifique Directe)",
+   "type": "article",
+   "oa_url": "https://hal.science/hal-03953007",
+   "cited": 10511
+  },
+  {
+   "title": "A Novel Scheme for Mapping of MVT-Type Pb–Zn Prospectivity: LightGBM, a Highly Efficient Gradient Boosting Decision Tree Machine Learning Algorithm",
+   "year": 2023,
+   "doi": "https://doi.org/10.1007/s11053-023-10249-6",
+   "venue": "Natural Resources Research",
+   "type": "article",
+   "oa_url": null,
+   "cited": 191
+  },
+  {
+   "title": "A Highly Efficient Gradient Boosting Decision Tree",
+   "year": 2017,
+   "doi": null,
+   "venue": "neural information processing systems",
+   "type": "article",
+   "oa_url": null,
+   "cited": 97
+  },
+  {
+   "title": "Diagnosis of Diabetes Mellitus Using Gradient Boosting Machine (LightGBM)",
+   "year": 2021,
+   "doi": "https://doi.org/10.3390/diagnostics11091714",
+   "venue": "Diagnostics",
+   "type": "article",
+   "oa_url": "https://www.mdpi.com/2075-4418/11/9/1714/pdf?version=1632306973",
+   "cited": 316
+  },
+  {
+   "title": "Practical Federated Gradient Boosting Decision Trees",
+   "year": 2020,
+   "doi": "https://doi.org/10.1609/aaai.v34i04.5895",
+   "venue": "Proceedings of the AAAI Conference on Artificial Intelligence",
+   "type": "conference-paper",
+   "oa_url": "https://doi.org/10.1609/aaai.v34i04.5895",
+   "cited": 206
+  }
+ ],
+ "SIMARGL2021 intrusion detection": [
+  {
+   "title": "The Proposition and Evaluation of the RoEduNet-SIMARGL2021 Network Intrusion Detection Dataset",
+   "year": 2021,
+   "doi": "https://doi.org/10.3390/s21134319",
+   "venue": "Sensors",
+   "type": "article",
+   "oa_url": "https://www.mdpi.com/1424-8220/21/13/4319/pdf",
+   "cited": 49
+  },
+  {
+   "title": "Towards Ensemble Feature Selection for Lightweight Intrusion Detection in Resource-Constrained IoT Devices",
+   "year": 2024,
+   "doi": "https://doi.org/10.3390/fi16100368",
+   "venue": "Future Internet",
+   "type": "article",
+   "oa_url": "https://www.mdpi.com/1999-5903/16/10/368/pdf?version=1728889260",
+   "cited": 46
+  },
+  {
+   "title": "Ensemble-IDS: An Ensemble Learning Framework for Enhancing AI-Based Network Intrusion Detection Tasks",
+   "year": 2025,
+   "doi": "https://doi.org/10.3390/app151910579",
+   "venue": "Applied Sciences",
+   "type": "article",
+   "oa_url": "https://www.mdpi.com/2076-3417/15/19/10579/pdf?version=1759230581",
+   "cited": 9
+  },
+  {
+   "title": "A Two-Level Ensemble Learning Framework for Enhancing Network Intrusion Detection Systems",
+   "year": 2024,
+   "doi": "https://doi.org/10.1109/access.2024.3407029",
+   "venue": "IEEE Access",
+   "type": "article",
+   "oa_url": "https://doi.org/10.1109/access.2024.3407029",
+   "cited": 35
+  },
+  {
+   "title": "A Comprehensive Comparative Study of Individual ML Models and Ensemble Strategies for Network Intrusion Detection Systems",
+   "year": 2024,
+   "doi": "https://doi.org/10.21203/rs.3.rs-4862611/v1",
+   "venue": "Research Square",
+   "type": "preprint",
+   "oa_url": "https://www.researchsquare.com/article/rs-4862611/latest.pdf",
+   "cited": 8
+  }
+ ],
+ "RoEduNet-SIMARGL2021": [
+  {
+   "title": "The Proposition and Evaluation of the RoEduNet-SIMARGL2021 Network Intrusion Detection Dataset",
+   "year": 2021,
+   "doi": "https://doi.org/10.3390/s21134319",
+   "venue": "Sensors",
+   "type": "article",
+   "oa_url": "https://www.mdpi.com/1424-8220/21/13/4319/pdf",
+   "cited": 49
+  },
+  {
+   "title": "Ensemble-IDS: An Ensemble Learning Framework for Enhancing AI-Based Network Intrusion Detection Tasks",
+   "year": 2025,
+   "doi": "https://doi.org/10.3390/app151910579",
+   "venue": "Applied Sciences",
+   "type": "article",
+   "oa_url": "https://www.mdpi.com/2076-3417/15/19/10579/pdf?version=1759230581",
+   "cited": 9
+  },
+  {
+   "title": "A comparative analysis of DNN-based white-box explainable AI methods in network security",
+   "year": 2025,
+   "doi": "https://doi.org/10.1186/s13635-025-00201-x",
+   "venue": "EURASIP Journal on Information Security",
+   "type": "article",
+   "oa_url": "https://jis-eurasipjournals.springeropen.com/counter/pdf/10.1186/s13635-025-00201-x",
+   "cited": 16
+  },
+  {
+   "title": "A Comprehensive Comparative Study of Individual ML Models and Ensemble Strategies for Network Intrusion Detection Systems",
+   "year": 2024,
+   "doi": "https://doi.org/10.21203/rs.3.rs-4862611/v1",
+   "venue": "Research Square",
+   "type": "preprint",
+   "oa_url": "https://www.researchsquare.com/article/rs-4862611/latest.pdf",
+   "cited": 8
+  },
+  {
+   "title": "A Comparative Analysis of DNN-based White-Box Explainable AI Methods in Network Security",
+   "year": 2024,
+   "doi": "https://doi.org/10.21203/rs.3.rs-4790512/v1",
+   "venue": "Research Square",
+   "type": "preprint",
+   "oa_url": "https://doi.org/10.21203/rs.3.rs-4790512/v1",
+   "cited": 1
+  }
+ ]
+}

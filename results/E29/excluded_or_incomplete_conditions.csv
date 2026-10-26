@@ -1,0 +1,7 @@
+﻿stage,protocol,model,feature_set,seed,status,reason,affected
+E9,fold,LGBM,ALL26_M5_SRC,1,excluded,main SHAP run failed (shap ExplainerError: additivity check); diagnostic_only values excluded by E9 protocol (results/E9/run_status.csv),"seed pairs with seed 1 not computed; only [0, 2] used"
+,,,seeds 3 and 4 (all SHAP conditions),,not available / not used,"SHAP planned and computed only for seeds 0-2 (E6, E9)",no comparison computed; no value imputed
+,,,E9 fold LGBM ALL26_M5_SRC diagnostic_only seed 1,,not available / not used,diagnostic re-computation; excluded by E9 protocol; not used,no comparison computed; no value imputed
+,,,E9 pre-recovery partial files (9 of 12),,not available / not used,superseded by final E9 records; not used,no comparison computed; no value imputed
+,,,"ALL26_M5_DST, M3, M6, other folds (15/16/17/18/20 March)",,not available / not used,no SHAP computed,no comparison computed; no value imputed
+,,,same-seed P1 vs P2 / M4 vs M5_SRC for LGBM fold seed 1,,not available / not used,requires E9 fold LGBM seed 1 (excluded),no comparison computed; no value imputed

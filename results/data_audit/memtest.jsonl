@@ -1,0 +1,3 @@
+{"frac": 0.01, "model": "RF", "feature_set": "ALL26", "rows": 243743, "n_train_after_os": 316590, "load_s": 0.4, "fit_s": 6.8, "rss_after_load_MB": 623, "rss_after_prepare_MB": 711, "peak_rss_MB": 994, "available_RAM_MB_at_end": 1777}
+{"frac": 0.01, "model": "LGBM", "feature_set": "ALL26", "rows": 243743, "n_train_after_os": 316590, "load_s": 0.3, "fit_s": 3.7, "rss_after_load_MB": 597, "rss_after_prepare_MB": 688, "peak_rss_MB": 970, "available_RAM_MB_at_end": 1877}
+{"frac": 0.002, "model": "RF", "feature_set": "ALL26", "rows": 48788, "n_train_after_os": 63489, "load_s": 0.1, "fit_s": 0.7, "rss_after_load_MB": 509, "rss_after_prepare_MB": 527, "peak_rss_MB": 583, "available_RAM_MB_at_end": 2027}

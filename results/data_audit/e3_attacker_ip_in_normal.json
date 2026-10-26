@@ -1,0 +1,10 @@
+{
+ "normal_rows_5pct_dedup": 751845,
+ "normal_rows_involving_attacker_or_dos_victim_ip": 1593,
+ "by_ip": {
+  "10.114.241.166": 661,
+  "10.114.224.73": 908,
+  "10.114.241.191": 25
+ },
+ "frac_normal_rows_in_08:20-12:00_utc_window": 0.2637
+}

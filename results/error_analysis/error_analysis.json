@@ -1,0 +1,753 @@
+{
+ "refit_verification": [
+  {
+   "fold": "03-15",
+   "model": "LGBM",
+   "feature_set": "ALL26_M4",
+   "confusion_matrix_identical_to_E5": true,
+   "argmax_equals_predict": true
+  },
+  {
+   "fold": "03-15",
+   "model": "RF",
+   "feature_set": "ALL26_M4",
+   "confusion_matrix_identical_to_E5": true,
+   "argmax_equals_predict": true
+  },
+  {
+   "fold": "03-15",
+   "model": "LGBM",
+   "feature_set": "ALL26",
+   "confusion_matrix_identical_to_E5": true,
+   "argmax_equals_predict": true
+  },
+  {
+   "fold": "03-15",
+   "model": "RF",
+   "feature_set": "ALL26",
+   "confusion_matrix_identical_to_E5": true,
+   "argmax_equals_predict": true
+  },
+  {
+   "fold": "03-16",
+   "model": "LGBM",
+   "feature_set": "ALL26_M4",
+   "confusion_matrix_identical_to_E5": true,
+   "argmax_equals_predict": true
+  },
+  {
+   "fold": "03-16",
+   "model": "RF",
+   "feature_set": "ALL26_M4",
+   "confusion_matrix_identical_to_E5": true,
+   "argmax_equals_predict": true
+  },
+  {
+   "fold": "03-16",
+   "model": "LGBM",
+   "feature_set": "ALL26",
+   "confusion_matrix_identical_to_E5": true,
+   "argmax_equals_predict": true
+  },
+  {
+   "fold": "03-16",
+   "model": "RF",
+   "feature_set": "ALL26",
+   "confusion_matrix_identical_to_E5": true,
+   "argmax_equals_predict": true
+  },
+  {
+   "fold": "03-19",
+   "model": "LGBM",
+   "feature_set": "ALL26_M4",
+   "confusion_matrix_identical_to_E5": true,
+   "argmax_equals_predict": true
+  },
+  {
+   "fold": "03-19",
+   "model": "RF",
+   "feature_set": "ALL26_M4",
+   "confusion_matrix_identical_to_E5": true,
+   "argmax_equals_predict": true
+  },
+  {
+   "fold": "03-19",
+   "model": "LGBM",
+   "feature_set": "ALL26",
+   "confusion_matrix_identical_to_E5": true,
+   "argmax_equals_predict": true
+  },
+  {
+   "fold": "03-19",
+   "model": "RF",
+   "feature_set": "ALL26",
+   "confusion_matrix_identical_to_E5": true,
+   "argmax_equals_predict": true
+  },
+  {
+   "fold": "03-20",
+   "model": "LGBM",
+   "feature_set": "ALL26_M4",
+   "confusion_matrix_identical_to_E5": true,
+   "argmax_equals_predict": true
+  },
+  {
+   "fold": "03-20",
+   "model": "RF",
+   "feature_set": "ALL26_M4",
+   "confusion_matrix_identical_to_E5": true,
+   "argmax_equals_predict": true
+  },
+  {
+   "fold": "03-20",
+   "model": "LGBM",
+   "feature_set": "ALL26",
+   "confusion_matrix_identical_to_E5": true,
+   "argmax_equals_predict": true
+  },
+  {
+   "fold": "03-20",
+   "model": "RF",
+   "feature_set": "ALL26",
+   "confusion_matrix_identical_to_E5": true,
+   "argmax_equals_predict": true
+  }
+ ],
+ "lgbm_portscan": {
+  "LGBM|ALL26_M4": {
+   "03-15": {
+    "n_portscan_test": 16648,
+    "assigned_to": {
+     "DoS": 0,
+     "Normal": 16624,
+     "PortScan": 24
+    },
+    "recall": 0.0014416146083613647,
+    "P(PortScan)_quantiles": {
+     "0.05": 0.0002164158187465791,
+     "0.25": 0.0020046302844127363,
+     "0.5": 0.003695491775759579,
+     "0.75": 0.00992556285049065,
+     "0.95": 0.021362885240693564
+    },
+    "P(Normal)_median": 0.9962525912951494,
+    "P(DoS)_median": 2.0158141999063782e-05,
+    "top_gain_features": {
+     "IN_BYTES": 0.2901,
+     "TCP_WIN_SCALE_IN": 0.2812,
+     "TCP_WIN_MSS_IN": 0.281,
+     "OUT_BYTES": 0.0742,
+     "TCP_FLAGS": 0.0507,
+     "L4_SRC_PORT": 0.008,
+     "L4_DST_PORT": 0.0064,
+     "TCP_WIN_MAX_IN": 0.0057
+    }
+   },
+   "03-16": {
+    "n_portscan_test": 17364,
+    "assigned_to": {
+     "DoS": 0,
+     "Normal": 17351,
+     "PortScan": 13
+    },
+    "recall": 0.0007486754204100438,
+    "P(PortScan)_quantiles": {
+     "0.05": 3.337387063605393e-05,
+     "0.25": 0.00022463825280389114,
+     "0.5": 0.0013853605347983176,
+     "0.75": 0.00427088501786249,
+     "0.95": 0.012631645379381008
+    },
+    "P(Normal)_median": 0.9984333751134116,
+    "P(DoS)_median": 8.436508392214036e-05,
+    "top_gain_features": {
+     "IN_BYTES": 0.2898,
+     "TCP_WIN_SCALE_IN": 0.2801,
+     "TCP_WIN_MSS_IN": 0.28,
+     "TCP_WIN_MIN_OUT": 0.0584,
+     "TCP_FLAGS": 0.0483,
+     "OUT_BYTES": 0.0159,
+     "L4_SRC_PORT": 0.0083,
+     "L4_DST_PORT": 0.0065
+    }
+   },
+   "03-19": {
+    "n_portscan_test": 4728,
+    "assigned_to": {
+     "DoS": 0,
+     "Normal": 4725,
+     "PortScan": 3
+    },
+    "recall": 0.0006345177664974619,
+    "P(PortScan)_quantiles": {
+     "0.05": 0.00034438604796316444,
+     "0.25": 0.0004853255461014638,
+     "0.5": 0.0013107156816435474,
+     "0.75": 0.012765133181189995,
+     "0.95": 0.03637361793904671
+    },
+    "P(Normal)_median": 0.9986079317139609,
+    "P(DoS)_median": 2.9114201580190927e-05,
+    "top_gain_features": {
+     "L4_SRC_PORT": 0.5966,
+     "FLOW_DURATION_MILLISECONDS": 0.3991,
+     "IN_BYTES": 0.0012,
+     "TCP_WIN_SCALE_IN": 0.0011,
+     "TCP_WIN_MSS_IN": 0.0011,
+     "TCP_WIN_MIN_OUT": 0.0003,
+     "L4_DST_PORT": 0.0003,
+     "TCP_FLAGS": 0.0002
+    }
+   },
+   "03-20": {
+    "n_portscan_test": 2896,
+    "assigned_to": {
+     "DoS": 0,
+     "Normal": 2893,
+     "PortScan": 3
+    },
+    "recall": 0.0010359116022099447,
+    "P(PortScan)_quantiles": {
+     "0.05": 0.003890976501888509,
+     "0.25": 0.010132951663259756,
+     "0.5": 0.019669961181024733,
+     "0.75": 0.024236162576732955,
+     "0.95": 0.04942274039040526
+    },
+    "P(Normal)_median": 0.9801445843767327,
+    "P(DoS)_median": 0.000182189993590117,
+    "top_gain_features": {
+     "IN_BYTES": 0.2896,
+     "TCP_WIN_SCALE_IN": 0.2793,
+     "TCP_WIN_MSS_IN": 0.278,
+     "TCP_WIN_MIN_OUT": 0.0667,
+     "TCP_FLAGS": 0.0479,
+     "OUT_BYTES": 0.0092,
+     "L4_SRC_PORT": 0.0076,
+     "L4_DST_PORT": 0.0067
+    }
+   }
+  },
+  "RF|ALL26_M4": {
+   "03-15": {
+    "n_portscan_test": 16648,
+    "assigned_to": {
+     "DoS": 0,
+     "Normal": 3,
+     "PortScan": 16645
+    },
+    "recall": 0.9998197981739548,
+    "P(PortScan)_quantiles": {
+     "0.05": 0.973798476971687,
+     "0.25": 0.9863400317378594,
+     "0.5": 0.9949493128343431,
+     "0.75": 0.997461267478855,
+     "0.95": 0.9976099243256248
+    },
+    "P(Normal)_median": 0.005050687165656573,
+    "P(DoS)_median": 0.0
+   },
+   "03-16": {
+    "n_portscan_test": 17364,
+    "assigned_to": {
+     "DoS": 0,
+     "Normal": 1,
+     "PortScan": 17363
+    },
+    "recall": 0.9999424095830454,
+    "P(PortScan)_quantiles": {
+     "0.05": 0.6387351066328091,
+     "0.25": 0.72220999633914,
+     "0.5": 0.7567202126731627,
+     "0.75": 0.9973217165896522,
+     "0.95": 0.9975961530932276
+    },
+    "P(Normal)_median": 0.24327978732683742,
+    "P(DoS)_median": 0.0
+   },
+   "03-19": {
+    "n_portscan_test": 4728,
+    "assigned_to": {
+     "DoS": 0,
+     "Normal": 2312,
+     "PortScan": 2416
+    },
+    "recall": 0.5109983079526227,
+    "P(PortScan)_quantiles": {
+     "0.05": 0.17935925863648158,
+     "0.25": 0.25930028492987295,
+     "0.5": 0.9712789795011123,
+     "0.75": 0.9976940911488691,
+     "0.95": 0.9977968298289926
+    },
+    "P(Normal)_median": 0.02872102049888771,
+    "P(DoS)_median": 0.0
+   },
+   "03-20": {
+    "n_portscan_test": 2896,
+    "assigned_to": {
+     "DoS": 0,
+     "Normal": 0,
+     "PortScan": 2896
+    },
+    "recall": 1.0,
+    "P(PortScan)_quantiles": {
+     "0.05": 0.9548582109806891,
+     "0.25": 0.9574336261285827,
+     "0.5": 0.9958909015807709,
+     "0.75": 0.9972955989065568,
+     "0.95": 0.9973544854293123
+    },
+    "P(Normal)_median": 0.004109098419229313,
+    "P(DoS)_median": 0.0
+   }
+  },
+  "LGBM|ALL26": {
+   "03-15": {
+    "n_portscan_test": 16648,
+    "assigned_to": {
+     "DoS": 0,
+     "Normal": 16648,
+     "PortScan": 0
+    },
+    "recall": 0.0,
+    "P(PortScan)_quantiles": {
+     "0.05": 3.1231100694689845e-08,
+     "0.25": 6.174720091476275e-08,
+     "0.5": 6.944059128349449e-07,
+     "0.75": 6.944059130081679e-07,
+     "0.95": 9.218226891991347e-07
+    },
+    "P(Normal)_median": 0.9999976395260147,
+    "P(DoS)_median": 1.5927511694869006e-06
+   },
+   "03-16": {
+    "n_portscan_test": 17364,
+    "assigned_to": {
+     "DoS": 0,
+     "Normal": 17364,
+     "PortScan": 0
+    },
+    "recall": 0.0,
+    "P(PortScan)_quantiles": {
+     "0.05": 2.348546841114776e-06,
+     "0.25": 6.736111086384999e-06,
+     "0.5": 0.0006121965223001293,
+     "0.75": 0.0007815246419005507,
+     "0.95": 0.001563740423967978
+    },
+    "P(Normal)_median": 0.9993834941655743,
+    "P(DoS)_median": 4.449195635793308e-06
+   },
+   "03-19": {
+    "n_portscan_test": 4728,
+    "assigned_to": {
+     "DoS": 0,
+     "Normal": 4728,
+     "PortScan": 0
+    },
+    "recall": 0.0,
+    "P(PortScan)_quantiles": {
+     "0.05": 1.2682333382610481e-06,
+     "0.25": 2.3195912911160143e-06,
+     "0.5": 5.623227567005417e-06,
+     "0.75": 1.1488162789694874e-05,
+     "0.95": 2.5049475151814463e-05
+    },
+    "P(Normal)_median": 0.9999897141929026,
+    "P(DoS)_median": 2.7923992923784176e-06
+   },
+   "03-20": {
+    "n_portscan_test": 2896,
+    "assigned_to": {
+     "DoS": 0,
+     "Normal": 2896,
+     "PortScan": 0
+    },
+    "recall": 0.0,
+    "P(PortScan)_quantiles": {
+     "0.05": 8.793014734188369e-06,
+     "0.25": 3.067308694292088e-05,
+     "0.5": 0.00015403510251006276,
+     "0.75": 0.00028332265344501275,
+     "0.95": 0.00028332265344501275
+    },
+    "P(Normal)_median": 0.9998231202097675,
+    "P(DoS)_median": 2.2844687722555197e-05
+   }
+  },
+  "RF|ALL26": {
+   "03-15": {
+    "n_portscan_test": 16648,
+    "assigned_to": {
+     "DoS": 0,
+     "Normal": 16648,
+     "PortScan": 0
+    },
+    "recall": 0.0,
+    "P(PortScan)_quantiles": {
+     "0.05": 0.03988278590032148,
+     "0.25": 0.03988278590032148,
+     "0.5": 0.05974827602310025,
+     "0.75": 0.05986780056269923,
+     "0.95": 0.0598910647913359
+    },
+    "P(Normal)_median": 0.9402517239768997,
+    "P(DoS)_median": 0.0
+   },
+   "03-16": {
+    "n_portscan_test": 17364,
+    "assigned_to": {
+     "DoS": 0,
+     "Normal": 17364,
+     "PortScan": 0
+    },
+    "recall": 0.0,
+    "P(PortScan)_quantiles": {
+     "0.05": 0.2986950008019255,
+     "0.25": 0.3217530283708448,
+     "0.5": 0.3417530283708448,
+     "0.75": 0.4760490661118695,
+     "0.95": 0.4954748015237418
+    },
+    "P(Normal)_median": 0.6582469716291551,
+    "P(DoS)_median": 0.0
+   },
+   "03-19": {
+    "n_portscan_test": 4728,
+    "assigned_to": {
+     "DoS": 0,
+     "Normal": 4728,
+     "PortScan": 0
+    },
+    "recall": 0.0,
+    "P(PortScan)_quantiles": {
+     "0.05": 0.017890510386304896,
+     "0.25": 0.03946501987308497,
+     "0.5": 0.09717688195573765,
+     "0.75": 0.1789463566532014,
+     "0.95": 0.19925729161670463
+    },
+    "P(Normal)_median": 0.9028231180442624,
+    "P(DoS)_median": 0.0
+   },
+   "03-20": {
+    "n_portscan_test": 2896,
+    "assigned_to": {
+     "DoS": 0,
+     "Normal": 2896,
+     "PortScan": 0
+    },
+    "recall": 0.0,
+    "P(PortScan)_quantiles": {
+     "0.05": 0.019942454056060887,
+     "0.25": 0.019942454056060887,
+     "0.5": 0.019942454056060887,
+     "0.75": 0.019942454056060887,
+     "0.95": 0.037846944857152766
+    },
+    "P(Normal)_median": 0.980057545943939,
+    "P(DoS)_median": 0.0
+   }
+  },
+  "feature_comparison": {
+   "03-19": {
+    "L4_SRC_PORT": {
+     "test_PS_median": 37914.0,
+     "train_PS_median": 54730.0,
+     "train_Normal_median": 49943.0,
+     "frac_test_PS_within_train_PS_range": 1.0
+    },
+    "L4_DST_PORT": {
+     "test_PS_median": 34144.5,
+     "train_PS_median": 32719.0,
+     "train_Normal_median": 80.0,
+     "frac_test_PS_within_train_PS_range": 0.9997884940778342
+    },
+    "TCP_WIN_MAX_IN": {
+     "test_PS_median": 1024.0,
+     "train_PS_median": 1024.0,
+     "train_Normal_median": 0.0,
+     "frac_test_PS_within_train_PS_range": 1.0
+    },
+    "TCP_FLAGS": {
+     "test_PS_median": 22.0,
+     "train_PS_median": 22.0,
+     "train_Normal_median": 0.0,
+     "frac_test_PS_within_train_PS_range": 1.0
+    },
+    "IN_BYTES": {
+     "test_PS_median": 44.0,
+     "train_PS_median": 44.0,
+     "train_Normal_median": 124.0,
+     "frac_test_PS_within_train_PS_range": 0.9997884940778342
+    },
+    "FLOW_DURATION_MILLISECONDS": {
+     "test_PS_median": 0.0,
+     "train_PS_median": 0.0,
+     "train_Normal_median": 27.0,
+     "frac_test_PS_within_train_PS_range": 0.9993654822335025
+    }
+   },
+   "03-20": {
+    "L4_SRC_PORT": {
+     "test_PS_median": 55791.0,
+     "train_PS_median": 47460.0,
+     "train_Normal_median": 49885.0,
+     "frac_test_PS_within_train_PS_range": 1.0
+    },
+    "L4_DST_PORT": {
+     "test_PS_median": 33570.5,
+     "train_PS_median": 32852.5,
+     "train_Normal_median": 80.0,
+     "frac_test_PS_within_train_PS_range": 1.0
+    },
+    "TCP_WIN_MAX_IN": {
+     "test_PS_median": 1024.0,
+     "train_PS_median": 1024.0,
+     "train_Normal_median": 0.0,
+     "frac_test_PS_within_train_PS_range": 1.0
+    },
+    "TCP_FLAGS": {
+     "test_PS_median": 22.0,
+     "train_PS_median": 22.0,
+     "train_Normal_median": 0.0,
+     "frac_test_PS_within_train_PS_range": 1.0
+    },
+    "IN_BYTES": {
+     "test_PS_median": 44.0,
+     "train_PS_median": 44.0,
+     "train_Normal_median": 124.0,
+     "frac_test_PS_within_train_PS_range": 1.0
+    },
+    "FLOW_DURATION_MILLISECONDS": {
+     "test_PS_median": 0.0,
+     "train_PS_median": 0.0,
+     "train_Normal_median": 27.0,
+     "frac_test_PS_within_train_PS_range": 1.0
+    }
+   }
+  }
+ },
+ "rf_dos_0315": {
+  "ALL26_M4": {
+   "n": 516,
+   "assigned_to": {
+    "DoS": 0,
+    "Normal": 516,
+    "PortScan": 0
+   },
+   "P(DoS)_quantiles": {
+    "0.05": 0.0,
+    "0.5": 0.0,
+    "0.95": 0.0
+   },
+   "P(Normal)_median": 1.0
+  },
+  "ALL26": {
+   "n": 516,
+   "assigned_to": {
+    "DoS": 0,
+    "Normal": 516,
+    "PortScan": 0
+   },
+   "P(DoS)_quantiles": {
+    "0.05": 0.0,
+    "0.5": 0.0,
+    "0.95": 0.0
+   },
+   "P(Normal)_median": 1.0
+  },
+  "frac_0315_DoS_vectors_identical_to_a_train_Normal_vector_M4": 0.0,
+  "ks_0315_DoS_vs_other_eligible_DoS": {
+   "FLOW_DURATION_MILLISECONDS": 0.553,
+   "TCP_WIN_MSS_IN": 0.213,
+   "TCP_WIN_MAX_IN": 0.213,
+   "TCP_WIN_MIN_IN": 0.213,
+   "TCP_WIN_MIN_OUT": 1.0,
+   "PROTOCOL": 0.0,
+   "TCP_WIN_MAX_OUT": 1.0,
+   "TCP_FLAGS": 1.0,
+   "TCP_WIN_SCALE_OUT": 0.787,
+   "TCP_WIN_SCALE_IN": 0.213,
+   "SRC_TOS": 0.0,
+   "DST_TOS": 0.0,
+   "L4_SRC_PORT": 0.044,
+   "L4_DST_PORT": 0.0,
+   "MIN_IP_PKT_LEN": 0.0,
+   "MAX_IP_PKT_LEN": 0.0,
+   "TOTAL_PKTS_EXP": 0.0,
+   "TOTAL_BYTES_EXP": 0.0,
+   "IN_BYTES": 1.0,
+   "IN_PKTS": 0.578,
+   "OUT_BYTES": 1.0,
+   "OUT_PKTS": 1.0
+  }
+ },
+ "ks_shift": {
+  "03-15": {
+   "DoS": {
+    "n_train": 50831,
+    "n_test": 516,
+    "top_KS": {
+     "TCP_WIN_MIN_OUT": 1.0,
+     "TCP_WIN_MAX_OUT": 1.0,
+     "TCP_FLAGS": 1.0,
+     "IN_BYTES": 1.0,
+     "OUT_BYTES": 1.0,
+     "OUT_PKTS": 1.0
+    },
+    "median_KS_all_features": 0.213
+   },
+   "Normal": {
+    "n_train": 137537,
+    "n_test": 13221,
+    "top_KS": {
+     "DST_TOS": 0.145,
+     "FLOW_DURATION_MILLISECONDS": 0.108,
+     "TCP_WIN_MIN_OUT": 0.061,
+     "TCP_WIN_MAX_OUT": 0.061,
+     "TCP_FLAGS": 0.058,
+     "OUT_BYTES": 0.057
+    },
+    "median_KS_all_features": 0.04
+   },
+   "PortScan": {
+    "n_train": 24990,
+    "n_test": 16648,
+    "top_KS": {
+     "L4_SRC_PORT": 0.499,
+     "TCP_FLAGS": 0.099,
+     "OUT_BYTES": 0.099,
+     "OUT_PKTS": 0.099,
+     "FLOW_DURATION_MILLISECONDS": 0.051,
+     "L4_DST_PORT": 0.031
+    },
+    "median_KS_all_features": 0.0
+   }
+  },
+  "03-16": {
+   "DoS": {
+    "n_train": 51130,
+    "n_test": 217,
+    "top_KS": {
+     "FLOW_DURATION_MILLISECONDS": 0.323,
+     "IN_BYTES": 0.309,
+     "IN_PKTS": 0.309,
+     "L4_SRC_PORT": 0.118,
+     "TCP_WIN_MIN_OUT": 0.01,
+     "TCP_WIN_MAX_OUT": 0.01
+    },
+    "median_KS_all_features": 0.002
+   },
+   "Normal": {
+    "n_train": 136271,
+    "n_test": 14487,
+    "top_KS": {
+     "L4_SRC_PORT": 0.073,
+     "TCP_WIN_SCALE_IN": 0.032,
+     "SRC_TOS": 0.029,
+     "IN_BYTES": 0.027,
+     "PROTOCOL": 0.024,
+     "OUT_BYTES": 0.024
+    },
+    "median_KS_all_features": 0.016
+   },
+   "PortScan": {
+    "n_train": 24274,
+    "n_test": 17364,
+    "top_KS": {
+     "L4_SRC_PORT": 0.569,
+     "TCP_FLAGS": 0.068,
+     "OUT_BYTES": 0.068,
+     "OUT_PKTS": 0.068,
+     "FLOW_DURATION_MILLISECONDS": 0.045,
+     "L4_DST_PORT": 0.013
+    },
+    "median_KS_all_features": 0.0
+   }
+  },
+  "03-19": {
+   "DoS": {
+    "n_train": 38253,
+    "n_test": 13094,
+    "top_KS": {
+     "TCP_WIN_MIN_OUT": 0.013,
+     "TCP_WIN_MAX_OUT": 0.013,
+     "TCP_FLAGS": 0.013,
+     "IN_BYTES": 0.013,
+     "OUT_BYTES": 0.013,
+     "OUT_PKTS": 0.013
+    },
+    "median_KS_all_features": 0.003
+   },
+   "Normal": {
+    "n_train": 133896,
+    "n_test": 16862,
+    "top_KS": {
+     "L4_SRC_PORT": 0.113,
+     "FLOW_DURATION_MILLISECONDS": 0.09,
+     "OUT_BYTES": 0.06,
+     "OUT_PKTS": 0.055,
+     "TCP_WIN_MIN_OUT": 0.048,
+     "TCP_WIN_MAX_OUT": 0.048
+    },
+    "median_KS_all_features": 0.037
+   },
+   "PortScan": {
+    "n_train": 36910,
+    "n_test": 4728,
+    "top_KS": {
+     "L4_SRC_PORT": 0.577,
+     "L4_DST_PORT": 0.039,
+     "TCP_FLAGS": 0.039,
+     "OUT_BYTES": 0.039,
+     "OUT_PKTS": 0.039,
+     "FLOW_DURATION_MILLISECONDS": 0.014
+    },
+    "median_KS_all_features": 0.001
+   }
+  },
+  "03-20": {
+   "DoS": {
+    "n_train": 39548,
+    "n_test": 11799,
+    "top_KS": {
+     "TCP_WIN_MIN_OUT": 0.013,
+     "TCP_WIN_MAX_OUT": 0.013,
+     "TCP_FLAGS": 0.013,
+     "IN_BYTES": 0.013,
+     "OUT_BYTES": 0.013,
+     "OUT_PKTS": 0.013
+    },
+    "median_KS_all_features": 0.003
+   },
+   "Normal": {
+    "n_train": 140560,
+    "n_test": 10198,
+    "top_KS": {
+     "FLOW_DURATION_MILLISECONDS": 0.166,
+     "L4_SRC_PORT": 0.122,
+     "OUT_BYTES": 0.121,
+     "OUT_PKTS": 0.111,
+     "TCP_WIN_MIN_OUT": 0.108,
+     "TCP_WIN_MAX_OUT": 0.108
+    },
+    "median_KS_all_features": 0.068
+   },
+   "PortScan": {
+    "n_train": 38742,
+    "n_test": 2896,
+    "top_KS": {
+     "L4_SRC_PORT": 0.584,
+     "TCP_FLAGS": 0.052,
+     "OUT_BYTES": 0.052,
+     "OUT_PKTS": 0.052,
+     "L4_DST_PORT": 0.034,
+     "FLOW_DURATION_MILLISECONDS": 0.003
+    },
+    "median_KS_all_features": 0.0
+   }
+  }
+ }
+}

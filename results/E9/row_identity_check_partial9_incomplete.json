@@ -1,0 +1,14 @@
+{
+ "explained_rows_identical_to_E6_M4": {
+  "random|RF|0": true,
+  "random|LGBM|0": true,
+  "random|RF|1": true,
+  "random|LGBM|1": true,
+  "random|RF|2": true,
+  "random|LGBM|2": true,
+  "fold|RF|0": true,
+  "fold|LGBM|0": true,
+  "fold|RF|1": true
+ },
+ "all": true
+}

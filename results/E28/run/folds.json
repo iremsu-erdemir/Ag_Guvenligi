@@ -1,0 +1,242 @@
+[
+ {
+  "fold": "03-15",
+  "n_train": 213358,
+  "n_test": 30385,
+  "train_counts": {
+   "Denial of Service": 50831,
+   "None": 137537,
+   "Port Scanning": 24990
+  },
+  "test_counts": {
+   "Denial of Service": 516,
+   "None": 13221,
+   "Port Scanning": 16648
+  },
+  "train_files": [
+   "dos-03-16-2022-13-45-18.csv",
+   "dos-03-17-2022-16-22-53.csv",
+   "dos-03-18-2022-19-27-05.csv",
+   "dos-03-19-2022-20-01-53.csv",
+   "dos-03-20-2022-14-27-54.csv",
+   "normal-03-16-2022-13-44-27.csv",
+   "normal-03-17-2022-16-21-30.csv",
+   "normal-03-18-2022-19-17-31.csv",
+   "normal-03-18-2022-19-25-48.csv",
+   "normal-03-19-2022-20-01-16.csv",
+   "normal-03-20-2022-14-27-30.csv",
+   "portscanning-03-16-2022-13-44-50.csv",
+   "portscanning-03-17-2022-16-22-53.csv",
+   "portscanning-03-19-2022-20-01-45.csv",
+   "portscanning-03-20-2022-14-27-49.csv"
+  ],
+  "test_files": [
+   "dos-03-15-2022-15-44-32.csv",
+   "normal-03-15-2022-15-43-44.csv",
+   "portscanning-03-15-2022-15-44-06.csv"
+  ],
+  "classes_missing_in_train": [],
+  "eligible_for_main_summary": true,
+  "test_rows_sha": "945e7b4fd2bdc3af"
+ },
+ {
+  "fold": "03-16",
+  "n_train": 211675,
+  "n_test": 32068,
+  "train_counts": {
+   "Denial of Service": 51130,
+   "None": 136271,
+   "Port Scanning": 24274
+  },
+  "test_counts": {
+   "Denial of Service": 217,
+   "None": 14487,
+   "Port Scanning": 17364
+  },
+  "train_files": [
+   "dos-03-15-2022-15-44-32.csv",
+   "dos-03-17-2022-16-22-53.csv",
+   "dos-03-18-2022-19-27-05.csv",
+   "dos-03-19-2022-20-01-53.csv",
+   "dos-03-20-2022-14-27-54.csv",
+   "normal-03-15-2022-15-43-44.csv",
+   "normal-03-17-2022-16-21-30.csv",
+   "normal-03-18-2022-19-17-31.csv",
+   "normal-03-18-2022-19-25-48.csv",
+   "normal-03-19-2022-20-01-16.csv",
+   "normal-03-20-2022-14-27-30.csv",
+   "portscanning-03-15-2022-15-44-06.csv",
+   "portscanning-03-17-2022-16-22-53.csv",
+   "portscanning-03-19-2022-20-01-45.csv",
+   "portscanning-03-20-2022-14-27-49.csv"
+  ],
+  "test_files": [
+   "dos-03-16-2022-13-45-18.csv",
+   "normal-03-16-2022-13-44-27.csv",
+   "portscanning-03-16-2022-13-44-50.csv"
+  ],
+  "classes_missing_in_train": [],
+  "eligible_for_main_summary": true,
+  "test_rows_sha": "f10bef6988491407"
+ },
+ {
+  "fold": "03-17",
+  "n_train": 186086,
+  "n_test": 57657,
+  "train_counts": {
+   "Denial of Service": 38675,
+   "None": 105775,
+   "Port Scanning": 41636
+  },
+  "test_counts": {
+   "Denial of Service": 12672,
+   "None": 44983,
+   "Port Scanning": 2
+  },
+  "train_files": [
+   "dos-03-15-2022-15-44-32.csv",
+   "dos-03-16-2022-13-45-18.csv",
+   "dos-03-18-2022-19-27-05.csv",
+   "dos-03-19-2022-20-01-53.csv",
+   "dos-03-20-2022-14-27-54.csv",
+   "normal-03-15-2022-15-43-44.csv",
+   "normal-03-16-2022-13-44-27.csv",
+   "normal-03-18-2022-19-17-31.csv",
+   "normal-03-18-2022-19-25-48.csv",
+   "normal-03-19-2022-20-01-16.csv",
+   "normal-03-20-2022-14-27-30.csv",
+   "portscanning-03-15-2022-15-44-06.csv",
+   "portscanning-03-16-2022-13-44-50.csv",
+   "portscanning-03-19-2022-20-01-45.csv",
+   "portscanning-03-20-2022-14-27-49.csv"
+  ],
+  "test_files": [
+   "dos-03-17-2022-16-22-53.csv",
+   "normal-03-17-2022-16-21-30.csv",
+   "portscanning-03-17-2022-16-22-53.csv"
+  ],
+  "classes_missing_in_train": [],
+  "eligible_for_main_summary": false,
+  "test_rows_sha": "bde897d5eea766fe"
+ },
+ {
+  "fold": "03-18",
+  "n_train": 179687,
+  "n_test": 64056,
+  "train_counts": {
+   "Denial of Service": 38298,
+   "None": 99751,
+   "Port Scanning": 41638
+  },
+  "test_counts": {
+   "Denial of Service": 13049,
+   "None": 51007,
+   "Port Scanning": 0
+  },
+  "train_files": [
+   "dos-03-15-2022-15-44-32.csv",
+   "dos-03-16-2022-13-45-18.csv",
+   "dos-03-17-2022-16-22-53.csv",
+   "dos-03-19-2022-20-01-53.csv",
+   "dos-03-20-2022-14-27-54.csv",
+   "normal-03-15-2022-15-43-44.csv",
+   "normal-03-16-2022-13-44-27.csv",
+   "normal-03-17-2022-16-21-30.csv",
+   "normal-03-19-2022-20-01-16.csv",
+   "normal-03-20-2022-14-27-30.csv",
+   "portscanning-03-15-2022-15-44-06.csv",
+   "portscanning-03-16-2022-13-44-50.csv",
+   "portscanning-03-17-2022-16-22-53.csv",
+   "portscanning-03-19-2022-20-01-45.csv",
+   "portscanning-03-20-2022-14-27-49.csv"
+  ],
+  "test_files": [
+   "dos-03-18-2022-19-27-05.csv",
+   "normal-03-18-2022-19-17-31.csv",
+   "normal-03-18-2022-19-25-48.csv"
+  ],
+  "classes_missing_in_train": [],
+  "eligible_for_main_summary": false,
+  "test_rows_sha": "a211d6d7651c7b9b"
+ },
+ {
+  "fold": "03-19",
+  "n_train": 209059,
+  "n_test": 34684,
+  "train_counts": {
+   "Denial of Service": 38253,
+   "None": 133896,
+   "Port Scanning": 36910
+  },
+  "test_counts": {
+   "Denial of Service": 13094,
+   "None": 16862,
+   "Port Scanning": 4728
+  },
+  "train_files": [
+   "dos-03-15-2022-15-44-32.csv",
+   "dos-03-16-2022-13-45-18.csv",
+   "dos-03-17-2022-16-22-53.csv",
+   "dos-03-18-2022-19-27-05.csv",
+   "dos-03-20-2022-14-27-54.csv",
+   "normal-03-15-2022-15-43-44.csv",
+   "normal-03-16-2022-13-44-27.csv",
+   "normal-03-17-2022-16-21-30.csv",
+   "normal-03-18-2022-19-17-31.csv",
+   "normal-03-18-2022-19-25-48.csv",
+   "normal-03-20-2022-14-27-30.csv",
+   "portscanning-03-15-2022-15-44-06.csv",
+   "portscanning-03-16-2022-13-44-50.csv",
+   "portscanning-03-17-2022-16-22-53.csv",
+   "portscanning-03-20-2022-14-27-49.csv"
+  ],
+  "test_files": [
+   "dos-03-19-2022-20-01-53.csv",
+   "normal-03-19-2022-20-01-16.csv",
+   "portscanning-03-19-2022-20-01-45.csv"
+  ],
+  "classes_missing_in_train": [],
+  "eligible_for_main_summary": true,
+  "test_rows_sha": "e01d4be744163237"
+ },
+ {
+  "fold": "03-20",
+  "n_train": 218850,
+  "n_test": 24893,
+  "train_counts": {
+   "Denial of Service": 39548,
+   "None": 140560,
+   "Port Scanning": 38742
+  },
+  "test_counts": {
+   "Denial of Service": 11799,
+   "None": 10198,
+   "Port Scanning": 2896
+  },
+  "train_files": [
+   "dos-03-15-2022-15-44-32.csv",
+   "dos-03-16-2022-13-45-18.csv",
+   "dos-03-17-2022-16-22-53.csv",
+   "dos-03-18-2022-19-27-05.csv",
+   "dos-03-19-2022-20-01-53.csv",
+   "normal-03-15-2022-15-43-44.csv",
+   "normal-03-16-2022-13-44-27.csv",
+   "normal-03-17-2022-16-21-30.csv",
+   "normal-03-18-2022-19-17-31.csv",
+   "normal-03-18-2022-19-25-48.csv",
+   "normal-03-19-2022-20-01-16.csv",
+   "portscanning-03-15-2022-15-44-06.csv",
+   "portscanning-03-16-2022-13-44-50.csv",
+   "portscanning-03-17-2022-16-22-53.csv",
+   "portscanning-03-19-2022-20-01-45.csv"
+  ],
+  "test_files": [
+   "dos-03-20-2022-14-27-54.csv",
+   "normal-03-20-2022-14-27-30.csv",
+   "portscanning-03-20-2022-14-27-49.csv"
+  ],
+  "classes_missing_in_train": [],
+  "eligible_for_main_summary": true,
+  "test_rows_sha": "850885a3c3fb4ba7"
+ }
+]

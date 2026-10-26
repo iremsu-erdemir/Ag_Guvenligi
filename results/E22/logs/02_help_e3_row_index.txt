@@ -1,0 +1,15 @@
+usage: e3_row_index.py [-h] [--idx-dir IDX_DIR] [--dup-dir DUP_DIR]
+                       [--audit-dir AUDIT_DIR]
+
+Row hashes and duplicate flags on the full data. Without options the outputs
+go to the original locations (unchanged behaviour).
+
+options:
+  -h, --help            show this help message and exit
+  --idx-dir IDX_DIR     new/empty dir for <file>.hash.npy and .fid.npy
+                        (default data/interim/row_index_v1)
+  --dup-dir DUP_DIR     new/empty dir for <file>.dup.npy (default
+                        data/interim/dedup_v1)
+  --audit-dir AUDIT_DIR
+                        new/empty dir for e3_duplicates.json (default
+                        results/data_audit)

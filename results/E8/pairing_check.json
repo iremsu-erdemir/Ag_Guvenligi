@@ -1,0 +1,9 @@
+{
+ "random_test_split_identical_to_E7": true,
+ "fold_test_rows_identical_to_E7": true,
+ "fold_eligibility_identical_to_E7": true,
+ "n_new_runs": {
+  "random": 20,
+  "fold": 120
+ }
+}

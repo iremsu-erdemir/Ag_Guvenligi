@@ -1,0 +1,70 @@
+--- src/xai_ids_audit/e3_row_index.py
++++ results/E22/sandbox/xai_ids_audit_e22/e3_row_index.py
+@@ -29,7 +29,8 @@
+ import numpy as np
+ import pandas as pd
+ 
+-from .paths import AUTHOR_FILES, DATA_INTERIM, DATA_RAW, RESULTS
++from xai_ids_audit_e22._e22_safe import guard as _e22_guard, prepare_out_dir as _e22_prepare_out_dir
++from xai_ids_audit.paths import AUTHOR_FILES, DATA_INTERIM, DATA_RAW, RESULTS
+ 
+ COMMON_COLS = ['FLOW_ID', 'PROTOCOL_MAP', 'L4_SRC_PORT', 'IPV4_SRC_ADDR', 'L4_DST_PORT',
+                'IPV4_DST_ADDR', 'FIRST_SWITCHED', 'FLOW_DURATION_MILLISECONDS', 'LAST_SWITCHED',
+@@ -40,6 +41,8 @@
+                'OUT_PKTS', 'ALERT', 'ANALYSIS_TIMESTAMP']
+ IDX_DIR = DATA_INTERIM / "row_index_v1"
+ DUP_DIR = DATA_INTERIM / "dedup_v1"
++AUDIT_DIR = RESULTS / "data_audit"
++_SAFE = False
+ NBUCKET = 16
+ 
+ 
+@@ -65,12 +68,27 @@
+             assert fid.min() >= 0 and fid.max() < 2**32
+             fs.append(fid.astype(np.uint32))
+     h, fid = np.concatenate(hs), np.concatenate(fs)
+-    np.save(hp, h)
+-    np.save(fp, fid)
++    np.save(_e22_guard(hp, _SAFE), h)
++    np.save(_e22_guard(fp, _SAFE), fid)
+     return h, fid
+ 
+ 
+-def main():
++def main(argv=None):
++    global IDX_DIR, DUP_DIR, AUDIT_DIR, _SAFE
++    import argparse
++    ap = argparse.ArgumentParser(description="Row hashes and duplicate flags on the full data. Without options the "
++                                 "outputs go to the original locations (unchanged behaviour).")
++    ap.add_argument("--idx-dir", help="new/empty dir for <file>.hash.npy and .fid.npy (default data/interim/row_index_v1)")
++    ap.add_argument("--dup-dir", help="new/empty dir for <file>.dup.npy (default data/interim/dedup_v1)")
++    ap.add_argument("--audit-dir", help="new/empty dir for e3_duplicates.json (default results/data_audit)")
++    a = ap.parse_args(argv)
++    given = [a.idx_dir, a.dup_dir, a.audit_dir]
++    if any(given) and not all(given):
++        raise SystemExit("give --idx-dir, --dup-dir and --audit-dir together (no mixing with original locations)")
++    _SAFE = all(given)
++    if _SAFE:
++        IDX_DIR, DUP_DIR, AUDIT_DIR = (_e22_prepare_out_dir(a.idx_dir), _e22_prepare_out_dir(a.dup_dir),
++                                       _e22_prepare_out_dir(a.audit_dir))
+     IDX_DIR.mkdir(parents=True, exist_ok=True)
+     DUP_DIR.mkdir(parents=True, exist_ok=True)
+     t0 = time.time()
+@@ -119,7 +137,7 @@
+     total = sum(v["rows"] for v in per_file.values())
+     ndup = int(sum(d.sum() for d in dup.values()))
+     for f in AUTHOR_FILES:
+-        np.save(DUP_DIR / f"{f}.dup.npy", dup[f])
++        np.save(_e22_guard(DUP_DIR / f"{f}.dup.npy", _SAFE), dup[f])
+         per_file[f]["duplicate_rows_removed"] = int(dup[f].sum())
+         per_file[f]["rows_after_dedup"] = per_file[f]["rows"] - int(dup[f].sum())
+     pairs = [{"first_occurrence_in": AUTHOR_FILES[a], "duplicate_in": AUTHOR_FILES[b],
+@@ -133,7 +151,7 @@
+            "total_rows": total, "duplicate_rows": ndup, "rows_after_dedup": total - ndup,
+            "per_file": per_file, "duplicate_pairs": pairs,
+            "seconds": round(time.time() - t0, 1)}
+-    (RESULTS / "data_audit" / "e3_duplicates.json").write_text(json.dumps(out, indent=1))
++    _e22_guard(AUDIT_DIR / "e3_duplicates.json", _SAFE).write_text(json.dumps(out, indent=1))
+     print(json.dumps({k: out[k] for k in ("total_rows", "duplicate_rows", "rows_after_dedup",
+                                           "flow_id_mismatch_among_hash_duplicates")}))
+     for p in pairs:

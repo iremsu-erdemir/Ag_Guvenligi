@@ -1,0 +1,72 @@
+--- src/xai_ids_audit/e8_summarize.py
++++ results/E22/sandbox/xai_ids_audit_e22/e8_summarize.py
+@@ -14,8 +14,9 @@
+ import numpy as np
+ import pandas as pd
+ 
+-from .e7_summarize import CLS, SH, f, jl, rows_from
+-from .paths import RESULTS
++from xai_ids_audit.e7_summarize import CLS, SH, f, jl, rows_from
++from xai_ids_audit_e22._e22_safe import guard as _e22_guard, prepare_out_dir as _e22_prepare_out_dir
++from xai_ids_audit.paths import RESULTS
+ 
+ E7, E8 = RESULTS / "E7", RESULTS / "E8"
+ CONDS = ["ALL26_M4", "ALL26_M5_SRC", "ALL26_M5_DST", "ALL26_M6"]
+@@ -23,7 +24,18 @@
+ LABEL = {"ALL26_M4": "M4 (ref)", "ALL26_M5_SRC": "M4−SRC", "ALL26_M5_DST": "M4−DST", "ALL26_M6": "M4−both (ref, E7)"}
+ 
+ 
+-def main():
++_SAFE = False
++
++
++def main(argv=None):
++    global _SAFE
++    import argparse
++    _ap = argparse.ArgumentParser(description="E8 summary. Without --out-dir the outputs go to the original location "
++                                  "(unchanged behaviour).")
++    _ap.add_argument("--out-dir", help="new or empty directory for the outputs; existing files are never overwritten")
++    _a = _ap.parse_args(argv)
++    _SAFE = _a.out_dir is not None
++    OUTD = _e22_prepare_out_dir(_a.out_dir) if _SAFE else E8
+     r7, r8 = jl(E7 / "random" / "runs.jsonl"), jl(E8 / "random" / "runs.jsonl")
+     f7, f8 = jl(E7 / "fold" / "runs.jsonl"), jl(E8 / "fold" / "runs.jsonl")
+     folds7 = {x["fold"]: x for x in json.loads((E7 / "fold" / "folds.json").read_text())}
+@@ -33,7 +45,7 @@
+            "fold_test_rows_identical_to_E7": all(folds8[k]["test_rows_sha"] == folds7[k]["test_rows_sha"] for k in folds7),
+            "fold_eligibility_identical_to_E7": all(folds8[k]["eligible_for_main_summary"] == folds7[k]["eligible_for_main_summary"] for k in folds7),
+            "n_new_runs": {"random": len(r8), "fold": len(f8)}}
+-    (E8 / "pairing_check.json").write_text(json.dumps(chk, indent=1))
++    _e22_guard(OUTD / "pairing_check.json", _SAFE).write_text(json.dumps(chk, indent=1))
+     assert chk["random_test_split_identical_to_E7"] and chk["fold_test_rows_identical_to_E7"], chk
+ 
+     keep = lambda rs: [r for r in rs if r["feature_set"] in ("ALL26_M4", "ALL26_M6")]
+@@ -41,8 +53,8 @@
+     fld = pd.concat([rows_from(keep(f7), "fold"), rows_from(f8, "fold")], ignore_index=True)
+     for df in (rnd, fld):
+         df["FA_Normal"] = 1 - df["R_Normal"].astype(float)
+-    rnd.drop(columns="cm").to_csv(E8 / "per_run_random.csv", index=False)
+-    fld.drop(columns="cm").to_csv(E8 / "per_run_fold.csv", index=False)
++    rnd.drop(columns="cm").to_csv(_e22_guard(OUTD / "per_run_random.csv", _SAFE), index=False)
++    fld.drop(columns="cm").to_csv(_e22_guard(OUTD / "per_run_fold.csv", _SAFE), index=False)
+     elig = [k for k in sorted(folds8) if folds8[k]["eligible_for_main_summary"]]
+ 
+     metrics = ["macro_f1", "R_PortScan", "R_DoS", "FA_Normal", "mcc"]
+@@ -60,7 +72,7 @@
+                                  "mean": d.mean(), "min": d.min(), "max": d.max(),
+                                  "n_pos": int((d > 0).sum()), "n_neg": int((d < 0).sum())})
+     pdf = pd.DataFrame(prow)
+-    pdf.to_csv(E8 / "paired_diffs.csv", index=False)
++    pdf.to_csv(_e22_guard(OUTD / "paired_diffs.csv", _SAFE), index=False)
+ 
+     def agg(sub, col):
+         v = sub[col].astype(float)
+@@ -153,7 +165,7 @@
+                       f"free disk start/min/end {g.get('free_gb_start')}/{g.get('free_gb_min')}/{g.get('free_gb_end')} GB")
+         md.append(f"- fit+predict seconds summed over runs: random {rnd[rnd.feature_set.isin(NEW)].time_s.sum():.0f} s, "
+                   f"fold {fld[fld.feature_set.isin(NEW)].time_s.sum():.0f} s")
+-    (E8 / "summary_tables.md").write_text("\n".join(md), encoding="utf-8")
++    _e22_guard(OUTD / "summary_tables.md", _SAFE).write_text("\n".join(md), encoding="utf-8")
+     print("\n".join(md))
+ 
+ 

@@ -1,0 +1,643 @@
+Discovering Non-Metadata Contaminant Features in
+              Intrusion Detection Datasets
+
+ Laurens D'hooge , Miel Verkerken , Tim Wauters , Bruno Volckaert  and Filip De Turck 
+                                IDLab-Imec, Department of Information Technology, Ghent University
+                                              Technologiepark-Zwijnaarde 126, Gent, Belgium
+                                               corresponding author: laurens.dhooge@ugent.be
+
+   Abstract--Most newly proposed detection methods in intrusion      highly adopted intrusion detection datasets specifically for
+detection incorporate machine learning models to distinguish         their ability to unintentionally bias the classification scores
+between benign and malicious traffic. The models are validated       of ML methods.
+on a handful of academic datasets and ranked based on their
+classification performance. This article aims to demonstrate that       The contributions of this work are twofold.
+unbeknownst to the new models' authors, there are features
+in these datasets which heavily bias the results and obscure a          i Proposes a general methodology to measure feature con-
+realistic, reliable estimate of the separability of the datasets.          tamination
+This paper proposes a methodology to estimate the contaminating
+influence of a dataset's features based on the concept of blind        ii Applies the new methodology to the features of widely
+generalization. The novel methodology is subsequently used to              used NIDS datasets and finds various degrees of contam-
+assess the features of six widely adopted intrusion detection              inating features in each of them
+datasets. In each dataset, several features show a pattern where
+regardless of training attack class, the models blindly generalize   The only requirement for (i) is that the tested dataset has
+towards all available attack classes with nearly identical clas-     multiple targets (i.e. a multi-class label). An advantage of the
+sification metrics. These features provide undeserved boosts in      proposed methodology is that it is classifier-agnostic.
+the baseline classification scores for each dataset. By themselves,
+some contaminant features even push these baselines upwards of          This work is partially in follow-up to recently published
+90% accuracy (balanced).                                             research [7] which firmly establishes that the metadata features
+                                                                     of NIDS datasets should always be removed because by
+                          I. INTRODUCTION                            themselves they can generate (near) perfect models. That
+                                                                     observation may seem obvious, but plenty of recent, highly
+   Network intrusion detection systems (NIDS) are one layer          cited research papers have included (one or more) metadata
+of defensive infrastructure to protect computer networks [1].        features.
+Currently deployed systems still rely mostly on signature
+matching engines that fingerprint incoming network packets or           Many researchers rightfully remove the metadata features
+flows and compare those fingerprints to a continually updated        prior to analysis, but the non-metadata features, i.e. the real
+database of known attack patterns. Very efficient, scalable          features, are kept without question, hence the motivation for
+implementations of these systems exist that can operate in real-     and title of this article.
+time on multi-gigabit networks [2], [3] and [4]. The speed and
+low false positive rates are attractive qualities, but the struggle     The related work II introduces the datasets, demonstrates
+to keep up with the torrent of new attacks and mutated versions      that many feature selection proposals tout contaminant features
+of existing attacks is a real downside.                              as most effective and nests this work in a broader set of
+                                                                     methods which measure feature contamination. The proposed
+   Therefore, the academic intrusion detection community             methodology to establish the contaminating effect is detailed
+started researching other methods that could profile the dif-        in section III alongside the pre-processing treatment of the
+ference between (classes of) attacks and legitimate traffic.         datasets. Subsequently, the results are presented for every
+Those other methods tend to be flavors of machine learning           dataset in subsections IV-B to IV-D, with an additional subsec-
+(ML) algorithms which promise more abstract, generalized             tion IV-E to summarize modified versions of the experiment.
+representations [5]. The quality of these methods is assessed        The discussion (section V) ties the results together across the
+by the standard metrics of classification (accuracy, false pos-      included datasets and establishes the commonalities. Finally,
+itive rate, true positive rate, . . .) on the test set(s) of one     the conclusion summarizes the article and is primarily used to
+or more specialized datasets. The ability to learn patterns          list the contaminant features (section VI).
+which are truly representative of network-level attacks is
+frequently questioned. Prime reasons for the distrust include                                 II. RELATED WORK
+the artificialness of the datasets and the inherent class balance
+problem [6].                                                            The related work first introduces the datasets for which
+                                                                     this analysis has been conducted. NSL-KDD, UNSW-NB15
+   This work seeks to verify if the distrust of the artificial       and the CIC-IDS collection (IDS2017, DoS2017, IDS2018
+nature of the data is justified by testing the features of several   and DDoS2019) have been selected for their high rates of
+                                                                     adoption [5] [8]. Each dataset's history and structure are briefly
+                                                                     introduced. Subsection II-B contextualizes the research within
+the literature by highlighting that feature selection methods      teams behind all these datasets recognized the trend in methods
+which have been validated on the included datasets often           in the literature.
+propose contaminant features among the best available. In the
+last subsection II-C, our proposed method is contrasted against    B. Proposed ML-IDS Detection and Feature Selection Systems
+existing methods to discover contaminating features.
+                                                                      Previous work focused on the potential contamination by
+A. State of the Art Datasets                                       metadata features in an even wider variety of IDS datasets. For
+                                                                   that analysis, the literature search could be conducted to screen
+   Taken as a whole, the dataset landscape in intrusion de-        articles for the (non-)inclusion of these metadata features in
+tection is relatively sparse. The datasets we have chosen to       their models. For this analysis, a similar literature search is
+include span more than a decade in terms of publication date       not useful, because all collected articles included at least the
+and are currently the most widely adopted.                         non-metadata features. Researchers have no immediate reason
+                                                                   to distrust the content features.
+   1) NSL-KDD: Crafted in response to criticisms of the
+KDD99 (1999) intrusion detection dataset, NSL-KDD [9]                 For this reason, the literature search focuses more on feature
+(2009) became the standard intrusion detection dataset, pro-       selection (FS) proposals (table I), validated on the included
+longing KDD99's lifespan by ten more years. NSL-KDD's              datasets. Researchers proposing those methods are primarily
+popularity is waning now, in favor of the more recent IDS          interested in the datasets' features and their analysis should
+datasets from the same research institute (CIC, Canadian           go deeper in this regard than the average ML-IDS detection
+Institute for Cybersecurity), but many new publications still      proposal. Because some of the contaminant features have a
+include this dataset to compare to older proposals.                very powerful biasing effect, they end up heralded as the most
+                                                                   informative features for their respective datasets.
+   2) CIC Collection: Following the publication of NSL-
+KDD, the CIC researchers started working on their own in-             In many cases, the final proposed set of features was easily
+frastructure to generate novel intrusion detection datasets. The   gathered from the articles, but starting with the CIC datasets,
+foundational dataset from this collection was ISCX-IDS2012,        the process of deciphering which features were ultimately
+which has not been included in this analysis, due to its lack      selected became harder. Because the CIC-IDS datasets consist
+of adoption by IDS researchers. The CIC dataset generation         of multiple files, each representing a different attack class, a
+follows these core principles:                                     lot of feature selection proposals keep that breakdown, thereby
+                                                                   proposing multiple sets of features. In conjunction to this,
+   To commit to realism (1) and diversity (2) in attack and        many recent FS methods are based on metaheuristics with
+      benign traffic                                               several parameters of their own. Researchers then include the
+                                                                   results for specific sets of parameters, further increasing the
+   To provide complete captures (3) of total interactions (4)      variability in selected feature sets. The selected features that
+   To label traffic automatically (5) through tight control of     are referenced in table I are those which the article's method
+                                                                   selected for the full dataset.
+      the generation environment
+                                                                      The feature selection proposals for the CIC collection are
+These five principles informed the design of ISCX-IDS2012          listed together, because they share the same feature set. It
+which was iterated upon to start yielding yearly dataset publi-    should be noted that most of the proposed methods have only
+cations between 2017 and 2019. These datasets CIC-IDS2017          included CIC-IDS2017 or CSE-CIC-IDS2018 in their analysis.
+[10], CIC-DoS2017 [11], CSE-CIC-IDS2018 [10] and CIC-              Reference [13] included CIC-DoS2017 (besides IDS2017 and
+DDoS2019 [12] are growing rapidly in adoption. The IDS             IDS2018), references [14] and [15] were validated on CIC-
+datasets have representation for six broad attack classes (brute   DDoS2019 and reference [16] included all four CIC datasets.
+force, DoS, DDoS, portscan, infiltration, web attacks). The
+specialized datasets expand the variety in one attack class each.  C. Other Methods to Find Contamination
+
+   3) UNSW-NB15: Dataset innovation between NSL-KDD's                 The issue of artifacts that correlate strongly with the target,
+publication, but prior to the CIC collection, was done most        but which are actually not representative of the task to solve,
+successfully by researchers from the University of New South       is a well-known problem for ML practitioners. In traditional
+Wales in Australia. Their dataset, UNSW-NB15, was created          statistics, the false associations drawn from these artifacts are
+with similar intentions to ISCX-IDS2012. Chief among them          called spurious correlations. A third name used more broadly
+was the drive to modernize the dataset landscape in intrusion      for the phenomenon is the clever Hans effect.
+detection, which was still relying primarily on NSL-KDD,
+which featured attacks from the 1990s. UNSW-NB15 has                  In computer vision, finding these contaminating features
+representation of multiple benign use cases (grouped under         has received significant attention, parallel to the rise of deep
+one label) and for nine classes of attacks.                        learning for classification tasks. The issue is primarily tackled
+                                                                   through various methods from the explainable artificial intel-
+   Other intrusion detection datasets were published between       ligence (XAI) / interpretable machine learning (IML) fields of
+2009 and now, but many of them faltered. One plausible reason      study [30].
+for this is the gearing towards evaluation by machine learning
+methods. NSL-KDD, the CIC collection and UNSW-NB15                    Investigating the relationship between input features and
+were designed to be categorized by ML methods, by including        outputs to find spurious correlations through XAI and IML
+only labeled samples with a wide set of features. The research
+                           Ref. Year Contaminated Features in Final Selection
+
+                                                                                           NSL-KDD
+                           [17] 2012 src bytes, service (metadata), dst bytes, dst host srv count, dst host same srv rate
+                           [18] 2015 src bytes, dst bytes, logged in, srv rerror rate
+                           [19] 2016 service, flag, src bytes, dst bytes
+                           [20] 2019 service, flag, src bytes, logged in
+                           [21] 2020 service, src bytes, flag
+                           [22] 2020 flag, logged in, service, dst host same srv rate, srv rerror rate, dst host srv count
+
+                                                                                        UNSW-NB-15
+                           [18] 2015 state, dttl, sttl, ct state tll, ct srv dst, ct dst sport ltm
+                           [23] 2019 dttl
+                           [24] 2019 sttl, ct dst src ltm
+                           [25] 2020 dttl, ct srv src, ct dst sport ltm, ct dst src ltm, ct srv dst
+                           [26] 2022 sttl, ct state ttl, dsport (metadata)
+
+                                                                  CIC Collection (IDS17, IDS18, DoS17, DDoS19)
+                           [27] 2020 PSH flag count, fwd packet length min, bwd packet length min, down/up ratio
+                           [28] 2020 protocol, down/up ratio, active std
+                           [13] 2021 PSH flag count, active std
+                           [16] 2021 fwd packet length min, packet length min, PSH flag count, ACK flag count
+                           [14] 2021 protocol, bwd packet length min
+                           [15] 2021 packet length min, bwd packet length min
+                           [29] 2022 PSH flag count, packet length min, protocol, fwd packet length min, bwd packet length min
+
+                                                active std, idle std, ACK flag count, ECE flag count, RST flag count, down/up ratio
+
+TABLE I: Well-recognized feature selection proposals, validated on the included datasets that promote contaminant features
+as part of their selection.
+
+methods was also identified by Arp et al. [31]. At Usenix              i Yield models that generalize (equally) well to all available
+2022, they presented "Dos and Don'ts of Machine Learning                  output classes, not just to the class it was trained on
+in Computer Security" in which they outline ten pitfalls
+of the use of ML in computer security and measure their               ii Yield those models, irrespective of the training class
+prevalence in published research. In [32], Warnecke et al.
+compare both general XAI/IML methods and specific XAI                  Conversely, a good feature yields models that score well on
+methods (a.o. LEMNA, [33]) proposed for cyber security              the test set of the training class and close to random for the
+ML systems on six criteria. They conclude that white-box            other classes.
+techniques (full model access) such as integrated gradients and
+layer-wise relevance propagation comply best with the tested           Because there may be overlap in the attack mechanisms of
+criteria. By testing with the XAI methods, the authors found        the available classes, it is possible that some blind general-
+contaminating features in every included dataset (mostly on         ization occurs. A domain expert should decide if a feature's
+malware recognition).                                               potential to blindly generalize to one or more other classes is
+                                                                    plausible or not. The need for a human expert in the loop
+               III. EVALUATION METHODOLOGY                          to consider the nuance in the output is a downside which
+                                                                    this method shares with the XAI/IML methods. You could
+   Our proposed methodology differs from the XAI/IML tech-          compress the contaminating effect into a single number, but
+niques discussed in the previous section. Those techniques          this would often be too simplistic. Luckily, the proposed
+all require trained models as input. Our method starts from         approach provides its output on a per-feature basis, rather than
+the data itself. This proposal is also model-agnostic which         a per-sample basis, which greatly alleviates the burden on the
+strengthens it by making it possible to check if classifiers        human expert.
+from very different algorithmic families concur on a feature's
+contaminating effect. The only strict requirement to use this          Currently, the methodology measures contamination on a
+method is that the dataset is multi-class (i.e. has multiple        per-feature basis even though real ML-IDS models will use
+targets / labels).                                                  many features. This was a deliberate choice to keep the com-
+                                                                    putational complexity down. It is possible that a contaminating
+   Conceptually, the methodology hinges on determining the          effect is only visible when multiple features are allowed to
+ability of individual features to blindly generalize to all avail-  interact. However, it is also possible that a combination of
+able attack classes when it was trained to recognize just one.      features would just magnify the individual features' potential
+For each dataset, the available targets are strictly separated      to contaminate. We consider investigating this in future work.
+into their own training / testing sets (each accompanied by
+a unique subset of the benign traffic). Then, per feature, a        A. Input Datasets
+classifier gets access to one training set (one target class) and
+has to evaluate all testing sets (all target classes).                 The analysis starts from cleaned up versions of the datasets.
+                                                                    The cleaning procedure entailed the removal of all metadata
+   For a feature to be considered a contaminant, it should          features, the removal of all features with zero variance, the
+                                                                    encoding of categorical features, the removal of duplicate
+                                                                    samples and checking the integrity of the dataset's stated types
+              Training Sets      Testing Sets                                       Training Sets      Testing Sets
+
+Attack Class  Benign  Malicious  Benign  Malicious                   Attack Class   Benign  Malicious  Benign  Malicious
+     DoS      45927     45927     7458      7458                        exploits     7126      7126    18721     18721
+    Probe     11656     11656     2421      2421                        generic      3640      3640     3924      3924
+     R2L        995      995      2754      2754                           dos       1315      1315     3004      3004
+    U2R                   52       200      200                                      2469      2469     6422      6422
+                52                                                  reconnaissance   4394      4394    14889     14889
+                                                                        fuzzers       312      312       542      542
+TABLE II: NSL-KDD: train-test set sample division per attack            analysis      43        43       121      121
+class                                                                    worms        70        70       513      513
+                                                                       backdoor       377      377      1089      1089
+                                                                       shellcode
+
+to the actual data. These clean versions of the datasets are        TABLE III: UNSW-NB15: train-test set sample division per
+openly available online at https://gitlab.ilabt.imec.be/lpdhooge/   attack class
+ids-dataset-collection. The repository also includes the prepro-
+cessing code and the original datasets as downloaded from the                       Training Sets      Testing Sets
+authoritative sources.
+                                                                    Attack Class    Benign  Malicious  Benign  Malicious
+B. Analysis-Specific Preprocessing                                      botnet      116669   116669    29167     29167
+                                                                                    86902     86902    21725     21725
+   The search for contaminant features is preceded by a few          bruteforce     757502   757502    189375   189375
+steps of specific preprocessing. The important steps are: first,        ddos        180551   180551    45138     45138
+collapsing the individual attacks into their respective attack           dos         1480      1480      370      370
+classes (if this annotation resolution is not yet provided in                        2392      2392      598      598
+the dataset). Second, splitting the dataset into train and test       portscan      64937     64937    16234     16234
+sets (if not already provided as pre-defined train/test splits       webattack
+by the dataset publishers). Third, sampling from the train/test      infiltration
+benign sample set (without replacement) for each attack class
+to balance all train and test sets. Balancing them this way         TABLE IV: CIC collection: train-test set sample division per
+ensures that standard classification metrics such as accuracy       attack class
+remain valid. Additionally, it avoids having to synthetically
+oversample the minority class or having to tweak the optimizer         3) CIC: The datasets generated by the CIC never have
+to accommodate training with unbalanced data.                       designated train-test splits. For these datasets, a composite is
+                                                                    constructed that includes all samples from the four datasets. In
+   For every included dataset, these train/test splits are tabu-    conjunction with a larger mapping, the same class collapsing
+lated (tables II-IV). One dimension along which no balancing        operation is performed, after which balanced samples are taken
+was done, is total available samples per class. Such a matching     for each class with 80% train and 20% test proportions. The
+would be limited by the attack class with the smallest repre-       aggregation of the four datasets into one total collection does
+sentation and thus ignore the vast majority of samples in every     obscure some information. CIC-IDS2017 has only 36 positive
+dataset. Therefore, the class representation distribution is kept   samples of the infiltration class. CIC-IDS2017 is the only
+as-is.                                                              CIC dataset that includes port scanning as a separate attack
+                                                                    class, hence its lower representation. The DDoS and DoS
+   1) NSL-KDD: has designated train and test splits, provided       attack classes have the highest volume and variety of samples
+by the dataset authors. These train and test sets are not merely    because they are augmented by the CIC-DDoS2019 and CIC-
+a consequence of a straightforward sampling of a global             DoS2017 specialty datasets.
+sample set. The test set contains the same attack classes, but
+offers an expanded set of individual attacks. The user-to-root      C. Implementation Details and Algorithm Choice
+(U2R) attack category (privilege escalation) is only minutely
+represented (see table II). As mentioned before, this is how           After the train/test sets are composed for all attack types, the
+the dataset is provided to researchers and we have opted not        search for contaminant features can start. 100 independent runs
+to change this. The especially low sample count for U2R             are executed where a classifier is trained on a source attack
+(training) should be kept in-mind when interpreting the results     type's training set and is tasked with classifying a destination
+in subsection IV-B.                                                 attack type's test set.
+
+   2) UNSW-NB15: also has a designated train/test split. This          After completing the independent runs, the averages and
+practice helps to standardize the dataset preprocessing and         standard deviations of accuracy, precision and recall are kept.
+should increase comparability between proposed methods.             Accuracy can be used as a metric, because the ratio of
+Whether the dataset authors have included unseen attacks in         malicious to benign samples in the test sets has deliberately
+the test set is unclear, because the samples only report their      been set to 1. In part this was done because the datasets do
+attack class as a feature, not specific attacks. Similarly to NSL-  not have enough unique, benign samples to create train and
+KDD, there are attack classes with tiny representations in both     test sets without sample re-use if the ratio benign:malicious
+train and test sets (mostly worms and backdoor, see table III).     would get increased to 3:1, 5:1 or 10:1.
+
+                                                                       The first classifier choice is a shallow random forest clas-
+                                                                    sifier of 10 individual estimators, each allowed a maximum
+                                                                    depth of 3 levels and with access to a randomly sampled half
+of the training records per estimator. To test if the results could  but it will still bias the equation because the discriminative
+be a consequence of underfitting the trees, a re-run was done        power of the feature is high.
+with a max tree depth of 16 (IV-E2), but the difference in
+performance was marginal and in favor of the shallow trees.
+Tree-based estimators were chosen for their ability to create
+multiple, sharp borders, relative ease of hyperparameter choice
+and inherent interpretability.
+
+   The experiment has been fully re-run with a logistic re-
+gression (logit) as the classifier to check whether the results
+remain even when the model / fitting method are very differ-
+ent. Section IV-E3 discusses this further. The use of feature
+normalization is the only implementation difference between
+the random forest and the logit versions. Normalization was
+required by the logit model, because the chosen solver is
+not robust against unscaled datasets and also because L2
+regularization was used.
+
+                             IV. RESULTS                             Fig. 1: Service http contaminates NSL-KDD, because it
+                                                                     pushes the baseline equally for all attack class pairings.
+   The results are opened in subsection IV-A by an illustrative
+case of this analysis on a metadata feature of NSL-KDD to               The ideal non-contaminating feature is one where classifi-
+demonstrate how the visualizations should be read / inter-           cation metrics are high for the pairs where the training and
+preted.                                                              testing attack class are the same and close to random for the
+                                                                     pairs where the training attack class differs from the testing
+   The real (non-metadata) feature results are tied to the           attack class. Visually, this translates into heat maps where the
+datasets and presented in chronological order in terms of            results on the first diagonal are high and the other cells on the
+dataset age in subsections IV-B to IV-D. The final subsection        same row are low (CIC's Flow IAT Mean is such a feature
+(IV-E) details the results of some alterations / ablations in the    12). It is possible, but exceedingly unlikely that one feature
+ML pipeline (the impact of normalization IV-E1, of deeper            captures a universal characteristic across all attack types for
+trees IV-E2 and of a logit classification model rather than a        which a qualitative explanation other than unintentional bias
+tree-based model IV-E3).                                             can be given. Visually, this would be indicated by equal scores
+                                                                     horizontally. It is even more unlikely that the choice of training
+   Due to page limitations, not all visualizations can be            attack class would have zero impact on the ability of the
+presented inside the article. As many visual representatives         classifier to generalize to the other attack types. Visually, this
+as possible of the insights mentioned in the text are made           would mean equal scores vertically.
+available in the results and in the appendix VIII. Still, there
+will be some that can only be seen in the supplementary ma-          B. NSL-KDD
+terial, available online at https://gitlab.ilabt.imec.be/lpdhooge/
+ids-feature-contamination. The same repository also holds the           For the non-metadata features of NSL-KDD, multiple
+raw results and the experiment's code.                               contaminating features have been found. Features such as
+                                                                     src bytes (figure 2) and dst bytes (figure 3) have consistently
+A. Illustrative Case                                                 high predictive power, even in pairings where the training
+                                                                     attack class does not match the testing attack class. Moreover
+   The NSL-KDD dataset has 40 non-metadata features when             the performance in those unmatched pairs is stable regardless
+using straight numeric encoding for categorical features. How-       of the actual training class. A dos-trained model (on 91854
+ever, based on previous work [7] and to give a visual demon-         samples) evaluates probe-test samples with 93% accuracy, a
+stration of a pure contaminating feature, a version of this          U2R-trained (on 104 samples) similarly evaluates the same
+experiment has been executed on a one-hot encoded version            probe-test samples with 94% accuracy.
+of the service feature. Figure 1 shows the worst-case feature
+from that experiment.                                                   A phenomenon that occurs much more frequently with the
+                                                                     non-metadata features is one class where all results are low,
+   Service http by itself captures a strong baseline pattern in      but this is explained immediately by looking at the results on
+the data which the dataset authors did not control for. Just         the class-matched train-test set. If the results in the matched
+knowing whether a sample was part of a network flow directed         case are low, then the specific feature is just a bad predictor
+at port 80, improves the odds of correctly identifying the           for that class. It is therefore not surprising that the other non-
+sample from 50/50 to beyond 75/25. Because its discrimi-             matched pairings produce similarly weak results. In the case
+natory power is high, this pushes up the relative importance
+of the feature. For tree-based learners, this happens literally.
+The feature will be chosen as one that splits the data most
+effectively close to the root. Regression-based methods are
+less affected by this, because it is one factor in an equation,
+of src bytes, this effect is visible for the R2L attack class (fig.  su attempted, urgent, wrong fragment and num access files.
+2) and for dst bytes, the effect shows up for the U2R attack         These features can safely be omitted from the dataset.
+class (fig. 3.
+                                                                     C. UNSW-NB15
+   Other features where the contamination pattern is very clear
+are dst host srv count (fig. 6), dst host same srv rate, flag,          NSL-KDD only has 4 attack classes, so the results have
+rerror rate, srv rerror rate, srv diff host rate and logged in       more uncertainty when it comes to the contamination effect.
+(fig. 7).                                                            UNSW-NB15 has 9, spanning more of the attack spectrum.
+                                                                     It is also much more recent. However, it too suffers from
+Fig. 2: Source bytes contaminates NSL-KDD, R2L is not                contamination. Three related features heavily distort baseline
+affected because the feature has almost no explanatory power         classification performance. For the majority of the attack
+for the class.                                                       classes, when trained on either one of ct state ttl, sttl or
+                                                                     dttl (figure 4), performance on the test sets of all other
+Fig. 3: Destination bytes contaminates NSL-KDD, visible in           attack classes reaches 87-91% accuracy. The result patterns
+high row consistency and high column consistency, except for         for ct state ttl (fig. 4a) and dttl (fig. 4c) are so similar, they
+U2R samples, for which it is simply a bad predictor.                 could be confused for each other (exceptional attack classes
+                                                                     included).
+   The same methodology also uncovers wholly uninfor-
+mative features. The visualization for these features is a              For sttl (fig. 4b), there seem to be two buckets and one
+matrix where all accuracy scores are 50% or no better                odd-one-out. Bucket 1 contains the dos, backdoor and analysis
+than random guessing. For NSL-KDD, such features in-                 attack classes, for which test results on all other classes fully
+clude: num outbound cmds (figure 8), land, is host login,            follow the 85+% accuracy. Bucket 2 contains the fuzzers,
+                                                                     generic, recon, shellcode and worms attack classes and even
+                                                                     though the performance is not identical within the row, it
+                                                                     is still identical across these attack classes (columns). Only
+                                                                     the exploits attack class partially follows the desired feature
+                                                                     behavior (79% accuracy when train attack class matches target
+                                                                     attack class, but no better than random for most of the other
+                                                                     attack classes).
+
+                                                                        When evaluated by this article's proposed methodology, the
+                                                                     problematic nature of these three features is very obvious. In
+                                                                     the feature selection literature however, they are consistently
+                                                                     crowned as the best features for UNSW-NB15 (table I).
+
+                                                                        Other clear cases of contamination include ct dst ltm (fig.
+                                                                     10), ct srv dst, ct dst src ltm, ct srv ltm, ct srv src and
+                                                                     ct dst sport ltm but the separating power of these features
+                                                                     is considerably lower.
+
+                                                                        There are other features in UNSW-NB15 for which weaker
+                                                                     cases can be made that they contribute as contaminants. The
+                                                                     cases are weaker because the contamination is subject to two
+                                                                     or more of:
+
+                                                                        · Only being present for a minority of the classes
+                                                                        · Performance for non-matched attack class pairings not
+
+                                                                           being constant for the training attack class (i.e. accuracy
+                                                                           has significant variability within the row in the visualiza-
+                                                                           tion matrix).
+                                                                        · Performance for non-matched attack class pairings not
+                                                                           being constant for the same target attack class (i.e.
+                                                                           accuracy has significant variability along the columns in
+                                                                           the visualization matrix).
+
+                                                                     Figure 11 demonstrates these reasons with the "spkts" fea-
+                                                                     ture of UNSW-NB15. For UNSW-NB15, features without
+                                                                     any discriminative power include: is sm ips ports (figure 9),
+                                                                     ct ftp cmd and is ftp login.
+
+                                                                     D. CIC Collection
+
+                                                                        Overall, the CIC collection seems a lot less affected by con-
+                                                                     taminating features. Many features follow the desired feature
+(a) ct state ttl  (b) sttl                                                (c) dttl
+
+Fig. 4: UNSW-NB15's TTL-related features all show severe biasing impact.
+
+behavior (example in figure 12), whereby matched pairings          class pairs, the experiment has been re-run with trees that
+have high classification accuracy, but the unmatched pairings      are maximally 16 levels deep. Comparing the classification
+drop back to being no better than random guessing.                 scores for the shallow and the deep forests shows a tiny,
+                                                                   but consistent edge for the shallow forests. For NSL-KDD,
+   There still are some clear-cut cases of feature contamination,  averaged across the features, shallow forests have a +0.7%
+but the affected features do not have the same explanatory         edge in classification accuracy, for UNSW-NB15, this edge
+power as the contaminants in UNSW-NB15. The features               is +0.08% and for the CIC datasets, +1.0%. The shallow
+for the CIC collection with (limited) contaminating effect in-     forests have captured the training distribution well and are
+clude (figure 5): PSH Flag Count, Packet Length Min, Pro-          not underfit. The contamination effect is present, regardless of
+tocol, Fwd Packet Length Min, Bwd Packet Length Min,               tree depth.
+Active Std (pushes baseline only to 55%), Idle Std (pushes
+baseline only to 55%), ACK Flag Count, ECE Flag Count (2              3) Logistic Regression: The experiments have been re-done
+buckets), RST Flag Count (2 buckets) and Down Up Ratio             with the logistic regression (logit), a generalized linear model.
+(2 buckets).                                                       The logit model has a totally different mechanism to fit /
+                                                                   represent the data. Still, there is major consistency in the
+   A handful of flag-related features in the CIC collec-           features they unearth as contaminants. Cases of disagreement
+tion have no predictive power and can safely be dropped            between both classifiers are all related to the classifier's ability
+during preprocessing. These features are: URG Flag Count,          to distinguish precisely (figures 14 and 15). The shallow
+Fwd PSH Flags, SYN Flag Count and FIN Flag Count.                  random forest has more internal parameters to model the data
+                                                                   and thus can distinguish more complex patterns that lead to
+E. Other Algorithms, Parameters & Preprocessing Choices            higher classification scores. A logit model with one feature as
+                                                                   input has just 2 parameters (one weight and one bias term). It
+   To test the robustness of the results, several tweaks to        scores lower overall, but with more consistency.
+the methodology have been explored. These tweaks included
+normalization of feature values, allowing the forest's trees                                  V. DISCUSSION
+to grow deeper and switching to logistic regression as the
+classification algorithm.                                             All tested datasets have features that can / should be
+                                                                   considered contaminants. There are no legitimate reasons
+   1) Normalization: Tree-based learners tend to have no           why models trained on one attack class should effortlessly
+assumptions about the scale of the input data and this was         generalize towards the other attack classes, without having had
+confirmed. Feature normalization (more specifically Z-score        access to any of those other classes' samples during training.
+normalization / standardization) had no impact on the classi-      Theoretically, there was an expectation of some degree of
+fication outcomes. For the logistic regression, standardization    generalization for related attack classes, but that effect barely
+did help with speed of convergence, but had no significant         appears in practice.
+impact on the classification outcomes (compared to logistic
+regression without normalized features).                              Instead, high degrees of consistency across entire rows are
+                                                                   observed (i.e. blind generalization towards all the other attack
+   2) Deeper Trees: Since the models are all trained on single     classes). Worse still is that there is also high column-wise
+features, it seemed inappropriate to allow the trees of the        consistency, i.e. regardless which attack class was used for
+random forest to grow deep. The results are based on forests of    training, generalization towards the other classes, reaches very
+trees with a max depth of 3. However, to preempt the criticism     similar classification metrics.
+that the shallow trees underfit the training data and therefore
+show similar classification scores in (non-)matched attack
+(a) PSH Flag Count  (b) Packet Length Min                           (c) Protocol
+
+Fig. 5: Several CIC features show a contaminating influence, but in absolute terms, none reach the contaminating levels of the
+worst UNSW or NSL-KDD features.
+
+   For metadata features, contamination can be observed in its      dst bytes, dst host srv count, dst host same srv rate, flag,
+purest form for example in figure 1 which boasts identical rows     rerror rate, srv rerror rate, srv diff host rate and logged in.
+and columns. For non-metadata features, it happens that one
+to two classes do not conform. Very often the results of that          For UNSW-NB15, 9 of the 44 content features have been
+attack class (i.e. in that row) are the complement of the results   uncovered as contaminating to some degree. Three related
+for the conforming attack classes. This can be seen most            features bias models so strongly that they blindly classify any
+clearly in figure 5a. For the class-matched dos-dos pairing,        class with 87 to 90% accuracy, regardless of training class
+the accuracy reaches 58%, but for all the other classes, the        and fully inexplicable by similarity in attack mechanisms.
+blind, generalized result towards dos samples is 42% accuracy       Those three features are ct state ttl, sttl and dttl. Six other
+and this effect stretches out across all the other attack classes.  features have contaminating impact but they are less powerful
+For logit classifiers this was observed much more often. It         (ct dst ltm, ct srv dst, ct dst src ltm, ct srv ltm, ct srv src
+remains a strong indicator of contamination if the row's cells      and ct dst sport ltm).
+complement to 1.0 matches the other rows.
+                                                                       The CIC collection is less affected (at worst blindly 75%
+   Finally, each dataset, even if it has millions of unique sam-    accurate, at best only 55%), but not free of contaminat-
+ples, has features that are not informative at all (examples in     ing features. In descending order of contaminating influ-
+figures 8 and 9). Researchers using these datasets should avoid     ence they are: PSH Flag Count, Packet Length Min, Pro-
+using those features to gain a (modest) boost in efficiency.        tocol, Fwd Packet Length Min, Bwd Packet Length Min,
+                                                                    Active Std, Idle Std, ACK Flag Count, ECE Flag Count,
+                          VI. CONCLUSION                            RST Flag Count and Down Up Ratio.
+
+   This article set out to investigate whether there is hidden         Most network intrusion detection researchers use these
+substructure in widely adopted NIDS datasets that precludes         datasets completely unaware that some of their best features
+models validated on them to generalize effectively.                 are powerful predictors, but not for the actual attack classes.
+
+   To this end, a methodology was constructed where a                  Models with these features obscure the true baseline per-
+dataset's samples are collapsed into their attack classes and       formance and this is doubly worrisome for the ML-NIDS
+models are trained to distinguish between that attack type and      research community. New detection proposals are strongly in-
+benign traffic. Subsequently during testing, those models have      centivized to surpass the existing state-of-the-art performance
+to evaluate a test set of the dichotomy for which they have         in classification. Even if features are known to be flawed,
+been trained, followed by test sets for all other available attack  continuing to include them will continue to provide a free
+classes. The expectation was that the models would perform          lift in performance.
+significantly better on the test set of their own training class
+than the test sets of the other classes. The experiment's results                           VII. FUTURE WORK
+however show that in all tested datasets there are features that
+have strong, stable, blanket predicting power across all attack        The authors' long-term aim is to achieve ML-IDS models
+classes simultaneously. Worse still is that this classification     that maintain their effectiveness outside of the academic
+potential is reached regardless of training class.                  IDS datasets. To this end, the standard methods to improve
+                                                                    ML-based methods have been explored: model selection and
+   For NSL-KDD, 9 of the 40 non-metadata features show              adaptation, feature selection and / or reduction and other
+clear signs of being contaminants. Those nine are: src bytes,       preprocessing. These investigations have yielded models with
+state-of-the-art performance on the datasets, but which still do                 [10] I. Sharafaldin., A. Habibi Lashkari., and A. A. Ghorbani., "Toward
+not generalize further.                                                                generating a new intrusion detection dataset and intrusion traffic charac-
+                                                                                       terization," in Proceedings of the 4th International Conference on Infor-
+   To dig deeper, our attention shifted to potential issues in the                     mation Systems Security and Privacy - ICISSP,, INSTICC. SciTePress,
+datasets themselves that are holding the ML methods back.                              2018, pp. 108­116.
+Previously having established that unwarranted inclusion of
+metadata features certainly contaminates ML-NIDS models,                         [11] H. H. Jazi, H. Gonzalez, N. Stakhanova, and A. A. Ghorbani,
+this work has tested content features to look for hidden sub-                          "Detecting http-based application layer dos attacks on web servers
+structure that biases ML models to pick up patterns, unrelated                         in the presence of sampling," Computer Networks, vol. 121, pp. 25­
+to the actual attacks.                                                                 36, 2017. [Online]. Available: https://www.sciencedirect.com/science/
+                                                                                       article/pii/S1389128617301172
+   Testing if robustness and generalizability improve in models
+that omit these contaminant features is a logical follow-up to                   [12] I. Sharafaldin, A. H. Lashkari, S. Hakak, and A. A. Ghorbani, "Devel-
+this work.                                                                             oping realistic distributed denial of service (ddos) attack dataset and
+                                                                                       taxonomy," in 2019 International Carnahan Conference on Security
+   Additionally, the authors strive to develop in another large                        Technology (ICCST), 2019, pp. 1­8.
+avenue of research to push ML-IDS closer to real-world
+usability. That avenue is the realistic generation of novel IDS                  [13] A. A. Saeed and N. G. M. Jameel, "Intelligent feature selection
+data samples, first to improve the representation (volume,                             using particle swarm optimization algorithm with a decision tree for
+variety and veracity) of malicious samples and later to expand                         ddos attack detection," International Journal of Advances in Intelligent
+to benign samples as well. Within this data generation project,                        Informatics, vol. 7, no. 1, pp. 37­48, 2021.
+new samples will be subjected to the same types of analysis
+to ensure that the data is not unintentionally contaminated.                     [14] R. K. Batchu and H. Seetha, "A generalized machine learning
+                                                                                       model for ddos attacks detection using hybrid feature selection and
+                             REFERENCES                                                hyperparameter tuning," Computer Networks, vol. 200, p. 108498, 2021.
+                                                                                       [Online]. Available: https://www.sciencedirect.com/science/article/pii/
+ [1] A. Khraisat, I. Gondal, P. Vamplew, and J. Kamruzzaman, "Survey                   S1389128621004394
+      of intrusion detection systems: techniques, datasets and challenges,"
+      Cybersecurity, vol. 2, no. 1, pp. 1­22, 2019.                              [15] T. T. Khoei, S. Ismail, and N. Kaabouch, "Boosting-based models with
+                                                                                       tree-structured parzen estimator optimization to detect intrusion attacks
+ [2] G. Vasiliadis, M. Polychronakis, and S. Ioannidis, "Midea: A                      on smart grid," in 2021 IEEE 12th Annual Ubiquitous Computing,
+      multi-parallel intrusion detection architecture," in Proceedings of              Electronics Mobile Communication Conference (UEMCON), 2021, pp.
+      the 18th ACM Conference on Computer and Communications                           0165­0170.
+      Security, ser. CCS '11. New York, NY, USA: Association for
+      Computing Machinery, 2011, p. 297­308. [Online]. Available: https:         [16] L. D'hooge, M. Verkerken, T. Wauters, B. Volckaert, and F. De
+      //doi.org/10.1145/2046707.2046741                                                Turck, "Hierarchical feature block ranking for data-efficient intrusion
+                                                                                       detection modeling," Computer Networks, vol. 201, p. 108613, 2021.
+ [3] X. J. A. Bellekens, C. Tachtatzis, R. C. Atkinson, C. Renfrew,                    [Online]. Available: https://www.sciencedirect.com/science/article/pii/
+      and T. Kirkham, "A highly-efficient memory-compression scheme                    S1389128621005107
+      for gpu-accelerated intrusion detection systems," in Proceedings
+      of the 7th International Conference on Security of Information             [17] S. Zargari and D. Voorhis, "Feature selection in the corrected kdd-
+      and Networks, ser. SIN '14. New York, NY, USA: Association                       dataset," in 2012 Third International Conference on Emerging Intelligent
+      for Computing Machinery, 2014, p. 302­309. [Online]. Available:                  Data and Web Technologies, 2012, pp. 174­180.
+      https://doi.org/10.1145/2659651.2659723
+                                                                                 [18] N. Moustafa and J. Slay, "A hybrid feature selection for network
+ [4] C. Stylianopoulos, L. Johansson, O. Olsson, and M. Almgren, "Clort:               intrusion detection systems: Central points," Proceedings of the 16th
+      High throughput and low energy network intrusion detection on iot                Australian Information Warfare Conference (pp. 5-13), vol. held on
+      devices with embedded gpus," in Secure IT Systems, N. Gruschka, Ed.              the 30 November - 2 December, p. 2015, 2015. [Online]. Available:
+      Cham: Springer International Publishing, 2018, pp. 187­202.                      http://ro.ecu.edu.au/isw/59
+
+ [5] Z. Ahmad, A. Shahid Khan, C. Wai Shiang, J. Abdullah, and F. Ahmad,         [19] S. Bahl and S. K. Sharma, "A minimal subset of features using
+      "Network intrusion detection system: A systematic study of machine               correlation feature selection model for intrusion detection system," in
+      learning and deep learning approaches," Transactions on Emerging                 Proceedings of the Second International Conference on Computer and
+      Telecommunications Technologies, vol. 32, no. 1, p. e4150, 2021.                 Communication Technologies, S. C. Satapathy, K. S. Raju, J. K. Mandal,
+      [Online]. Available: https://onlinelibrary.wiley.com/doi/abs/10.1002/ett.        and V. Bhateja, Eds. New Delhi: Springer India, 2016, pp. 337­346.
+      4150
+                                                                                 [20] T.-T.-H. Le, Y. Kim, and H. Kim, "Network intrusion detection
+ [6] D. Chou and M. Jiang, "A survey on data-driven network intrusion                  based on novel feature selection model and various recurrent neural
+      detection," ACM Comput. Surv., vol. 54, no. 9, oct 2021. [Online].               networks," Applied Sciences, vol. 9, no. 7, 2019. [Online]. Available:
+      Available: https://doi.org/10.1145/3472753                                       https://www.mdpi.com/2076-3417/9/7/1392
+
+ [7] L. D'hooge, M. Verkerken, B. Volckaert, T. Wauters, and F. De Turck,        [21] Z. Chkirbene, A. Erbad, R. Hamila, A. Mohamed, M. Guizani, and
+      "Establishing the contaminating effect of metadata feature inclusion             M. Hamdi, "Tidcs: A dynamic intrusion detection and classification
+      in machine-learned network intrusion detection models," in Detection             system based feature selection," IEEE Access, vol. 8, pp. 95 864­95 877,
+      of Intrusions and Malware, and Vulnerability Assessment, L. Cavallaro,           2020.
+      D. Gruss, G. Pellegrino, and G. Giacinto, Eds. Cham: Springer
+      International Publishing, 2022, pp. 23­41.                                 [22] S. Das, D. Venugopal, S. Shiva, and F. T. Sheldon, "Empirical evaluation
+                                                                                       of the ensemble framework for feature selection in ddos attack," in
+ [8] I. Sohn, "Deep belief network based intrusion detection techniques: A             2020 7th IEEE International Conference on Cyber Security and Cloud
+      survey," Expert Systems with Applications, vol. 167, p. 114170, 2021.            Computing (CSCloud)/2020 6th IEEE International Conference on Edge
+      [Online]. Available: https://www.sciencedirect.com/science/article/pii/          Computing and Scalable Cloud (EdgeCom), 2020, pp. 56­61.
+      S0957417420309088
+                                                                                 [23] F. Gottwalt, E. Chang, and T. Dillon, "Corrcorr: A feature selection
+ [9] M. Tavallaee, E. Bagheri, W. Lu, and A. A. Ghorbani, "A detailed                  method for multivariate correlation network anomaly detection
+      analysis of the kdd cup 99 data set," in 2009 IEEE Symposium on                  techniques," Computers & Security, vol. 83, pp. 234­245, 2019.
+      Computational Intelligence for Security and Defense Applications, 2009,          [Online]. Available: https://www.sciencedirect.com/science/article/pii/
+      pp. 1­6.                                                                         S0167404818306485
+
+                                                                                 [24] V. Kanimozhi and P. Jacob, "Unsw-nb15 dataset feature selection and
+                                                                                       network intrusion detection using deep learning," International Journal
+                                                                                       of Recent Technology and Engineering, vol. 7, no. 5S2, pp. 443­446,
+                                                                                       2019.
+
+                                                                                 [25] M. A. Umar, C. Zhanfang, and Y. Liu, "Network intrusion detection
+                                                                                       using wrapper-based decision tree for feature selection," in Proceedings
+                                                                                       of the 2020 International Conference on Internet Computing for
+                                                                                       Science and Engineering, ser. ICICSE '20. New York, NY, USA:
+                                                                                       Association for Computing Machinery, 2020, p. 5­13. [Online].
+                                                                                       Available: https://doi.org/10.1145/3424311.3424330
+[26] A. Chohra, P. Shirani, E. B. Karbab, and M. Debbabi, "Chameleon:              Fig. 7: NSL-KDD logged in: an example of the complement
+      Optimized feature selection using particle swarm optimization and            classification metric observation (effect described in V)
+      ensemble methods for network anomaly detection," Computers &
+      Security, vol. 117, p. 102684, 2022. [Online]. Available: https:
+      //www.sciencedirect.com/science/article/pii/S0167404822000827
+
+[27] C. Khammassi and S. Krichen, "A nsga2-lr wrapper approach
+      for feature selection in network intrusion detection," Computer
+      Networks, vol. 172, p. 107183, 2020. [Online]. Available: https:
+      //www.sciencedirect.com/science/article/pii/S1389128619315270
+
+[28] S. Dwivedi, M. Vardhan, and S. Tripathi, "An effect of chaos grasshopper
+      optimization algorithm for protection of network infrastructure,"
+      Computer Networks, vol. 176, p. 107251, 2020. [Online]. Available:
+      https://www.sciencedirect.com/science/article/pii/S1389128619310175
+
+[29] A. Vaidya and D. Kshirsagar, "Analysis of feature selection techniques
+      to detect dos attacks using rule-based classifiers," in Applied Information
+      Processing Systems, B. Iyer, D. Ghosh, and V. E. Balas, Eds. Singapore:
+      Springer Singapore, 2022, pp. 311­319.
+
+[30] C. J. Anders, L. Weber, D. Neumann, W. Samek, K.-R. Mu¨ller, and
+      S. Lapuschkin, "Finding and removing clever hans: Using explanation
+      methods to debug and improve deep models," 2019. [Online]. Available:
+      https://arxiv.org/abs/1912.11425
+
+[31] D. Arp, E. Quiring, F. Pendlebury, A. Warnecke, F. Pierazzi,
+      C. Wressnegger, L. Cavallaro, and K. Rieck, "Dos and don'ts
+      of machine learning in computer security," in 31st USENIX
+      Security Symposium (USENIX Security 22). Boston, MA: USENIX
+      Association, Aug. 2022. [Online]. Available: https://www.usenix.org/
+      conference/usenixsecurity22/presentation/arp
+
+[32] A. Warnecke, D. Arp, C. Wressnegger, and K. Rieck, "Evaluating
+      explanation methods for deep learning in security," in 2020 IEEE
+      European Symposium on Security and Privacy (EuroS&P), 2020.
+
+[33] W. Guo, D. Mu, J. Xu, P. Su, G. Wang, and X. Xing,
+      "Lemna: Explaining deep learning based security applications," in
+      Proceedings of the 2018 ACM SIGSAC Conference on Computer
+      and Communications Security, ser. CCS '18. New York, NY, USA:
+      Association for Computing Machinery, 2018, p. 364­379. [Online].
+      Available: https://doi.org/10.1145/3243734.3243792
+
+                           VIII. APPENDIX
+
+   As mentioned in the introduction to the results, there is not
+enough room in the article to include all the relevant graphics.
+In a best effort, we have tried to include as many as possible,
+focusing on those that have an explicit mention in the text.
+
+                                                                                   Fig. 8: NSL-KDD num outbound cmds: an example of an
+                                                                                   uninformative feature
+
+Fig. 6: NSL-KDD dst host srv count: contamination as cap-
+tured by the logit model (see IV-E3)
+
+                                                                                Fig. 9: UNSW-NB15 is sm ips ports: another example of an
+                                                                                uninformative feature
+Fig. 10: UNSW-NB15 ct dst ltm: a contaminating feature Fig. 13: CIC ECE Flag Count: anther example of the bucketing
+from the dataset, but not from the hyper-contaminating set phenomenon with complement classification scores
+(dttl, sttl, ct state ttl, figure 4)
+
+Fig. 11: UNSW-NB15 spkts: an example of a feature for which   Fig. 14: ct state ttl's contaminating influence when evaluated
+only a weak case can be made that it contaminates (reasoning  by a random forest is more precise but less stable than when
+outlined at the end of section IV-C)                          evaluated by a logit model (figure 15)
+
+Fig. 12: An example of a well-behaved feature, models with Fig. 15: ct state ttl's contaminating influence when evaluated
+
+good specific class performance, almost no blind generaliza- by a logit model has lower accuracy, but it is more stable than
+
+tion                                                          when evaluated by a random forest (figure 14)
+

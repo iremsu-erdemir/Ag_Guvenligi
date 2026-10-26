@@ -1,0 +1,69 @@
+{
+  "_comment": "E0 - reproduction of XAI-IDS RoEduNet-SIMARGL2021 baseline (RF, LightGBM, DNN). See docs/experiment_plan.md section E0. Values marked 'code' come from external/XAI_NIDS@2ba38d3; values marked 'paper' from Arreche et al. 2024, Appendix C / Section 3.",
+  "data": {
+    "sample_dir": "data/interim/simargl2022_sample_u0.05_seed20261018",
+    "sample_frac": 0.01,
+    "sample_frac_note": "Rows with SAMPLE_U < sample_frac (per-row Bernoulli, per-file PCG64 stream, seed 20261018). The authors' RF_example.ipynb used df.sample(frac=0.001); the paper reports experiments on the full data on an HPC.",
+    "label_col": "ALERT"
+  },
+  "feature_sets": {
+    "F15": ["FLOW_DURATION_MILLISECONDS", "FIRST_SWITCHED", "TOTAL_FLOWS_EXP", "TCP_WIN_MSS_IN",
+            "LAST_SWITCHED", "TCP_WIN_MAX_IN", "TCP_WIN_MIN_IN", "TCP_WIN_MIN_OUT", "PROTOCOL",
+            "TCP_WIN_MAX_OUT", "TCP_FLAGS", "TCP_WIN_SCALE_OUT", "TCP_WIN_SCALE_IN", "SRC_TOS", "DST_TOS"],
+    "F15_source": "req_cols of light_final.py / DNN_final.py / ADA_final.py / KNN_final.py / SVM_final.py; identical (incl. order) to the SelectKBest top-15 of Mihailescu et al. 2021 Fig. 5 and to XAI-IDS Table 16.",
+    "ALL26": ["FLOW_DURATION_MILLISECONDS", "FIRST_SWITCHED", "TOTAL_FLOWS_EXP", "TCP_WIN_MSS_IN",
+              "LAST_SWITCHED", "TCP_WIN_MAX_IN", "TCP_WIN_MIN_IN", "TCP_WIN_MIN_OUT", "PROTOCOL",
+              "TCP_WIN_MAX_OUT", "TCP_FLAGS", "TCP_WIN_SCALE_OUT", "TCP_WIN_SCALE_IN", "SRC_TOS",
+              "DST_TOS", "FLOW_ID", "L4_SRC_PORT", "L4_DST_PORT", "MIN_IP_PKT_LEN", "MAX_IP_PKT_LEN",
+              "TOTAL_PKTS_EXP", "TOTAL_BYTES_EXP", "IN_BYTES", "IN_PKTS", "OUT_BYTES", "OUT_PKTS"],
+    "ALL26_source": "req_cols of light_all_final.py. RF_all_final.py / DNN_all_final.py additionally one-hot encode PROTOCOL_MAP, but their positional rename mislabels 17 of 27 columns (results/code_audit/repo_column_audit.json); PROTOCOL_MAP is omitted here because the paper states it is identical to PROTOCOL.",
+    "F12_RF": ["FLOW_DURATION_MILLISECONDS", "TCP_FLAGS", "TCP_WIN_MAX_IN", "TCP_WIN_MAX_OUT",
+               "TCP_WIN_MIN_IN", "TCP_WIN_MIN_OUT", "TCP_WIN_MSS_IN", "TCP_WIN_SCALE_IN",
+               "TCP_WIN_SCALE_OUT", "SRC_TOS", "DST_TOS", "PROTOCOL_MAP_ONEHOT"],
+    "F12_RF_source": "req_cols of RF_final.py (the published 'top 15' RF script). PROTOCOL_MAP is one-hot encoded correctly here (the script's join misaligns the one-hot rows and mislabels the one-hot columns). Reported only as a reproduction of that script, NOT as an ablation result."
+  },
+  "variants": {
+    "R": {
+      "description": "repo-faithful: fillna(0) -> x/abs(max) on full data -> fillna(0) -> drop_duplicates -> unstratified split (code train_size) -> RandomOverSampler('minority') loop on train AND test -> repo metrics",
+      "hyperparams": "code"
+    },
+    "R_paperHP": {
+      "description": "as R, but train_size=0.70 and Appendix C hyperparameters",
+      "hyperparams": "paper",
+      "models": ["RF", "DNN"],
+      "note": "LightGBM is identical to R (code already uses train_size=0.70 and defaults)."
+    },
+    "C": {
+      "description": "clean protocol: drop_duplicates on raw features+label -> stratified 70/30 split -> min-max scaler fit on train only -> RandomOverSampler(not majority) on train only -> natural test -> standard + repo metrics",
+      "hyperparams": "code"
+    }
+  },
+  "models": {
+    "RF": {
+      "code": {"n_estimators": 50, "max_depth": 10, "min_samples_split": 2, "train_size": 0.80},
+      "paper": {"n_estimators": 100, "max_depth": 10, "min_samples_split": 2, "train_size": 0.70}
+    },
+    "LGBM": {
+      "code": {"train_size": 0.70, "params": "LGBMClassifier() defaults", "skipped": "RepeatedStratifiedKFold(10x8) accuracy CV on the training set: its scores are printed but never used for the test metrics"},
+      "paper": {"train_size": 0.70}
+    },
+    "DNN": {
+      "code": {"dropout": 0.1, "hidden": "n_features + 1", "epochs": 5, "batch_size": 1024, "train_size": 0.60},
+      "paper": {"dropout": 0.01, "hidden": 16, "epochs": 11, "batch_size": 1024, "train_size": 0.70}
+    }
+  },
+  "seeds": [0, 1, 2, 3, 4],
+  "paper_table6": {
+    "_comment": "Arreche et al. 2024, Table 6 (RoEduNet-SIMARGL2021). Acc/Bacc/Mcc follow the repo's one-vs-rest pooled formulas; Prec=Rec=F1 equal micro-averaged accuracy.",
+    "F15": {
+      "RF":   {"Acc": 0.99, "Prec": 0.99, "Rec": 0.99, "F1": 0.99, "Bacc": 0.99, "Mcc": 0.99, "AucRoc": 0.99},
+      "DNN":  {"Acc": 0.99, "Prec": 0.99, "Rec": 0.99, "F1": 0.99, "Bacc": 0.99, "Mcc": 0.99, "AucRoc": 0.99},
+      "LGBM": {"Acc": 0.69, "Prec": 0.55, "Rec": 0.55, "F1": 0.55, "Bacc": 0.66, "Mcc": 0.32, "AucRoc": 0.51}
+    },
+    "ALL": {
+      "RF":   {"Acc": 0.99, "Prec": 0.99, "Rec": 0.99, "F1": 0.99, "Bacc": 0.99, "Mcc": 0.99, "AucRoc": 0.99},
+      "DNN":  {"Acc": 0.99, "Prec": 0.99, "Rec": 0.99, "F1": 0.99, "Bacc": 0.99, "Mcc": 0.99, "AucRoc": 0.99},
+      "LGBM": {"Acc": 0.99, "Prec": 0.99, "Rec": 0.99, "F1": 0.99, "Bacc": 0.99, "Mcc": 0.99, "AucRoc": 0.99}
+    }
+  }
+}

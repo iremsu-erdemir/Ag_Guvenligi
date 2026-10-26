@@ -1,0 +1,1353 @@
+                                        On the Cross-Dataset Generalization of Machine Learning for Network Intrusion
+                                                                                   Detection
+
+                                                                            Marco Cantonea,, Claudio Marroccoa, Alessandro Briaa
+
+                                                    aDepartment of Electrical and Information Engineering, University of Cassino and Southern Latium, Via Gaetano Di Biasio
+                                                                                                              43, Cassino, 03043, FR, Italy
+
+arXiv:2402.10974v1 [cs.CR] 15 Feb 2024  Abstract
+
+                                        Network Intrusion Detection Systems (NIDS) are a fundamental tool in cybersecurity. Their ability to generalize
+                                        across diverse networks is a critical factor in their effectiveness and a prerequisite for real-world applications. In
+                                        this study, we conduct a comprehensive analysis on the generalization of machine-learning-based NIDS through an
+                                        extensive experimentation in a cross-dataset framework. We employ four machine learning classifiers and utilize four
+                                        datasets acquired from different networks: CIC-IDS-2017, CSE-CIC-IDS2018, LycoS-IDS2017, and LycoS-Unicas-
+                                        IDS2018. Notably, the last dataset is a novel contribution, where we apply corrections based on LycoS-IDS2017 to the
+                                        well-known CSE-CIC-IDS2018 dataset. The results show nearly perfect classification performance when the models
+                                        are trained and tested on the same dataset. However, when training and testing the models in a cross-dataset fashion,
+                                        the classification accuracy is largely commensurate with random chance except for a few combinations of attacks and
+                                        datasets. We employ data visualization techniques in order to provide valuable insights on the patterns in the data.
+                                        Our analysis unveils the presence of anomalies in the data that directly hinder the classifiers capability to generalize
+                                        the learned knowledge to new scenarios. This study enhances our comprehension of the generalization capabilities of
+                                        machine-learning-based NIDS, highlighting the significance of acknowledging data heterogeneity.
+
+                                        Keywords: Intrusion Detection System, CIC-IDS2017, CSE-CIC-IDS2018, Generalization, Machine Learning,
+                                        Cross-dataset
+
+                                        1. Introduction                                                         can be grouped into three categories: statistics-based,
+                                                                                                                knowledge-based, and Machine-Learning-based (ML-
+                                           The rapid expansion of network interconnections has                  based) [6, 7]. The statistics-based paradigm concerns
+                                        led to a corresponding growth in the cyber threat land-                 the meticulous examination of each record within a
+                                        scape, attracting the interest of an increasing number                  dataset, with the goal of building a statistical model
+                                        of cyber attackers. This has resulted in the disruption                 that encompasses the established norms of user behav-
+                                        of essential services with significant economic conse-                  ior within a network [8, 9]. In contrast, the knowledge-
+                                        quences. Globally, cybercrime is estimated to have an                   based approach is based on attempting to identify the re-
+                                        impact of around 1 trillion dollars in 2020, with an in-                quested actions by leveraging existing system data, in-
+                                        crease of more than 50% compared to 2018 [1]. It                        cluding protocol specifications and network traffic in-
+                                        is therefore necessary to use systems and strategies to                 stances. Knowledge-based NIDS, guided by human-
+                                        counter this phenomenon [2, 3, 4].                                      defined rules, deduces typical system activities and
+                                                                                                                identifies deviations from this benchmark as potential
+                                           Network Intrusion Detection Systems (NIDS) are                       intrusions [10, 11]. A knowledge-based method to at-
+                                        specifically designed to identify intrusions analyz-                    tain traffic classification is Deep Packet Inspection. This
+                                        ing network traffic, enabling targeted entities to take                 technique involves examining the content and structure
+                                        timely actions against potential threats [5]. They                      of individual packets, allowing for detailed inspection
+                                                                                                                of packet headers, payload data, and protocol-specific
+                                            Corresponding author                                                information [12].
+                                             Email addresses: marco.cantone@unicas.it (Marco
+                                        Cantone), c.marrocco@unicas.it (Claudio Marrocco),                         ML-based NIDS acquire intricate pattern-matching
+                                        a.bria@unicas.it (Alessandro Bria)                                      capabilities from extensive training data either with a
+
+                                        Preprint submitted to Journal of Information Security and Applications                                                               February 20, 2024
+supervised or unsupervised approach. In the context of         method, namely AE-IDS (AutoEncoder Intrusion De-
+supervised IDS, each data instance is characterized by a       tection System) based on Random Forest and autoen-
+pair comprising a source of network data and an associ-        coder. This method constructs the training set with fea-
+ated output value, typically denoting intrusion or normal      ture selection and feature grouping using the random
+behavior. Utilizing the training dataset, a supervised         forest algorithm. After training, the model predicts the
+learning technique is then employed to train a classi-         results with an autoencoder, which greatly reduces the
+fier in discerning and modeling the inherent correlation       detection time and effectively improves the prediction
+that exists between the input data and the labeled out-        accuracy compared to traditional ML-based-IDS.
+put values [13, 14, 15]. In contrast, unsupervised learn-
+ing is employed to extract patterns from input datasets           The popularity of DL for image analysis has
+that lack predefined class labels. In this approach, the       prompted researchers to use these models for network
+input data points are typically treated as a set of ran-       traffic classification as well, applying them to synthetic
+dom variables, and a joint density model is constructed        images generated from the network traffic or a set of
+for the dataset to identify intrusions and anomalous pat-      extracted network flows features. The literature in-
+terns [16, 17]. ML-based-NIDS leverage a number of             cludes research that employs both convolutional net-
+different methodologies including decision trees, neu-         works [30, 31, 32, 33] and vision transformers [34, 33].
+ral networks, Support Vector Machines (SVM), and k-            The complexity of the transformer model combined
+nearest neighbors [18, 19]. For instance, Zhou et al. [20]     with its ability to merge heterogeneous information has
+introduced an intrusion detection framework that em-           paved the way for a strand of research that uses it as a
+ploys feature selection and ensemble learning. They            feature extractor and/or classifier [35, 36, 37].
+first utilized a heuristic algorithm, CFS-BA, for dimen-
+sionality reduction based on feature correlations. Next,          In this work, we extensively analyze the generaliza-
+an ensemble approach combined C4.5, Random For-                tion capabilities of ML-based-NIDS including a variety
+est, and Forest by Penalizing Attributes algorithms. A         of training strategies, data sources and evaluation met-
+voting technique was finally used to merge base learn-         rics. Generalization refers to the ability of a model to
+ers probability distributions for attack recognition. The      perform well on data it has never seen during training.
+study of Stawan et al. [21] investigated feature selec-        For this investigation, we design two types of experi-
+tion, aimed at improving the accuracy and reducing ex-         ments: a within-dataset scenario in which we split a
+ecution time of traffic anomaly detection in a large net-      dataset in train and test sets, and a cross-dataset sce-
+work dataset. Employing Information Gain, the authors          nario where train and test sets are taken from differ-
+identified and grouped pertinent features by consider-         ent datasets. The datasets we utilize include CIC-IDS-
+ing minimum weight values. Subsequently, the selected          2017, CSE-CIC-IDS2018 [38], LycoS-IDS2017 [39],
+features underwent empirical evaluation through diverse        and LycoS-Unicas-IDS2018 generated for this research.
+classifier algorithms, including Random Forest, Bayes          These datasets are available both as raw network traf-
+Net, Random Tree, Naive Bayes, and J48, applied to the         fic and features-processed format computed on bidirec-
+CICIDS-2017 dataset. The research by Gu et al. [22]            tional flows. We utilize the available extracted fea-
+introduced a novel intrusion detection framework that          tures for training the models, which is the prevailing
+integrates SVM with na¨ive Bayes feature embedding.            approach adopted in the literature [15, 28, 14, 40, 22,
+The methodology involves applying na¨ive Bayes feature         29, 20, 21, 41, 24, 42]. The selection of CIC-IDS2017
+transformation to the original dataset and subsequently        and CSE-CIC-IDS2018 was based on the presence of
+training an SVM classifier on the transformed data to          similar attack classes, making them suitable for cross-
+construct the intrusion detection system.                      dataset evaluation. We also employed LycoS-IDS2017
+                                                               to investigate generalization as it offers a distinct fea-
+   More recently, also Deep Learning (DL) approaches           ture set resulting from the refinement of specific features
+have been adopted in the design of NIDS. DL is a sub-          from CIC-IDS2017.
+field of ML in which deep artificial neural networks
+automatically learn increasingly abstract and hierarchi-          Our main contributions are:
+cal data representations [23, 24, 25, 26, 27]. Duan et
+al. [28] proposed to transform network traffic data into         1. Extensive experimentation: we conducted a total
+spatiotemporal graphs and used a dynamic line graph                  of 1, 728 experiments encompassing a variety of
+neural network (DLGNN) with semisupervised learning                  ML models, feature sets, and training configura-
+to capture evolving communication patterns. The pa-                  tions including the discrimination between benign
+per by Li et al. [29] proposed an effective deep learning            and malicious instances and single-attack analysis.
+
+                                                                 2. Cross-dataset analysis: we evaluated all models
+                                                                     generalization capabilities when trained and tested
+
+                                                            2
+      across 4 different datasets.                              performance decrease of 17.85% in AUROC is observed
+  3. New dataset: we introduced LycoS-Unicas-                   for the One-Class SVM. The authors conclude that the
+                                                                models exhibit challenges in transferring learned infor-
+      IDS2018, an enhanced CSE-CIC-IDS2018 dataset              mation across datasets, yet they still perform better than
+      with refined feature extraction techniques, specifi-      a random classifier. In a very recent study [46], unsu-
+      cally addressing the concerns highlighted by Rosay        pervised training using PCA and autoencoders was per-
+      et al. [7].                                               formed on four NetFlow datasets [47]. The research
+  4. Explainability: We employed ad hoc visualization           evaluated generalization performance resulting in 16 ex-
+      techniques to enable a deeper understanding of the        perimental combinations: 4 within-dataset and 12 cross-
+      datasets structure and class distributions, as well       dataset scenarios. Autoencoders demonstrated some po-
+      as to provide visual explanations for the obtained        tential for generalization since they achieved an average
+      results.                                                  AUROC of 61.08% in cross-dataset evaluation, with re-
+                                                                spect to a within-dataset performance of 96.62%. In
+   The rest of this work is organized as follows. In Sec-       contrast, PCA obtained an average AUROC of 51.56%
+tion 2 we revise the literature regarding the datasets used     for cross-dataset evaluation with respect to a within-
+and the generalization capabilities of ML-based NIDS.           dataset performance of 95.76%. However, both meth-
+In Section 3 we describe the ML classifiers employed            ods performed worse than a random classifier in some
+and the characteristics of the datasets. We also detail         cross-dataset configurations.
+the experimental methodology and how we evaluate the
+performance. Section 4 discusses the results obtained              The abovementioned research sheds light on the limi-
+and shows some insights about the patterns present in           tations of machine learning classifiers in adapting to un-
+the data. Finally, in Section 5, we conclude with a sum-        seen network data, highlighting the challenges of gener-
+mary and a critical discussion.                                 alization across datasets.
+
+2. Related work                                                 2.2. Generalization in federated IDS
+
+   In this section, we explore research on generalization          The study conducted by Popoola et al. [48] aimed to
+and literature works that question the construction and         enhance generalization performance by utilizing a FL
+labeling of the CIC datasets. The discussion of gen-            approach on four NetFlows datasets. These datasets
+eralization is enriched by an examination of federated          originated from different sources but shared the same set
+learning (FL) approaches. FL, contrary to centralized           of features [47]. The centralized models demonstrated
+learning, enables organizations to work together with-          robust performance in the within-dataset configuration
+out sharing sensitive data, ensuring data privacy, com-         but challenges arose when applied to other datasets. For
+pliance, and enhanced security against attacks. This            instance, after training on NF-ToN-IoT-v2, the central-
+decentralized approach also supports real-time adapt-           ized model achieved an F1-score of 94.91% when tested
+ability and robust intrusion detection in evolving threat       in a within-dataset scenario. In contrast, its performance
+landscapes [43].                                                varied significantly in cross-dataset modality, with val-
+                                                                ues of 78.96%, 29.19%, and 62.83% observed when
+2.1. Generalization in centralized IDS                          tested on NF-UNSW-NB15-v2, NF-BoT-IoT-v2, and
+                                                                NF-CSE-CIC-IDS2018-v2, respectively. Introducing
+   D'Hooge et al. [44] conducted a study on CIC-                the Federated Learning approach significantly improved
+IDS2017 and CSE-CIC-IDS2018 to evaluate the per-                performance across all datasets while at the same time
+formance of different ML classifiers in a cross-dataset         achieving better or comparable performance with re-
+scenario only for DoS and Botnet attacks. They con-             spect to centralized models. In a study involving FL
+cluded that the tested classifiers were not able to work        with two clients holding respectively the NF-UBSW-
+properly on data from unseen networks at train time             NB15-v2 and NF-BoT-IoT-v2 datasets, the authors ex-
+and further analysis is necessary. Verkerken et al. [45]        plored three training scenarios [49]. They considered
+trained four unsupervised ML models on the two CIC              localized training, where only one dataset was used,
+datasets and evaluated their performance in a cross-            centralized training, which involved training on the
+dataset manner. Their results indicate an average de-           merged dataset, and federated training, utilizing both
+crease of 30.45% in Area Under the Receiver Operating           datasets in an FL manner. Localized training demon-
+Characteristic curve (AUROC) during cross-dataset ex-           strated effectiveness when trained on NF-UBSW-NB15-
+periments compared to within-dataset experiments. No-           v2 and assessed on NF-BoT-IoT-v2 for binary-class
+tably, even in the most favorable scenario, a consistent        classification, yielding an average F1-score of 87.9%.
+
+                                                             3
+Conversely, when the models were trained on NF-BoT-              tions on intrusion detection models. Their evaluation
+IoT-v2 and tested on NF-UBSW-NB15-v2, the aver-                  revealed nuanced challenges in achieving high precision
+age F1-score was 9.36%, indicating poor generalization.          without overfitting. The study underscores the critical
+The centralized approach demonstrated the highest per-           role of dataset quality in NIDS evaluation, advocating
+formance, achieving an F1-score of 95.63% averaged               for transparent labeling practices. Another conference
+across the various models and datasets employed. In              paper criticizing the construction of the CIC-IDS2017
+comparison, the federated approach exhibited slightly            and CSE-CIC-IDS2018 datasets is that of Liu et al. [53].
+lower performance at 91.08% F1-score. In the study of            Their work mainly focused on labeling issues and they
+de Carvalho Bertoli et al. [50], a stacked-unsupervised          concluded that labeling errors totaled 6.67% and 7.53%
+federated learning approach was employed in the con-             on CIC-IDS2017 and CSE-CIC-IDS2018 respectively,
+text of a flow-based NIDS to enhance cross-silo general-         with a corruption rate that exceeded 75% for some at-
+ization, referring to generalization across different splits     tacks. The research by Catillo et al. [54] critically ex-
+of the dataset. The authors introduced the stacked En-           amined the limitations of public intrusion datasets and
+ergy Flow Classifier and an autoencoder, both trained            associated ML experiments, challenging the reliability
+using federated learning techniques on the 4 NetFlow             of conclusions drawn in existing literature despite per-
+datasets. Each client in this setup possessed a dis-             ceived progress. Although academic enthusiasm and
+tinct dataset. The results were promising, demonstrat-           increasing complexity in machine and deep learning,
+ing good performance on each dataset.                            the practical effectiveness of public datasets for real-
+                                                                 world network intrusion detection is questioned. The
+   In all of the abovementioned literature works the FL          paper emphasizes the necessity for caution in handling
+approach involved training on data from all the available        the collection, release, and utilization of existing intru-
+data sources, contributing to its superior cross-dataset         sion datasets in research. It also asserts that genuine
+generalization. Further, in none of these works the fed-         advances in NIDS are hampered by numerous flaws and
+erated learning models have been tested on an external           limitations, supported by scientific insights from exist-
+dataset to fully characterize their generalization capabil-      ing datasets, related literature, and direct field experi-
+ity.                                                             ence.
+
+2.3. CIC dataset integrity                                       3. Materials and methods
+
+   Recently, some research investigated the integrity of         3.1. Datasets
+the CIC datasets. Engelen et al. [51] conducted a rig-
+orous evaluation of the CIC-IDS2017 dataset and its                 In this study, we employ four different datasets:
+data collection procedures, uncovering significant is-           CIC-IDS2017, CSE-CIC-IDS2018, LycoS-IDS2017 e
+sues in traffic generation, flow construction, feature ex-       LycoS-Unicas-IDS2018. The first two are from the
+traction, and labeling. They implemented an improved             Canadian Institute for Cybersecurity (CIC) and have the
+data processing methodology, resulting in the recon-             same features and similar attack classes, whereas the
+struction and relabeling of over 20 percent of original          other two are constructed from the same raw traffic of
+traffic flows. Machine learning benchmarks on the re-            the CIC datasets but have slightly different features and
+fined dataset yielded performance improvements, high-            correct some of the problems that we have mentioned in
+lighting the impact of data collection issues on model           section 2.3.
+evaluation. Rosay et al. [39] analyzed the raw traffic
+data of CIC-IDS2017 and the software used for fea-                  In Table 1 is reported the class composition for all
+ture extraction and labeling. They found different issues        the datasets. It is worth noting that DDoS LOIC-UDP
+related to features duplication, features miscalculation,        and DDoS HOIC attacks are absent in the 2018 datasets,
+wrong protocol detection, inconsistent TCP termination           whereas PortScan and Heartbleed are not present in
+flows, and error in labeling. To overcome these prob-            the 2017 datasets. Furthermore, there is a signifi-
+lems, they developed a tool to re-extract features from          cant class imbalance between the benign and multi-
+bidirectional flows. This yielded a corrected version of         ple attack classes, specifically the benign class is pre-
+the CIC-IDS2017 dataset called LycoS-IDS2017. The                dominant in all datasets, comprising 80.32% (CIC-
+study of Lanvin et al. [52] addresses deficiencies in the        IDS2017) 75.96% (LycoS-IDS2017) 82.98% (CSE-
+CIC-IDS2017 dataset labeling and traffic acquisition,            CIC-IDS2018) and 73.04% (LycoS-Unicas-IDS2018).
+including duplication and misclassified attacks. The au-
+thors contributed by presenting a refined dataset, intro-
+ducing a CICFlowMeter patch, and assessing correc-
+
+                                                              4
+3.1.1. CIC-IDS2017                                             LycoS-IDS2017 (LycoS17) dataset [39]. The compre-
+   CIC-IDS2017 (CIC17) is an intrusion detection               hensive analysis of the CIC dataset revealed several is-
+                                                               sues, including feature duplication and miscalculations.
+dataset from the Canadian Institute for Cybersecu-             Notably, instances of redundancy were observed in
+rity [38]. The dataset includes 7 days of network traf-        features such as Average Packet Size and Packet
+fic acquired from an infrastructure consisting of 14 ma-       Length Mean, which shared identical semantic mean-
+chines, where several cyber attacks were carried out.          ings. Furthermore, discrepancies arose from the incor-
+Benign background traffic was generated using a sys-           rect calculation of numerous features due to type-related
+tem called B-Profile, which extracted abstract behav-          oversights and updating errors concerning the direction-
+ior from a group of real users through a combination           ality of flow. The protocol detection mechanism in the
+of machine learning and statistical analysis techniques.       original dataset exhibited shortcomings, leading to mis-
+In addition, features suitable to machine learning are         classification of ICMP and other protocol packets. Ad-
+available in CSV files, one for each day of acquisition.       ditionally, inconsistencies in TCP termination flows and
+These features were extracted using the CICFlowMeter           uncertainties surrounding the labeling process prompted
+software through distinct phases, including the identifi-      the development of remedial measures. To address these
+cation of bidirectional flows, feature extraction, and la-     concerns, a tool called LycoStand was developed to ac-
+beling. Overall the dataset consists of 84 features and        curately extract a set of features based on the predefined
+15 classes of which 14 refer to cyber-attacks and one          feature set of the CIC datasets.
+represents benign traffic.
+                                                                  Following the process of feature extraction, a Python-
+   For our study, we excluded the following features: (i)      based labeling script was employed, referencing data
+Flow ID, Source IP, Source Port, Destination                   from the official CIC website that had been refined
+IP, and Protocol due to their role as flow identifiers;        through meticulous analysis conducted using Wire-
+(ii) Timestamp as it could bias the model during train-        shark. Noteworthy is the decision to discard an entire
+ing; and (iii) Fwd Header Length since it was redun-           afternoon of acquisition data, a precautionary measure
+dant.                                                          taken due to substantial doubts regarding the reliability
+                                                               of labeling.
+3.1.2. CSE-CIC-IDS2018
+   The Canadian Institute for Cybersecurity released a         3.1.4. LycoS-Unicas-IDS2018
+
+second dataset in collaboration with the Communica-               LycoS-Unicas-IDS2018 (LycoS18) is a novel dataset
+tion Security Establishment (CSE) known as CSE-CIC-            created by us using LycoStand [39], a feature extrac-
+IDS2018 (CIC18). This dataset utilized the same B-             tor of raw network traffic, on the PCAP files of CSE-
+Profiles methodology for generating benign traffic. No-        CIC-IDS2018, and labeling the flows according to the
+tably, the second dataset expanded the generation pro-         official attack schedule accessible via the dataset web-
+cess to a larger scale by migrating the entire network         site. While certain anomalies have been identified in the
+setup to the Amazon Web Services (AWS) cloud com-              annotation of the CIC-IDS2017 dataset, achieving an
+puting platform and deploying a total of 500 machines,         optimal level of labeling precision remains an intricate
+a substantial increase with respect to the 14 utilized in      challenge. Nevertheless, given the currently available
+the first iteration.                                           information, the existing labeling methodology repre-
+                                                               sents the most viable approach to address this concern.
+   Similar to CIC-IDS2017, CSE-CIC-IDS-2018 is dis-            For the same reason we discarded raw network traffic
+tributed in two formats: raw network packets (PCAPs)           on days 28/02/2018 and 01/03/2018 containing the in-
+and machine learning-friendly CSV files that encapsu-          filtration attack, as it has been done for LycoS-IDS2017.
+late bidirectional flows derived from the PCAPs through        After feature extraction, we obtained 46,950,511 benign
+the application of CICFlowMeter. It is noteworthy that         samples, so we randomly subsampled this class to 10
+the CSV files in this instance lack four features re-          million samples both to mitigate the imbalance between
+lated to flow identification. For consistency with CIC-        classes and for reasons related to computational com-
+IDS2017, we remove the Timestamp and Protocol                  plexity. The LycoS-Unicas-IDS2018 dataset is publicly
+features.                                                      available at https://github.com/MarcoCantone/
+                                                               LycoS-Unicas-IDS2018.
+3.1.3. LycoS-IDS2017
+   In response to identified anomalies within the CIC-
+
+IDS2017 dataset, researchers undertook a meticulous
+correction process, resulting in the creation of the
+
+                                                            5
+Benign                      CIC-IDS2017       CSE-CIC-IDS2018          LycoS-IDS2017                 LycoS-Unicas-IDS2018
+DoS GoldenEye
+DoS Slowloris                   2,271,320              13,390,249             1,395,675                             10,000,000
+DoS Hulk                            10,293                   41,508                6,765                                 26,861
+DoS Slowhttptest                      5,796                  10,990                5,674                                 10,274
+DDoS LOIC-HTTP
+DDoS LOIC-UDP                      230,124                 461,912              158,988                               1,802,966
+DDoS HOIC                             5,499                139,890                 4,866                                105,550
+SSH-Patator                                                576,191                95,683                                289,328
+FTP-Patator                        128,025                                               0                                 2,382
+PortScan                                   0                  1,730                      0
+Bot                                        0               686,012                 2,959                              1,074,379
+Infiltration                                               187,589                 4,003                                 92,648
+Web Attack - Brute Force              5,897                193,354
+Web Attack - XSS                      7,935                                     160,106                                 190,300
+Web Attack - Sql Injection         158,804                          0                 735                                       0
+Heartbleed                            1,956                286,191                       0
+                                                           160,639                                                       96,154
+                                         36                                        1,360                                        0
+                                      1,507                      611                  661
+                                                                 230                   12                                    260
+                                        652                                            11                                    116
+                                         21                       87
+                                         11                         0                                                          50
+                                                                                                                                0
+
+                            Table 1: Distribution of class instances for all the datasets employed.
+
+3.2. ML models                                                  3.2.3. Random Forest
+
+3.2.1. Linear Discriminant Analysis                                Random Forest (RF) is a bagging ensemble of deci-
+   Linear Discriminant Analysis (LDA) is a statistical          sion trees to improve predictive accuracy and control
+                                                                overfitting. It operates by constructing a multitude of
+technique utilized for both dimensionality reduction and        decision trees during training and outputs the average
+classification. As a classifier, it represents one of the       prediction. Each tree is trained on a random subset of
+simplest methods, functioning by maximizing the sepa-           the data and may use a random subset of features at each
+ration between multiple classes by projecting the feature       split, introducing diversity and enhancing robustness.
+space onto a lower-dimensional subspace. The algo-              Random Forest has been widely adopted in the context
+rithm achieves this by determining the linear combina-          of NIDS both for feature selection and classification,
+tions of features that best discriminate between classes        also in combination with other models [55, 29, 41, 56].
+while minimizing within-class variance. During infer-
+ence, LDA assigns a class to the input sample based on          3.2.4. XGBoost
+the learned discriminant functions. We opted for LDA
+due to its simplicity, facilitating a meaningful compari-          XGBoost [57] (XGB), short for eXtreme Gradient
+son with other powerful models and for comprehending            Boosting, is a boosting ensemble learning algorithm de-
+the learning difficulty of this task.                           signed for classification and regression tasks. It operates
+                                                                by sequentially building a series of decision trees and
+3.2.2. Decision Tree                                            combines their predictions to achieve superior accuracy.
+   A Decision Tree (DT) is a hierarchical model used in         XGB employs a gradient boosting framework, optimiz-
+                                                                ing model performance by minimizing the gradient of
+machine learning for tasks like classification or regres-       the loss function. It integrates regularization techniques
+sion. It makes decisions based on the values of features,       to control model complexity and prevent overfitting and
+recursively dividing the data into subsets. The construc-       utilizes a strategy to iteratively correct errors made by
+tion involves selecting features at each node to optimize       preceding trees. The algorithm excels in handling large
+criteria like information gain or variance reduction. The       datasets and is renowned for its efficiency, scalability,
+process continues until a stopping criterion is met. Once       and ability to capture complex relationships within the
+built, the tree can be used to classify or predict new data     data, making it a prominent choice in diverse ML appli-
+by traversing from the root to a leaf node. Decision trees      cations. XGB has been employed in many works con-
+are interpretable but can overfit, so techniques like prun-     cerning applications related to network traffic classifica-
+ing or ensemble methods are often used for better gen-          tion [58, 59, 60].
+eralization.
+
+                                                             6
+3.3. Experimental methodology                                   types of DDoS attacks, CIC17 and LycoS17 comprise
+                                                                only this kind of DDoS. To address high class imbal-
+   The focus of this work is investigating the generaliza-      ance, we undersampled the benign class to maintain a
+tion capabilities of NIDS based on ML using different           10:1 ratio between benign and attack traffic. This de-
+datasets for training and evaluating the models. This           cision was made to trade-off the detrimental effects of
+resembles real-world scenarios wherein these systems            heavily imbalanced classes with an adequate represen-
+must operate. For this purpose, we designed two ma-             tation of the predominant benign class. To decrease the
+jor categories of experiments: within-dataset and cross-        performance variability resulting from undersampling,
+dataset. Moreover, to understand the motivation be-             we performed each single-class experiment three times.
+hind the discrepancy between within-dataset and cross-
+dataset results, we conducted additional experiments,           3.3.3. Feature selection
+utilizing samples from individual attack classes sepa-             In the field of ML, feature selection is often used
+rately and varying the number of features.
+                                                                to mitigate overfitting and enhance generalization. For
+3.3.1. Within-dataset vs. cross-dataset                         this reason, we employed the mRMR (minimum Redun-
+   We conducted within-dataset experiments to assess            dancy Maximum Relevance) [61, 62] technique. This
+                                                                method involves identifying an optimal subset of fea-
+the model performance on a designated split of the train-       tures by minimizing redundancy among selected fea-
+ing dataset. This evaluation provides insights into the         tures while maximizing their relevance to the target
+models ability to discern patterns from a single source         variable, ensuring the models efficiency and effective-
+dataset and establishes a reference performance. In             ness in capturing relevant information. It evaluates the
+cross-dataset experiments, the model is evaluated on a          mutual information between each feature and the tar-
+dataset that originates from a network entirely distinct        get variable and, at the same time, it considers the re-
+from the one that provided the training dataset. This           dundancy between features. We conducted grouped bi-
+analysis aims to ascertain the generalization capabilities      nary experiments, testing different numbers of features,
+of the model, determining its effectiveness in applying         specifically 1, 2, 3, 4, 5, 10, and 20. Additionally, we
+the learned patterns to novel data sources. The training        performed single-attack experiments using only the two
+is conducted using a binary classification approach, i.e.       top features.
+grouping all attacks labels with a single malicious label,
+allowing us to assess the model capability to distinguish       3.3.4. Visual feature space analysis
+normal traffic from anomalous traffic.                             We conducted an analysis of LycoS datasets struc-
+
+3.3.2. Single-attack                                            ture using visualization techniques to better understand
+   Contrary to grouped binary classification training,          the obtained results. First, we determine the number
+                                                                of unique values for each of the two best features ob-
+where all attack classes are grouped under a single label,      tained with mRMR for every attack class. This ap-
+we performed also single-attack experiments, utilising          proach yields a quantitative measure of sample redun-
+samples pertaining to a singular class of attack, along-        dancies within the two datasets. Then, we employ Ker-
+side samples representing benign traffic. This approach         nel Density Estimation (KDE) to analyze qualitatively
+provides insights into the models ability to generalize         the differences among the attacks distributions between
+across datasets while considering the nature and modal-         the two datasets in the aforementioned 2D feature sub-
+ities of specific attacks and the correlation between at-       space. We adopt the implementation of KDE provided
+tack type and generalization. Since some attacks are            by the Seaborn library [66]. Where one of the two
+not present in both the datasets employed in each cross-        features exhibits zero variance or perfect covariance,
+dataset experiment, we consider only the following at-          the employed plotting function fails. Consequently, in
+tacks: DoS GoldenEye, DoS Slowloris, DoS Hulk, DoS              these cases, we utilize a scatter plot to effectively depict
+Slowhttptest, DDoS LOIC-HTTP, SSH-Patator, FTP-                 the distribution. To further assess diversity in classes
+Patator, Bot, Infiltration, Web Attack Brute Force, Web         distribution between LycoS17 and LycoS18 datasets,
+Attack - XSS and Web Attack - Sql Injection. In addi-           we compute the KDE estimation of attacks distribu-
+tion, single-attack experiments for the Infliltration class     tions in a 2D subspace obtained with Principal Compo-
+are performed solely with CIC datasets since this at-           nent Analysis (PCA) fitted on LycoS17. This technique
+tack is absent in the LycoS datasets. Regarding DDoS            projects the samples in a subspace where each feature is
+attacks, we maintain exclusively DDoS LOIC-HTTP                 a linear combination of the original features. Thus, con-
+samples because, although datasets from 2018 have 3             trary to using only two features, PCA produces a con-
+
+                                                             7
+Classifier  Hyperparameter     Values                            label, hence it yields a more informative and truthful
+LDA                                                              score in evaluating binary classifications than accuracy,
+DT          solver             ["svd", "lsqr", "eigen"]          especially in the case of unbalanced datasets. The F1-
+            shrinkage          [None, "auto", 0.1, 0.5, 0.9]     score represents the harmonic mean between precision
+RF                                                               and recall. Precision measures the accuracy of posi-
+XGBoost     criterion          ["gini", "entropy"]               tive predictions, while recall measures the ability of the
+            splitter           ["best", "random"]                model to correctly identify all positive instances in the
+            max depth          [None, 20]                        dataset. The harmonic mean combines these two mea-
+            min samples split  [2, 4, 8, 16]                     sures into a single value, making it a useful indicator
+            min samples leaf   [1, 2, 4]                         of model performance. The Receiver Operating Char-
+            max features       [None, "sqrt", "log2"]            acteristic (ROC) curve shows the prediction ability of a
+            max leaf nodes     [None, 10,000, 1,000,000]         binary classifier by representing the sensitivity over the
+                                                                 false-positive rate varying the threshold value. The area
+            criterion          ["gini", "entropy"]               under the ROC curve is a widely used metric that offers
+            max depth          [None, 10]                        a simple way to summarize the overall performance of
+            min samples split  [4, 16]                           a model. We decided not to report the accuracy value
+            max features       [None, "sqrt", "log2"]            since, given the datasets inherent imbalance, reporting
+            n estimators       [10, 50]                          accuracy might be misleading, especially as a classi-
+                                                                 fier outputting only the most frequent value can yield
+            max depth          [3, 6, 12]                        a seemingly high performance. For instance, 11 out of
+            n estimators       [10, 50]                          14 attacks present in CIC17 have a benign-attack ratio
+            learning rate      [0.1, 0.3, 1]                     greater than 200, resulting in a 99.5% accuracy for a
+            booster            ["gbtree", "gblinear"]            model predicting always the Benign class.
+            min child weight   [0.5, 1, 2]
+            gamma              [0, 1, 10]
+
+Table 2: Hyperparameter search space for each classifier.
+
+densed representation mixing the information from all            4. Results and discussion
+the features.
+                                                                 4.1. Within-dataset vs. cross-dataset
+3.4. Training strategy
+                                                                    Table 3 reports the results obtained for the 4 within-
+   In the within-dataset experiment, the dataset was ran-        dataset and 4 cross-dataset experiments for each classi-
+domly split according to an 80:20 ratio in train and             fier employed. Within-dataset experiments show signif-
+test sets. Cross-dataset experiments utilized one entire         icantly superior performance compared to cross-dataset
+dataset for training and another for evaluating the model        ones, with an average MCC among the diverse classifier
+performance. Before feeding the data to the model, we            and train-test set combinations of 94.63% and 29.35%,
+applied MinMax normalization on each feature. In ad-             respectively. It follows that neither of the classifiers was
+dition, only for LycoS datasets the categorical feature          able to transfer the learned patterns when evaluated on
+Ip Prot is encoded using a one-hot encoder, with cat-            a new dataset originating from a different network than
+egories representing less than 0.1% frequency mapped             the one used for training. The cross-dataset combination
+into a single feature. A grid search was adopted for se-         that obtained the worst result was the LycoS17 on Ly-
+lecting the best hyperparameters for each classifier on a        coS18 with an average MCC of 10.83%, while the best
+20% random subset of the training data. The hyperpa-             result was obtained by CIC18 on CIC17 with an aver-
+rameter space for each classifier is reported in Table 2.        age value of 40.24%. This is likely due to a too homo-
+When the optimal hyperparameter configuration is de-             geneous class representation that is very simple to learn
+termined, the classifier is retrained on the entire training     in within-dataset experiments but not sufficient to gen-
+set.                                                             eralize on an external dataset. In support of this hypoth-
+                                                                 esis, 9 out of 16 within-dataset experiments achieved
+3.5. Performance evaluation                                      near-perfect classification performance with an MCC of
+                                                                 over 99.6%. This is unusual in many ML problems and
+   For evaluating model performance we computed the              can be a consequence of low variability in the training
+Matthews Correlation Coefficient (MCC), the F1-score             datasets and sample redundancies.
+and the Area Under the Receiver Operating Character-
+istic (AUROC) curve. The MCC [63, 64, 65] is a cor-                 When trained on CIC18, neither of the four classifiers
+relation coefficient between classifier output and true          achieved a within-dataset MCC greater than 97%, while
+
+                                                              8
+Train set  Test set  Classifier  MCC      F1      AUROC                   for all the other within-dataset combinations many mod-
+CIC17      CIC17                                                          els easily reached and surpassed a value of 99%. In
+CIC18      CIC18     LDA         64.86%   69.02%  96.45%                  the cross-dataset scenario, the average MCC during
+LycoS17    CIC18     DT          99.72%   99.78%  99.97%                  training on CIC18 was 40.24%, while training on the
+LycoS18    CIC17     RF          99.74%   99.79%  99.98%                  CIC17 dataset yielded a lower average of 31.27%. Con-
+           LycoS17   XGB         99.74%   99.79%  100.00%                 sequently, pretraining on CIC18 yielded suboptimal
+           LycoS18                                                        within-dataset results but demonstrated superior perfor-
+           LycoS18   LDA         32.62%   39.12%  81.70%                  mance in cross-dataset evaluation. This observed dif-
+           LycoS17   DT          30.82%   31.20%  59.14%                  ference may be attributed to the larger dimensional-
+                     RF          25.96%   25.76%  66.93%                  ity of the CIC18 dataset, which potentially provides
+                     XGB         35.68%   26.43%  80.44%                  a more comprehensive representation of network traf-
+                                                                          fic, encompassing 13,691,268 instances compared to the
+                     LDA         76.52%   79.82%  94.13%                  1,837,498 instances of the CIC17 dataset.
+                     DT          96.33%   96.89%  98.85%
+                     RF          96.45%   96.99%  98.87%                     Among all classifiers, LDA is the one that ob-
+                     XGB         96.48%   97.02%  99.10%                  tained the worst results in the within-dataset experi-
+                                                                          ments whereas in cross-dataset experiments, instead,
+                     LDA         39.29%   48.41%  85.06%                  its performances are aligned with other classifiers and
+                     DT          35.50%   33.86%  57.80%                  achieved the best result among all the cross-dataset ex-
+                     RF          44.44%   51.21%  75.77%                  periments when trained on LycoS18 and evaluated on
+                     XGB         41.75%   44.58%  79.15%                  LycoS17 with a 60.41% MCC. This can be due to the
+                                                                          lower model complexity that reduces overfitting and
+                     LDA         94.14%   95.56%  99.54%                  thus benefits generalization.
+                     DT          99.83%   99.87%  99.92%
+                     RF          99.89%   99.92%  100.00%                 4.2. Single-attack
+                     XGB         99.87%   99.90%  100.00%
+                                                                             Figure 1 and Figure 2 present the results obtained by
+                     LDA         -15.32%  10.24%  57.24%                  single-attack experiments on CIC and LycoS datasets,
+                     DT          8.55%    17.04%  53.11%                  respectively. For each experiment we report the highest
+                     RF          9.29%    13.97%  65.46%                  MCC value across the three runs (see Section 3.3.2). It
+                     XGB         10.17%   14.42%  61.54%                  can be observed that there was no classifier able to gen-
+                                                                          eralize the patterns of a specific attack across all combi-
+                     LDA         91.32%   93.44%  99.78%                  nations of train and test sets.
+                     DT          99.77%   99.83%  99.99%
+                     RF          99.76%   99.83%  99.99%                     There are 7 attacks for which the classifiers exhib-
+                     XGB         99.67%   99.76%  99.96%                  ited high performance in within-dataset experiments,
+                                                                          namely DoS GoldenEye, DoS Slowloris, DoS Hulk,
+                     LDA         60.41%   70.46%  91.66%                  DoS Slowhttptest, DDoS LOIC-HTTP, SSH-Patator and
+                     DT          1.24%    2.56%   50.15%                  FTP-Patator. Other 4 attacks generally showed weak
+                     RF          38.33%   37.29%  77.49%                  performance in within-dataset evaluation, namely all
+                     XGB         40.29%   35.54%  81.37%                  3 web attacks and Infiltration. This is due to the
+                                                                          very low number of samples that made it difficult the
+Table 3: Performance obtained for each classifier for all the within-     learning process. Regarding the Bot attack, the re-
+dataset and cross-dataset configurations tested.                          sults are strongly dependant on the specific dataset used
+                                                                          for training. When the models are trained and evalu-
+                                                                          ated on CIC18, the performances are near 100% MCC,
+                                                                          whereas if CIC17 is chosen as training set the MCC
+                                                                          value dropped slightly above 60%. When considering
+                                                                          the LycoS datasets, this discrepancy is not present and
+                                                                          the within-dataset results when training on LycoS17 and
+                                                                          LycoS18 are similar. This suggests that the approach
+                                                                          of [39], that we adopted to generate LycoS18, has prob-
+                                                                          ably corrected the issues present in the CIC datasets.
+
+                                                                             Cross-dataset experiments showed some generaliza-
+                                                                          tion capabilities depending on the attack type and also
+
+                                                                       9
+                       DoS GoldenEye                                 DoS Slowloris                              DoS Hulk
+
+     1.0                                          1.0                                      1.0
+
+     0.8                                          0.8                                      0.8
+
+MCC  0.6                                          0.6                                      0.6
+
+     0.4                                          0.4                                      0.4
+
+     0.2                                          0.2                                      0.2
+
+     0.0  DT  LDA  RF                        XGB  0.0  DT  LDA                 RF     XGB  0.0  DT  LDA                   RF           XGB
+
+                      DoS Slowhttptest                              DDoS LOIC-HTTP                             SSH-Patator
+
+     1.0                                          1.0                                      1.0
+
+     0.8                                          0.8                                      0.8
+
+MCC  0.6                                          0.6                                      0.6
+
+     0.4                                          0.4                                      0.4
+
+     0.2                                          0.2                                      0.2
+
+     0.0  DT  LDA  RF                        XGB  0.0  DT  LDA                 RF     XGB  0.0  DT  LDA                   RF           XGB
+
+                                                                                                                                              .
+
+                         FTP-Patator                                      Bot                                   Infiltration
+
+     1.0                                          1.0                                      1.0
+
+     0.8                                          0.8                                      0.8
+
+MCC  0.6                                          0.6                                      0.6
+
+     0.4                                          0.4                                      0.4
+
+     0.2                                          0.2                                      0.2
+
+     0.0  DT  LDA  RF                        XGB  0.0  DT  LDA                 RF     XGB  0.0  DT  LDA                   RF           XGB
+
+                   Web Attack - Brute Force                         Web Attack - XSS       1.0      Web Attack - Sql Injection
+
+     1.0                                          1.0                                                                         CIC17 on CIC17
+
+                                                                                                                              CIC18 on CIC18
+     0.8                                          0.8                                      0.8                                CIC17 on CIC18
+                                                                                                                              CIC18 on CIC17
+
+MCC  0.6                                          0.6                                      0.6
+
+     0.4                                          0.4                                      0.4
+
+     0.2                                          0.2                                      0.2
+
+     0.0  DT  LDA  RF                        XGB  0.0  DT  LDA                 RF     XGB  0.0  DT  LDA                   RF           XGB
+
+          Figure 1: MCC value obtained for each classifier and train-test combination with CIC datasets in single-attack experiments.
+
+                                                           10
+                       DoS GoldenEye                             DoS Slowloris                                      DoS Hulk
+
+     1.0                                      1.0                                              1.0
+
+     0.8                                      0.8                                              0.8
+
+MCC  0.6                                      0.6                                              0.6
+
+     0.4                                      0.4                                              0.4
+
+     0.2                                      0.2                                              0.2
+
+     0.0  DT  LDA  RF                    XGB  0.0  DT  LDA                 RF      XGB         0.0  DT  LDA                   RF         XGB
+
+                      DoS Slowhttptest                          DDoS LOIC-HTTP                                     SSH-Patator
+
+     1.0                                      1.0                                              1.0
+
+     0.8                                      0.8                                              0.8
+
+MCC  0.6                                      0.6                                              0.6
+
+     0.4                                      0.4                                              0.4
+
+     0.2                                      0.2                                              0.2
+
+     0.0  DT  LDA  RF                    XGB  0.0  DT  LDA                 RF      XGB         0.0  DT  LDA                   RF         XGB
+
+                         FTP-Patator                                  Bot                                    Web Attack - Brute Force
+
+     1.0                                      1.0                                              1.0
+
+     0.8                                      0.8                                              0.8
+
+MCC  0.6                                      0.6                                              0.6
+
+     0.4                                      0.4                                              0.4
+
+     0.2                                      0.2                                              0.2
+
+     0.0  DT  LDA  RF                    XGB  0.0  DT  LDA                 RF      XGB         0.0  DT  LDA                   RF         XGB
+
+                       Web Attack - XSS       1.0      Web Attack - Sql Injection
+
+     1.0                                                                   LycoS17 on LycoS17
+
+                                                                           LycoS18 on LycoS18
+     0.8                                      0.8                          LycoS17 on LycoS18
+                                                                           LycoS18 on LycoS17
+
+MCC  0.6                                      0.6
+
+     0.4                                      0.4
+
+     0.2                                      0.2
+
+     0.0  DT  LDA  RF                    XGB  0.0  DT  LDA                 RF      XGB
+
+          Figure 2: MCC value obtained for each classifier and train-test combination with LycoS datasets in single-attack experiments.
+
+                                                       11
+on the specific train-test combination used for cross-            Dataset  Best 20 features
+dataset evaluation. For the following attacks, DoS Gold-          CIC17
+enEye, DoS Slowloris, DoS Hulk, DDoS LOIC-HTTP,                            Bwd Packet Length Std, ACK Flag Count, Fwd Packet
+SSH-Patator, FTP-Patator and Bot, 40 out of 112 com-                       Length Mean, Bwd Packet Length Max, Bwd Packet
+binations of classifier and train-test datasets showed                     Length Mean, Avg Bwd Segment Size, Fwd IAT Std,
+MCC superior to 50%, indicating partial transfer of                        Min Packet Length, Packet Length Variance, Packet
+the learned patterns into the new dataset. In the case                     Length Std, Idle Max, Max Packet Length, Bwd
+of DoS Slowhttptest, Infiltration, Web Attack - Brute                      Packet Length Min, Idle Mean, Average Packet Size,
+Force, Web Attack - XSS and Web Attack - Sql In-                           Fwd IAT Max, Packet Length Mean, Flow IAT Max,
+jection, none of the classifiers in any of the train-test                  Idle Min, Flow IAT Std
+combinations were able to achieve MCC greater than
+50%, and in many cases, the performances are almost               CIC18    min seg size forward, Packet Length Mean, Bwd
+zero. For the attack FTP-Patator, the models trained on                    Packets/s, Init Win bytes forward, ACK Flag Count,
+CIC17 showed very high MCC both in within-dataset                          Fwd Packet Length Mean, Bwd Packet Length Min,
+and cross-dataset evaluation but the models trained on                     Destination Port, Avg Fwd Segment Size, Min Packet
+CIC18, although performed well in within-dataset con-                      Length, Init Win bytes backward, Average Packet
+figuration, obtained MCC less than 1% when evaluated                       Size, Flow Packets/s, Fwd Packet Length Min, To-
+on the external test set. The models trained with DDoS                     tal Fwd Packets, Bwd IAT Total, Fwd Packet Length
+LOIC-HTTP attack samples showed near perfect gen-                          Max, Bwd Packet Length Mean, Fwd PSH Flags, Avg
+eralization when trained on LycoS18 and tested on Ly-                      Bwd Segment Size
+coS17. However, in the other 3 cross-dataset configu-
+rations their performances approached MCC 0%, with                LycoS17  pkt len std,  fwd non empty pkt cnt,
+the only exception of LDA in the configuration CIC18
+on CIC17 which achieved a 61.89% MCC. This phe-                            fwd pkt hdr len min, flag rst, down up ratio,
+nomenon may be attributed to the possibility that, in one
+of the two datasets, the attack samples do not adequately                  bwd pkt len std, pkt len mean, ip prot 6, pkt len var,
+represent the true distribution of that class. Instead, they
+might represent a subclass of the class distribution of the                bwd pkt len mean, ip prot 17, bwd pkt len max,
+other dataset, leading to cross-dataset generalization oc-
+curring predominantly in one direction.                                    pkt len max, bwd bulk rate mean, pkt len min,
+
+                                                                           dst port,     bwd pkt hdr len min,       flag SYN,
+
+                                                                           fwd pkt len min, fwd tcp init win bytes
+
+                                                                  LycoS18  fwd tcp init win bytes, fwd iat tot, pkt per s,
+                                                                           flag fin, down up ratio, fwd pkt hdr len min,
+                                                                           bwd pkt hdr len min, bwd pkt per s, fwd pkt per s,
+                                                                           ip prot 6, ip prot 17, flag SYN, fwd pkt cnt,
+                                                                           dst port, flow duration, pkt len min, bwd iat tot,
+                                                                           fwd pkt len min, fwd iat std, flag rst
+
+                                                                  Table 4: List of best features calculated with mRMR for binary exper-
+                                                                  iments.
+
+4.3. Feature selection                                            to the total original number of features, that is 77 both
+                                                                  for CIC and LycoS datasets. This can be due to the fact
+   In Figure 3 and Figure 4 are reported the results ob-          that using a low number of features reduces overfitting,
+tained by varying the number of features used for train-          encouraging the models to learn more general patterns.
+ing with CIC and LycoS datasets, respectively. The ex-
+periments are performed in a binary manner using a ma-               34 out of 64 experiments achieved MCC greater than
+licious label that represents all the different attacks. The      85% employing 4 or less features. Using only one fea-
+features employed in each experiment are reported in              ture, the average MCC among the within-dataset exper-
+Table 4. Since mRMR is an incremental method, the                 iments is 69.7%, which corresponds to an accuracy of
+optimal subset of n features is given by the first n fea-         91.22%. This indicates a strong correlation of some
+tures in one of the reported lists. Compared to the ex-           features with the label in the specific dataset. Unfortu-
+periments employing the original feature set, also in this        nately, these features are not sufficient to detect the at-
+case within-dataset experiments achieved significantly            tack since the performance in cross-dataset experiments
+better performance with respect to cross-dataset exper-           drops sharply. We believe that the attacks are exces-
+iments with an average MCC of 83.86% and 14.91%,                  sively homogeneous, allowing the attack samples of a
+respectively.                                                     single dataset to be represented using a minimal num-
+                                                                  ber of features.
+   As expected, performance in within-dataset experi-
+ments increases with the number of features, whereas                 Figures 5 and 6 show the results obtained by single-
+in cross-dataset experiments we observe a different be-           attack experiments using only the best two features
+havior. In 11 out of 16 experiments, the best result              listed in Table 5 for each combination of attack and
+was achieved with a low number of features, within the            training set. When examining the DoS Slowloris attack
+range [3, 5]. This value is considerably low compared             in the context of the CIC datasets, we note a degradation
+
+                                                              12
+                                      LDA                                            DT
+
+     1.0                                           1.0
+
+     0.8                                           0.8
+
+     0.6                                           0.6
+
+MCC
+
+     0.4                                           0.4
+
+     0.2                                           0.2
+
+     0.0                                           0.0
+
+          12345  10                        20           12345  10                                                                 20
+
+                                       RF                                           XGB
+
+     1.0                                           1.0
+
+     0.8                                           0.8
+
+     0.6                                           0.6                                   CIC17 on CIC17
+                                                                                         CIC18 on CIC18
+MCC                                                                                      CIC17 on CIC18
+
+     0.4                                           0.4                                   CIC18 on CIC17
+
+     0.2                                           0.2
+
+     0.0                                           0.0
+
+          12345  10                        20           12345  10                                                                 20
+                 Number of features                            Number of features
+
+          Figure 3: MCC for each classifier varying the number of features for the 4 train-test set combination of CIC datasets.
+
+                                               13
+                                      LDA                                            DT
+
+     1.0                                           1.0
+
+     0.8                                           0.8
+
+     0.6                                           0.6
+
+MCC
+
+     0.4                                           0.4
+
+     0.2                                           0.2
+
+     0.0                                           0.0
+
+          12345  10                        20           12345               10                                                      20
+
+                                       RF                                           XGB
+
+     1.0                                           1.0
+
+     0.8                                           0.8
+
+     0.6                                           0.6  LycoS17 on LycoS17
+                                                        LycoS18 on LycoS18
+MCC                                                     LycoS17 on LycoS18
+
+     0.4                                           0.4  LycoS18 on LycoS17
+
+     0.2                                           0.2
+
+     0.0                                           0.0
+
+          12345  10                        20           12345               10                                                      20
+                 Number of features                            Number of features
+
+          Figure 4: MCC for each classifier varying the number of features for the 4 train-test set combination of LycoS datasets.
+
+                                               14
+in within-dataset performance, coupled with an increase          3 clusters. This indicates that a different configuration
+in cross-dataset performance. The Bot attack is not ef-          was employed when generating the DDoS LOIC-HTTP
+fectively classified in any of the configurations with the       attack for the two datasets. Furthermore, by arbitrar-
+CIC datasets, whereas when using the LycoS datasets              ily fixing a parameter during the attack execution, it is
+it is the second attack, alongside DoS Slowloris, to             not possible to generate traffic samples that adequately
+achieve similar within-dataset and cross-dataset perfor-         represent that specific attack, as they depict only one
+mance. This discrepancy is likely attributed to errors in        potential instance. The only attack that has a similar
+the labeling of Bot samples in the CIC datasets that have        representation in both datasets is DoS Slowloris. Hence
+been corrected in the LycoS datasets.                            the average reduction in performance between within-
+                                                                 dataset and cross-dataset experiments is only 38.93%,
+4.4. Visual feature space analysis                               whereas for the other attacks the average reduction is
+                                                                 84.36%.
+   Experiments using only two features confirm the
+trend already shown using the entire feature set, with              To further confirm that the distribution of the classes
+high within-dataset and low cross-dataset performances.          between LycoS17 and LycoS18 datasets is substantially
+This provides a sound foundation for the visual analysis         different, in Figure 8 we plot the KDE estimation of the
+of the datasets in the 2D feature subspace.                      attack distributions in a 2D subspace obtained with PCA
+                                                                 fitted on LycoS17. Although the distributions in this
+   Tables 6 and 7 report the counts of unique values for         different subspace are obviously different from those
+the two top features derived with mRMR for each at-              shown in Figure 7, analogous conclusions can be in-
+tack type. Table 6 refers to features calculated using           ferred. Specifically, it can be seen that for some at-
+LycoS17 as training set while Table 7 refers to features         tacks, namely DoS Slowhttptest, SSH-Patator, and FTP-
+calculated using Lycos18 as training set. Comparing              Patator, the distribution in the LycoS17 dataset consists
+this information with those reported in Table 1 clearly          of one or more clusters with a higher variance with re-
+shows strong sample redundancy for most classes in               spect to distribution in the LycoS18 dataset that is con-
+both datasets. Several attacks are represented by a sin-         centrated around a single point. Differently from Fig-
+gle repeated instance. This is aggravated, but not due           ure 7, the distributions of DoS Hulk attack between the
+to the use of only two features. For instance, DoS               two datasets exhibit partial overlap. Hence, the mRMR
+Slowhttptest attack has only 56 different instances in the       method, seeing only the information of the training set,
+LycoS18 dataset using the entire feature set and a to-           has selected an optimal 2D subspace that exacerbates
+tal number of samples of 105,550. The aforementioned             the difference between the two distributions. Also in
+conditions may negatively affect ML applications where           this 2D subspace, all the attack classes are differently
+the data should ideally exhibit sufficient variability.          distributed among the two datasets except in the case of
+                                                                 DoS Slowloris.
+   Figure 7 depicts the distributions computed with
+KDE for each attack, utilizing the top two features de-          5. Conclusions
+rived from the LycoS17 dataset. All 11 attacks, with
+the exception of DoS Slowloris, show substantially dif-             This work focuses on analyzing the generalization ca-
+ferent distributions for the two datasets. In some cases,        pabilities of ML-based NIDS using different datasets for
+such as DoS Hulk, DoS Slowhttptest and FTP-Patator,              training and evaluating the models. We found that train-
+the distribution in the LycoS17 dataset is spread over           ing a ML model on a single publicly available dataset
+multiple clusters while the counterpart is represented           is not sufficient to create a robust NIDS capable of
+by a single point or a distribution with a significantly         working in different datasets and real-world applica-
+lower variance. It is also interesting to note that the DoS      tions. The main motivations behind this conclusion are
+Slowhttptest attack in the LycoS18 dataset, despite hav-         related to dataset composition. The classes in the four
+ing only one possible instance, is actually a subclass of        datasets employed do not adequately represent the real
+the same attack in the LycoS17 dataset. Other cases,             distribution of attacks, limiting them to representing the
+such as that of DoS GoldenEye, show similar shape                particular instance of the attack that was executed when
+distribution, but with a large difference in scale. As           the dataset was created and thus dependent on specific
+to DDoS LOIC-HTTP attack, the pkt len mean feature               tools and parameters used. Additionally, we found that
+was selected as the most informative, and it is indeed an        in some cases only a few features are needed to correctly
+important parameter in the execution of this attack. It          identify an attack. This indicates a dataset-specific over-
+can be seen how in the LycoS18 dataset this parameter            correlation with the label that prevents the model from
+always takes exactly the value 140.571429, while in the
+Lycos17 dataset it takes different values distributed over
+
+                                                             15
+                       DoS GoldenEye                                 DoS Slowloris                              DoS Hulk
+
+     1.0                                          1.0                                      1.0
+
+     0.8                                          0.8                                      0.8
+
+MCC  0.6                                          0.6                                      0.6
+
+     0.4                                          0.4                                      0.4
+
+     0.2                                          0.2                                      0.2
+
+     0.0  DT  LDA  RF                        XGB  0.0  DT  LDA                 RF     XGB  0.0  DT  LDA                   RF    XGB
+
+                      DoS Slowhttptest                              DDoS LOIC-HTTP                             SSH-Patator
+
+     1.0                                          1.0                                      1.0
+
+     0.8                                          0.8                                      0.8
+
+MCC  0.6                                          0.6                                      0.6
+
+     0.4                                          0.4                                      0.4
+
+     0.2                                          0.2                                      0.2
+
+     0.0  DT  LDA  RF                        XGB  0.0  DT  LDA                 RF     XGB  0.0  DT  LDA                   RF    XGB
+
+                         FTP-Patator                                      Bot                                   Infiltration
+
+     1.0                                          1.0                                      1.0
+
+     0.8                                          0.8                                      0.8
+
+MCC  0.6                                          0.6                                      0.6
+
+     0.4                                          0.4                                      0.4
+
+     0.2                                          0.2                                      0.2
+
+     0.0  DT  LDA  RF                        XGB  0.0  DT  LDA                 RF     XGB  0.0  DT  LDA                   RF    XGB
+
+                   Web Attack - Brute Force                         Web Attack - XSS       1.0      Web Attack - Sql Injection
+
+     1.0                                          1.0                                                                         CIC17 on CIC17
+
+                                                                                                                              CIC18 on CIC18
+     0.8                                          0.8                                      0.8                                CIC17 on CIC18
+                                                                                                                              CIC18 on CIC17
+
+MCC  0.6                                          0.6                                      0.6
+
+     0.4                                          0.4                                      0.4
+
+     0.2                                          0.2                                      0.2
+
+     0.0  DT  LDA  RF                        XGB  0.0  DT  LDA                 RF     XGB  0.0  DT  LDA                   RF    XGB
+
+Figure 5: MCC value obtained for each classifier and train-test combination with CIC datasets in single-attack experiments using the best two
+features selected with mRMR.
+
+                                                           16
+                       DoS GoldenEye                             DoS Slowloris                                      DoS Hulk
+
+     1.0                                      1.0                                              1.0
+
+     0.8                                      0.8                                              0.8
+
+MCC  0.6                                      0.6                                              0.6
+
+     0.4                                      0.4                                              0.4
+
+     0.2                                      0.2                                              0.2
+
+     0.0  DT  LDA  RF                    XGB  0.0  DT  LDA                 RF      XGB         0.0  DT  LDA                   RF       XGB
+
+                      DoS Slowhttptest                          DDoS LOIC-HTTP                                     SSH-Patator
+
+     1.0                                      1.0                                              1.0
+
+     0.8                                      0.8                                              0.8
+
+MCC  0.6                                      0.6                                              0.6
+
+     0.4                                      0.4                                              0.4
+
+     0.2                                      0.2                                              0.2
+
+     0.0  DT  LDA  RF                    XGB  0.0  DT  LDA                 RF      XGB         0.0  DT  LDA                   RF       XGB
+
+                         FTP-Patator                                  Bot                                    Web Attack - Brute Force
+
+     1.0                                      1.0                                              1.0
+
+     0.8                                      0.8                                              0.8
+
+MCC  0.6                                      0.6                                              0.6
+
+     0.4                                      0.4                                              0.4
+
+     0.2                                      0.2                                              0.2
+
+     0.0  DT  LDA  RF                    XGB  0.0  DT  LDA                 RF      XGB         0.0  DT  LDA                   RF       XGB
+
+                       Web Attack - XSS       1.0      Web Attack - Sql Injection
+
+     1.0                                                                   LycoS17 on LycoS17
+
+                                                                           LycoS18 on LycoS18
+     0.8                                      0.8                          LycoS17 on LycoS18
+                                                                           LycoS18 on LycoS17
+
+MCC  0.6                                      0.6
+
+     0.4                                      0.4
+
+     0.2                                      0.2
+
+     0.0  DT  LDA  RF                    XGB  0.0  DT  LDA                 RF      XGB
+
+Figure 6: MCC value obtained for each classifier and train-test combination with LycoS datasets in single-attack experiments using the best two
+features selected with mRMR.
+
+                                                       17
+                             DoS GoldenEye                                                       1e8                   DoS Slowloris                                          1e6  DoS Hulk
+                                                                                                              LycoS17 (KDE)
+             3500                                                                           1.4               LycoS18 (KDE)                                              2.0                          LycoS17 (KDE)
+                                                                                            1.2                                                                                                       LycoS18 (KDE)
+             3000                                                                                                                                                        1.5
+                                                                                            1.0
+             2500
+pkt_len_std                                                               bwd_iat_mean      0.8                                                           flow_duration
+             2000
+                                                                                            0.6                                                                          1.0
+             1500
+                                                                                            0.4
+             1000
+                                                                                            0.2                                                                          0.5
+               500
+                 0                          LycoS17 (KDE)                                   0.0                                                                          0.0
+                                            LycoS18 (KDE)                                                                                                                     0
+                                                                                            0.2
+                        0 1000 200b0wd3_0p0k0t_le40n0_0std5000 6000 7000                                  20  2f5wd_pkt_h3d0r_len_mi3n5   40                                       250 500 7p5k0t_le10n0_0me1a2n50 1500 1750 2000
+
+               1.0 1e8       DoS Slowhttptest                                                        1e6      DDoS LOIC-HTTP                                                       SSH-Patator
+               0.8                          LycoS17 (KDE)
+               0.6                          LycoS18 (scatter)                                                          LycoS17 (KDE)
+               0.4                                                                          2.0                        LycoS18 (scatter)
+               0.2                                                                                                                                                       1.6
+               0.0
+bwd_iat_std    0.2 2                                                      bwd_iat_tot       1.5                                                           down_up_ratio  1.4
+
+                                                                                            1.0                                                                          1.2
+
+                                                                                            0.5                                                                          1.0
+
+                                                                                            0.0                                                                          0.8       LycoS17 (KDE)
+                                                                                                                                                                                   LycoS18 (scatter)
+
+                          0  2active_m4ean 6            8                                            0 250 500 7p5k0t_le1n0_0m0ea12n50 1500 1750 2000                         12 13 14 fw1d5_flag_1p6sh 17 18 19
+
+                                                             1e6
+
+                             FTP-Patator                                                                          Bot                                                              Web Attack - Brute Force
+                                                                                                                                                                                                        LycoS17 (KDE)
+               400                        LycoS17 (KDE)                                          35                    LycoS17 (scatter)                                                                LycoS18 (KDE)
+                                          LycoS18 (scatter)                                                            LycoS18 (scatter)
+                                                                                                 30                                                                      1.0
+                                                                          fwd_non_empty_pkt_cnt                                                                          0.8
+fwd_iat_min    300                                                                               25                                                       down_up_ratio  0.6
+                                                                                                                                                                         0.4
+               200                                                                               20                                                                      0.2
+
+                                                                                                 15                                                                            20
+
+               100                                                                               10
+
+               0                                                                                 5
+
+                    0.9 1.0 1.1 d1o.w2n_u1p._3ratio1.4 1.5 1.6                                   0                                                                                 25bwd_pkt_3h0dr_len_mi3n5  40
+                                                                                                    7700 7800 7900 800d0st8_p10o0rt 8200 8300 8400 8500
+
+                             Web Attack - XSS                                                                 Web Attack - Sql Injection
+                                              LycoS17 (KDE)
+               0.55                           LycoS18 (KDE)                                 250
+               0.50
+               0.45                                                       fwd_pkt_len_mean  200
+               0.40
+down_up_ratio  0.35                                                                         150
+
+                      20                                                                    100
+
+                                                                                                 50
+
+                                                                                                 0                                    LycoS17 (KDE)
+
+                                                                                                 50                                   LycoS18 (KDE)
+
+                             25bwd_pkt_h3d0r_len_min35          40                                        500 0 50b0wd1_0p0k0t_le1n5_0s0td2000 2500 3000
+
+Figure 7: Attacks distribution of the LycoS17 and LycoS18 datasets in the subspace of the best two features obtained with mRMR using Lycos2017
+as training set. The legend, in parentheses, shows the type of representation employed to visualize the distribution.
+
+                                                                                                              18
+     1e7      DoS GoldenEye                                                       1e8             DoS Slowloris                                           1.1 1e6              DoS Hulk
+                                                                                         LycoS17                                                          1.0
+1.5                                 LycoS17                                  2.5         LycoS18                                                          0.9                                       LycoS17
+1.0                                 LycoS18                                  2.0                                                                          0.8                                       LycoS18
+                                                                                                                                                          0.7
+0.5                                                                          1.5                                                                          0.6
+                                                                                                                                                          0.5
+                                                                             1.0                                                                          0.4
+                                                                                                                                                          0.3
+0.0                                                                          0.5
+                                                                                                                                                                     2.6
+0.5                                                                          0.0
+       3 2 10 1 2 3 4 5
+                                                                             0.5  1      0       1        2           3  4                                                2.5  2.4       2.3        2.2
+                                                                        1e7
+                                                                                                                         1e8                                                                        1e7
+
+      1e8         DoS Slowhttptest                                           1.4 1e6        DDoS LOIC-HTTP                                                     1e7        SSH-Patator
+           LycoS17                                                           1.2
+1.50       LycoS18                                                           1.0                                                                                                                    LycoS17
+1.25                                                                         0.8                                                                          0.0                                       LycoS18
+1.00                                                                         0.6
+0.75                                                                         0.4                                                                          0.2
+0.50
+0.25                                                                                2.7                                                                   0.4
+0.00
+0.25                                                                                                                                                      0.6
+
+      1                                                                                                                  LycoS17                          0.8
+                                                                                                                         LycoS18
+                                                                                                                                                          1.0
+           0  1            2        3                                                       2.6      2.5         2.4     2.31e7                              3.0 2.5 2.0 1.5 1.0 0.5 0.0
+
+                                        1e8                                                                                                                                                                                       1e7
+
+     1e6      FTP-Patator                                                         1e6                Bot                                                       1e7        Web Attack - Brute Force
+                                                                                                                     LycoS17
+                                    LycoS17                                  1.2                                     LycoS18                              2                                         LycoS17
+                                    LycoS18                                                                                                                                                         LycoS18
+1                                                                            1.1
+
+0                                                                                                                                                         0
+
+1                                                                            1.0                                                                          2
+
+2                                                                            0.9                                                                          4
+
+3                                                                            0.8                                                                          6
+      2.75 2.50 2.25 2.00 1.75 1.50 1.25                                            2.86 2.84 2.82 2.80 2.78 2.76
+                                                                                                                                                                    0.50 0.25 0.00 0.25 0.50 0.75 1.00
+                                                                     1e7                                                                             1e7
+                                                                                                                                                                                                                                 1e8
+
+     1e7      Web Attack - XSS                                                    1e6        Web Attack - Sql Injection
+                                                                                                                          LycoS17
+1                                   LycoS17                                  3.0                                          LycoS18
+0                                   LycoS18                                  2.5
+                                                                             2.0         2.2 2.0 1.8 1.6 1.4 1.2
+1                                                                            1.5
+                                                                             1.0                                                                   1e7
+2                                                                            0.5
+                                                                             0.0
+3                                                                            0.5
+                                                                             1.0
+4
+
+5
+
+6
+    4 20 2 4 6 8
+
+                                                                     1e7
+
+Figure 8: Attacks distribution of the LycoS17 and LycoS18 datasets in the feature subspace obtained through PCA fitted with attack and benign
+samples from LycoS17. The legend, in parentheses, shows the type of representation employed to visualize the distribution.
+
+                                                                                                 19
+Attack                      CIC17                    CIC18                        LycoS17                                 LycoS18
+DoS GoldenEye
+DoS Slowloris               Bwd Packet Length Std    min seg size forward         bwd pkt len std                         fwd pkt hdr len min
+DoS Hulk                    Flow IAT Mean            Flow Bytes/s                 pkt len std                             fwd tcp init win bytes
+DoS Slowhttptest
+DDoS LOIC-HTTP              Bwd IAT Mean             Bwd IAT Mean                 fwd pkt hdr len min                     bwd iat mean
+SSH-Patator                 Init Win bytes forward   Down/Up Ratio                bwd iat mean                            fwd pkt hdr len min
+FTP-Patator
+Bot                         Bwd Packet Length Std    min seg size forward         pkt len mean                            fwd pkt hdr len min
+Web Attack - Brute Force    ACK Flag Count           Packet Length Mean           flow duration                           bwd iat min
+Web Attack - XSS
+Web Attack - Sql Injection  Active Mean              Bwd Packets/s                active mean                             pkt per s
+Infiltration                Bwd IAT Std              min seg size forward         bwd iat std                             bwd pkt per s
+
+                            Bwd Packet Length Std    Avg Fwd Segment Size         pkt len mean                            flag fin
+                            Bwd Packet Length Mean   Fwd Header Length            bwd iat tot                             iat std
+
+                            URG Flag Count           min seg size forward         fwd flag psh                            fwd flag psh
+                            Flow IAT Mean            Average Packet Size          down up ratio                           iat mean
+
+                            Fwd PSH Flags            Bwd Packets/s                down up ratio                           pkt per s
+                            Flow IAT Max             min seg size forward         fwd iat min                             bwd pkt per s
+
+                            PSH Flag Count           RST Flag Count               dst port                                dst port
+                            Fwd IAT Mean             Idle Min                     fwd non empty pkt cnt                   flag fin
+
+                            Init Win bytes backward  Fwd Packet Length Mean       bwd pkt hdr len min                     fwd flag psh
+                            ACK Flag Count           Destination Port             down up ratio                           idle max
+
+                            Init Win bytes backward  Total Length of Fwd Packets  bwd pkt hdr len min                     fwd flag psh
+                            ACK Flag Count           Fwd Header Length            down up ratio                           flag psh
+
+                            Bwd Packet Length Std    Packet Length Variance       bwd pkt len std                         flag fin
+                            min seg size forward     Down/Up Ratio                fwd pkt len mean                        bwd flag psh
+
+                            Flow Duration            Bwd Packets/s
+                            ACK Flag Count           Fwd URG Flags
+
+                            Table 5: Best two features selected with mRMR for each attack and dataset.
+
+                            LycoS17          LycoS18                                                     LycoS17          LycoS18
+
+                            1        2       1        2                                                  1        2       1        2
+
+DoS GoldenEye                  98    4,915        7     2,381                DoS GoldenEye                    2        1       1          2
+DoS Slowloris                    3   2,891        2     6,415                DoS Slowloris               2,891         3  6,415           2
+DoS Hulk                    2,899   82,383   1,908   378,266                 DoS Hulk                               829            48,024
+DoS Slowhttptest            3,215    1,142        1                          DoS Slowhttptest                 2   1,076        1        56
+DDoS LOIC-HTTP                 11   90,365        1          1               DDoS LOIC-HTTP              1,492   95,683      56   289,327
+SSH-Patator                    15                 2  251,453                 SSH-Patator                          2,956            77,713
+FTP-Patator                      5       56       1                          FTP-Patator                      2   3,973        1        54
+Bot                              1     230        1        33                Bot                            15         1       2          2
+Web Attack-Brute Force           2                2          1               Web Attack-Brute Force      3,988         1     54           1
+Web Attack - XSS                 2       22       2                          Web Attack - XSS                          7       1          7
+Web Attack - Sql Injection       9       13     37         35                Web Attack - Sql Injection       1        1       7          4
+                                         15                11                                               10                 6
+                                         10                10                                                 7                1
+                                                           38                                                 1
+
+Table 6: Number of unique values for each of the two best features,          Table 7: Number of unique values for each of the two best features,
+named 1 and 2, calculated with mRMR using LycoS17 as training                named 1 and 2, calculated with mRMR using LycoS18 as training
+set (fourth column of Table 5). In bold are highlighted the attacks for      set (fifth column of Table 5). In bold are highlighted the attacks for
+which in both datasets the number of unique instances is less than 5%        which in both datasets the number of unique instances is less than 5%
+of the total.                                                                of the total.
+
+                                                                         20
+learning the true attack pattern. Other possible motiva-                           ing for anomaly detection, Computers & Security 59 (2016)
+tions are related to the difficulties in correctly labeling                        118­137.
+an attack and other factors that influence the distribution                  [10] R. SakilaAnnarasi, S. Sivanesh, A secure intrusion detection
+of samples in the feature space, such as the topology of                           system for manets, in: 2014 IEEE International Conference on
+the networks and the hardware used for communication.                              Advanced Communications, Control and Computing Technolo-
+                                                                                   gies, IEEE, 2014, pp. 1174­1178.
+   In the literature, many works utilize federated learn-                    [11] G. R. Hendry, S. J. Yang, Intrusion signature creation via cluster-
+ing to address the generalization problem of ML-based                              ing anomalies, in: Data Mining, Intrusion Detection, Informa-
+NIDS, demonstrating promising results. However, un-                                tion Assurance, and Data Networks Security 2008, Vol. 6973,
+like our methodology, these models were exposed to                                 SPIE, 2008, pp. 119­130.
+data from all the diverse sources employed in the testing                    [12] M. Finsterbusch, C. Richter, E. Rocha, J.-A. Muller, K. Hanss-
+phase, potentially biasing the evaluation of their gener-                          gen, A survey of payload-based traffic classification approaches,
+alization capability. Future research could explore the                            IEEE Communications Surveys & Tutorials 16 (2) (2013) 1135­
+potential of federated learning using a sufficient number                          1156.
+of diverse datasets, where each local model is trained on                    [13] M. M. Raikar, S. Meena, M. M. Mulla, N. S. Shetti,
+a single dataset, and the global model is tested on a new                          M. Karanandi, Data traffic classification in software defined net-
+dataset. This approach may enhance the heterogeneity                               works (sdn) using supervised-learning, Procedia Computer Sci-
+of the training set, yielding enhanced generalization po-                          ence 171 (2020) 2750­2759.
+tential.                                                                     [14] M. Sarhan, S. Layeghy, M. Portmann, Evaluating standard fea-
+                                                                                   ture sets towards increased generalisability and explainability
+   Training models capable of identifying anomalous                                of ml-based network intrusion detection, Big Data Research 30
+traffic in different network contexts presents consider-                           (2022) 100359.
+able difficulties. This holds in particular when consid-                     [15] M. Verkerken, L. D'hooge, D. Sudyana, Y.-D. Lin, T. Wauters,
+ering the necessity to construct datasets that thoroughly                          B. Volckaert, F. De Turck, A novel multi-stage approach for hi-
+and adequately represent the highly heterogeneous na-                              erarchical intrusion detection, IEEE Transactions on Network
+ture of network traffic. These challenges cast doubts on                           and Service Management (2023).
+the practicality of employing ML for designing NIDS.                         [16] H. Choi, M. Kim, G. Lee, W. Kim, Unsupervised learning ap-
+                                                                                   proach for network intrusion detection system using autoen-
+References                                                                         coders, The Journal of Supercomputing 75 (2019) 5597­5621.
+                                                                             [17] M. Verkerken, L. D'hooge, T. Wauters, B. Volckaert,
+ [1] F. Cremer, B. Sheehan, M. Fortmann, A. N. Kia, M. Mullins,                    F. De Turck, Unsupervised machine learning techniques for net-
+      F. Murphy, S. Materne, Cyber risk and cybersecurity: a system-               work intrusion detection on modern data, in: 2020 4th Cyber
+      atic review of data availability, The Geneva Papers on risk and              Security in Networking Conference (CSNet), IEEE, 2020, pp.
+      insurance-Issues and practice 47 (3) (2022) 698­736.                         1­8.
+                                                                             [18] H. Liu, B. Lang, Machine learning and deep learning meth-
+ [2] J. Mart´inez Torres, C. Iglesias Comesan~a, P. J. Garc´ia-Nieto,              ods for intrusion detection systems: A survey, applied sciences
+      Machine learning techniques applied to cybersecurity, Interna-               9 (20) (2019) 4396.
+      tional Journal of Machine Learning and Cybernetics 10 (2019)           [19] T. Saranya, S. Sridevi, C. Deisy, T. D. Chung, M. A. Khan, Per-
+      2823­2836.                                                                   formance analysis of machine learning algorithms in intrusion
+                                                                                   detection system: A review, Procedia Computer Science 171
+ [3] D. Dasgupta, Z. Akhtar, S. Sen, Machine learning in cybersecu-                (2020) 1251­1260.
+      rity: a comprehensive survey, The Journal of Defense Modeling          [20] Y. Zhou, G. Cheng, S. Jiang, M. Dai, Building an efficient intru-
+      and Simulation 19 (1) (2022) 57­106.                                         sion detection system based on feature selection and ensemble
+                                                                                   classifier, Computer networks 174 (2020) 107247.
+ [4] I. H. Sarker, A. Kayes, S. Badsha, H. Alqahtani, P. Watters,            [21] D. Stiawan, M. Y. B. Idris, A. M. Bamhdi, R. Budiarto, et al.,
+      A. Ng, Cybersecurity data science: an overview from machine                  Cicids-2017 dataset feature analysis with information gain for
+      learning perspective, Journal of Big data 7 (2020) 1­29.                     anomaly detection, IEEE Access 8 (2020) 132911­132921.
+                                                                             [22] J. Gu, S. Lu, An effective intrusion detection approach using
+ [5] M. H. Bhuyan, D. K. Bhattacharyya, J. K. Kalita, Network                      svm with na¨ive bayes feature embedding, Computers & Security
+      anomaly detection: methods, systems and tools, Ieee commu-                   103 (2021) 102158.
+      nications surveys & tutorials 16 (1) (2013) 303­336.                   [23] S. Mahdavifar, A. A. Ghorbani, Application of deep learning to
+                                                                                   cybersecurity: A survey, Neurocomputing 347 (2019) 149­176.
+ [6] M. Alkasassbeh, S. Al-Haj Baddar, Intrusion detection systems:          [24] N. Shone, T. N. Ngoc, V. D. Phai, Q. Shi, A deep learning
+      A state-of-the-art taxonomy and survey, Arabian Journal for Sci-             approach to network intrusion detection, IEEE transactions on
+      ence and Engineering 48 (8) (2023) 10021­10064.                              emerging topics in computational intelligence 2 (1) (2018) 41­
+                                                                                   50.
+ [7] A. Khraisat, I. Gondal, P. Vamplew, J. Kamruzzaman, Survey              [25] G. Mar´in, P. Casas, G. Capdehourat, Rawpower: Deep learn-
+      of intrusion detection systems: techniques, datasets and chal-               ing based anomaly detection from raw network traffic measure-
+      lenges, Cybersecurity 2 (1) (2019) 1­22.                                     ments, in: Proceedings of the ACM SIGCOMM 2018 Confer-
+                                                                                   ence on Posters and Demos, 2018, pp. 75­77.
+ [8] Z. Tan, A. Jamdagni, X. He, P. Nanda, R. P. Liu, A system for           [26] T. Saba, A. Rehman, T. Sadad, H. Kolivand, S. A. Bahaj,
+      denial-of-service attack detection based on multivariate correla-            Anomaly-based intrusion detection system for iot networks
+      tion analysis, IEEE transactions on parallel and distributed sys-            through deep learning model, Computers and Electrical Engi-
+      tems 25 (2) (2013) 447­456.                                                  neering 99 (2022) 107810.
+                                                                             [27] E. Mushtaq, A. Zameer, M. Umer, A. A. Abbasi, A two-stage
+ [9] J. Camacho, A. Pe´rez-Villegas, P. Garc´ia-Teodoro, G. Macia´-
+      Ferna´ndez, Pca-based multivariate statistical network monitor-
+
+                                                                         21
+      intrusion detection system with auto-encoder and lstms, Applied              nications (2022).
+      Soft Computing 121 (2022) 108768.                                      [44] L. D'hooge, T. Wauters, B. Volckaert, F. De Turck, Inter-dataset
+[28] G. Duan, H. Lv, H. Wang, G. Feng, Application of a dynamic
+      line graph neural network for intrusion detection with semisu-               generalization strength of supervised machine learning methods
+      pervised learning, IEEE Transactions on Information Forensics                for intrusion detection, Journal of Information Security and Ap-
+      and Security 18 (2022) 699­714.                                              plications 54 (2020) 102564.
+[29] X. Li, W. Chen, Q. Zhang, L. Wu, Building auto-encoder intru-           [45] M. Verkerken, L. D'hooge, T. Wauters, B. Volckaert,
+      sion detection system based on random forest feature selection,              F. De Turck, Towards model generalization for intrusion de-
+      Computers & Security 95 (2020) 101851.                                       tection: Unsupervised machine learning techniques, Journal of
+[30] W. Wang, M. Zhu, J. Wang, X. Zeng, Z. Yang, End-to-end en-                    Network and Systems Management 30 (2022) 1­25.
+      crypted traffic classification with one-dimensional convolution        [46] I. Sicic´, N. Petrovic´, K. Slovenec, M. Mikuc, Evaluation of
+      neural networks, in: 2017 IEEE international conference on in-               inter-dataset generalisability of autoencoders for network in-
+      telligence and security informatics (ISI), IEEE, 2017, pp. 43­48.            trusion detection, in: 2023 17th International Conference on
+[31] W. Wang, M. Zhu, X. Zeng, X. Ye, Y. Sheng, Malware traffic                    Telecommunications (ConTEL), IEEE, 2023, pp. 1­7.
+      classification using convolutional neural network for representa-      [47] M. Sarhan, S. Layeghy, M. Portmann, Towards a standard fea-
+      tion learning, in: 2017 International conference on information              ture set for network intrusion detection system datasets, Mobile
+      networking (ICOIN), IEEE, 2017, pp. 712­717.                                 networks and applications (2022) 1­14.
+[32] W. Jo, S. Kim, C. Lee, T. Shon, Packet preprocessing in cnn-            [48] S. I. Popoola, G. Gui, B. Adebisi, M. Hammoudeh, H. Gacanin,
+      based network intrusion detection system, Electronics 9 (7)                  Federated deep learning for collaborative intrusion detection in
+      (2020) 1151.                                                                 heterogeneous networks, in: 2021 IEEE 94th Vehicular Tech-
+[33] G. Agrafiotis, E. Makri, I. Flionis, A. Lalas, K. Votis, D. Tzo-              nology Conference (VTC2021-Fall), IEEE, 2021, pp. 1­6.
+      varas, Image-based neural network models for malware traffic           [49] M. Sarhan, S. Layeghy, N. Moustafa, M. Portmann, Cyber threat
+      classification using pcap to picture conversion, in: Proceedings             intelligence sharing scheme based on federated learning for net-
+      of the 17th International Conference on Availability, Reliability            work intrusion detection, Journal of Network and Systems Man-
+      and Security, 2022, pp. 1­7.                                                 agement 31 (1) (2023) 3.
+[34] C. M. K. Ho, K.-C. Yow, Z. Zhu, S. Aravamuthan, Network in-             [50] G. de Carvalho Bertoli, L. A. P. Junior, O. Saotome, A. L.
+      trusion detection via flow-to-image conversion and vision trans-             dos Santos, Generalizing intrusion detection for heterogeneous
+      former classification, IEEE Access 10 (2022) 97780­97793.                    networks: A stacked-unsupervised federated learning approach,
+[35] Y. Li, X. Yuan, W. Li, An extreme semi-supervised framework                   Computers & Security 127 (2023) 103106.
+      based on transformer for network intrusion detection, in: Pro-         [51] G. Engelen, V. Rimmer, W. Joosen, Troubleshooting an intru-
+      ceedings of the 31st ACM International Conference on Infor-                  sion detection dataset: the cicids2017 case study, in: 2021 IEEE
+      mation & Knowledge Management, 2022, pp. 4204­4208.                          Security and Privacy Workshops (SPW), IEEE, 2021, pp. 7­12.
+[36] M. Li, D. Han, D. Li, H. Liu, C.-C. Chang, Mfvt: an anomaly             [52] M. Lanvin, P.-F. Gimenez, Y. Han, F. Majorczyk, L. Me´, E. To-
+      traffic detection method merging feature fusion network and vi-              tel, Errors in the cicids2017 dataset and the significant differ-
+      sion transformer architecture, EURASIP Journal on Wireless                   ences in detection performances it makes, in: International Con-
+      Communications and Networking 2022 (1) (2022) 39.                            ference on Risks and Security of Internet and Systems, Springer,
+[37] Z. Wu, H. Zhang, P. Wang, Z. Sun, Rtids: A robust transformer-                2022, pp. 18­33.
+      based approach for intrusion detection system, IEEE Access 10          [53] L. Liu, G. Engelen, T. Lynar, D. Essam, W. Joosen, Error preva-
+      (2022) 64375­64387.                                                          lence in nids datasets: A case study on cic-ids-2017 and cse-cic-
+[38] I. Sharafaldin, A. H. Lashkari, A. A. Ghorbani, Toward generat-               ids-2018, in: 2022 IEEE Conference on Communications and
+      ing a new intrusion detection dataset and intrusion traffic char-            Network Security (CNS), IEEE, 2022, pp. 254­262.
+      acterization., ICISSp 1 (2018) 108­116.                                [54] M. Catillo, A. Pecchia, U. Villano, Machine learning on pub-
+[39] A. Rosay, E. Cheval, F. Carlier, P. Leroux, Network intrusion                 lic intrusion datasets: Academic hype or concrete advances in
+      detection: A comprehensive analysis of cic-ids2017, in: 8th                  nids?, in: 2023 53rd Annual IEEE/IFIP International Confer-
+      International Conference on Information Systems Security and                 ence on Dependable Systems and Networks-Supplemental Vol-
+      Privacy, SCITEPRESS-Science and Technology Publications,                     ume (DSN-S), IEEE, 2023, pp. 132­136.
+      2022, pp. 25­36.                                                       [55] N. Farnaaz, M. Jabbar, Random forest modeling for network in-
+[40] Y.-G. Yang, H.-M. Fu, S. Gao, Y.-H. Zhou, W.-M. Shi, Intru-                   trusion detection system, Procedia Computer Science 89 (2016)
+      sion detection: A model based on the improved vision trans-                  213­217.
+      former, Transactions on Emerging Telecommunications Tech-              [56] S. Waskle, L. Parashar, U. Singh, Intrusion detection system
+      nologies 33 (9) (2022) e4522.                                                using pca with random forest approach, in: 2020 Interna-
+[41] S. Ustebay, Z. Turgut, M. A. Aydin, Intrusion detection system                tional Conference on Electronics and Sustainable Communica-
+      with recursive feature elimination by using random forest and                tion Systems (ICESC), IEEE, 2020, pp. 803­808.
+      deep learning classifier, in: 2018 international congress on big       [57] T. Chen, C. Guestrin, Xgboost: A scalable tree boosting system,
+      data, deep learning and fighting cyber terrorism (IBIGDELFT),                in: Proceedings of the 22nd acm sigkdd international conference
+      IEEE, 2018, pp. 71­76.                                                       on knowledge discovery and data mining, 2016, pp. 785­794.
+[42] A. Javaid, Q. Niyaz, W. Sun, M. Alam, A deep learning ap-               [58] P. Devan, N. Khare, An efficient xgboost­dnn-based classifica-
+      proach for network intrusion detection system, in: Proceedings               tion model for network intrusion detection system, Neural Com-
+      of the 9th EAI International Conference on Bio-inspired Infor-               puting and Applications 32 (2020) 12499­12514.
+      mation and Communications Technologies (formerly BIONET-               [59] A. Husain, A. Salem, C. Jim, G. Dimitoglou, Development of an
+      ICS), 2016, pp. 21­26.                                                       efficient network intrusion detection model using extreme gradi-
+[43] S. Agrawal, S. Sarkar, O. Aouedi, G. Yenduri, K. Piamrat,                     ent boosting (xgboost) on the unsw-nb15 dataset, in: 2019 IEEE
+      M. Alazab, S. Bhattacharya, P. K. R. Maddikunta, T. R.                       International Symposium on Signal Processing and Information
+      Gadekallu, Federated learning for intrusion detection system:                Technology (ISSPIT), IEEE, 2019, pp. 1­7.
+      Concepts, challenges and future directions, Computer Commu-            [60] B. S. Bhati, G. Chugh, F. Al-Turjman, N. S. Bhati, An im-
+                                                                                   proved ensemble based intrusion detection technique using xg-
+
+                                                                         22
+      boost, Transactions on emerging telecommunications technolo-
+      gies 32 (6) (2021) e4076.
+[61] C. Ding, H. Peng, Minimum redundancy feature selection from
+      microarray gene expression data, Journal of bioinformatics and
+      computational biology 3 (02) (2005) 185­205.
+[62] H. Peng, F. Long, C. Ding, Feature selection based on mutual in-
+      formation criteria of max-dependency, max-relevance, and min-
+      redundancy, IEEE Transactions on pattern analysis and machine
+      intelligence 27 (8) (2005) 1226­1238.
+[63] D. Chicco, G. Jurman, The advantages of the matthews correla-
+      tion coefficient (mcc) over f1 score and accuracy in binary clas-
+      sification evaluation, BMC genomics 21 (1) (2020) 1­13.
+[64] J. Yao, M. Shepperd, Assessing software defection prediction
+      performance: Why using the matthews correlation coefficient
+      matters, in: Proceedings of the 24th International Conference
+      on Evaluation and Assessment in Software Engineering, 2020,
+      pp. 120­129.
+[65] S. Boughorbel, F. Jarray, M. El-Anbari, Optimal classifier for
+      imbalanced data using matthews correlation coefficient metric,
+      PloS one 12 (6) (2017) e0177678.
+
+                                                                     23
+

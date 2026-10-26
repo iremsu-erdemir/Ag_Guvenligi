@@ -1,0 +1,5 @@
+--- src/xai_ids_audit/__init__.py
++++ results/E22/sandbox/xai_ids_audit_e22/__init__.py
+@@ -1 +1 @@
+-"""Audit utilities for the XAI-IDS / RoEduNet-SIMARGL (Simargl2022 files) study."""
++"""E22 sandbox: patched copies of selected xai_ids_audit scripts (see reports/E22_technical_changes.md)."""

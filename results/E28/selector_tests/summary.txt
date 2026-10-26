@@ -1,0 +1,12 @@
+01_partial_without_flag exit=1 :: --fold/--feature-set/--seed require --single-cell
+02_missing_seed exit=1 :: --single-cell requires --fold, --feature-set and --seed
+03_two_models exit=1 :: --single-cell requires exactly one --models value
+04_unknown_fs exit=1 :: unknown feature set 'ALL26_M4'
+05_unknown_seed exit=1 :: seed 7 not in config seeds [0, 1, 2, 3, 4]
+06_out_exists (no --dry-run) exit=1 :: refusing: results\E8\fold\runs.jsonl exists
+07_dir_not_empty (no --dry-run) exit=1 :: refusing: output directory <PROJECT>\results\E8\fold is not empty
+08_dry_default_all exit=0 :: DRY RUN: 120 cell(s) would run
+09_dry_single exit=0 :: DRY RUN: 1 cell(s) would run
+10_dry_unknown_fold exit=1 :: unknown fold '03-21'; available ['03-15', '03-16', '03-17', '03-18', '03-19', '03-20']
+11_dry_default_out_existing exit=0 :: DRY RUN: 0 cell(s) would run
+note: dry-run skips the --out guards by design (E27 selector); tests 06/07 therefore run without --dry-run and stop before data load/mkdir

@@ -1,0 +1,20 @@
+usage: e3_diagnostics.py [-h] [--dst-dir DST_DIR] [--audit-out AUDIT_OUT]
+                         [--dup-dir DUP_DIR] [--idx-dir IDX_DIR]
+                         [--audit-in AUDIT_IN]
+
+Deduplicated sample + diagnostics. Without options the outputs go to the
+original locations (unchanged behaviour).
+
+options:
+  -h, --help            show this help message and exit
+  --dst-dir DST_DIR     new/empty dir for the deduplicated sample (default
+                        data/interim/..._dedup_v1)
+  --audit-out AUDIT_OUT
+                        new/empty dir for e3_diagnostics.json (default
+                        results/data_audit)
+  --dup-dir DUP_DIR     input dir with <file>.dup.npy (default
+                        data/interim/dedup_v1)
+  --idx-dir IDX_DIR     input dir with <file>.fid.npy (default
+                        data/interim/row_index_v1)
+  --audit-in AUDIT_IN   input dir with e3_duplicates.json (default
+                        results/data_audit)

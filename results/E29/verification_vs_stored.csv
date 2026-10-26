@@ -1,0 +1,120 @@
+﻿source,key,field,stored,recomputed,abs_diff,criterion,result
+results/E6/stability.csv,fold|LGBM|ALL26,kendall_mean,0.9407407407407408,0.9407407407407407,1.1102230246251565e-16,abs<=1e-12,PASS
+results/E6/stability.csv,fold|LGBM|ALL26,kendall_min,0.9365079365079364,0.9365079365079364,0.0,abs<=1e-12,PASS
+results/E6/stability.csv,fold|LGBM|ALL26,spearman_mean,0.9864601262191623,0.9864601262191623,0.0,abs<=1e-12,PASS
+results/E6/stability.csv,fold|LGBM|ALL26,top5_overlap_min,5,5,,exact,PASS
+results/E6/stability.csv,fold|LGBM|ALL26_M4,kendall_mean,0.8992592592592592,0.8992592592592592,0.0,abs<=1e-12,PASS
+results/E6/stability.csv,fold|LGBM|ALL26_M4,kendall_min,0.8577777777777779,0.8577777777777779,0.0,abs<=1e-12,PASS
+results/E6/stability.csv,fold|LGBM|ALL26_M4,spearman_mean,0.9606284308158244,0.9606284308158245,1.1102230246251565e-16,abs<=1e-12,PASS
+results/E6/stability.csv,fold|LGBM|ALL26_M4,top5_overlap_min,4,4,,exact,PASS
+results/E6/stability.csv,fold|RF|ALL26,kendall_mean,0.9122257053291536,0.9122257053291537,1.1102230246251565e-16,abs<=1e-12,PASS
+results/E6/stability.csv,fold|RF|ALL26,kendall_min,0.8871473354231977,0.8871473354231977,0.0,abs<=1e-12,PASS
+results/E6/stability.csv,fold|RF|ALL26,spearman_mean,0.9805603201829616,0.9805603201829616,0.0,abs<=1e-12,PASS
+results/E6/stability.csv,fold|RF|ALL26,top5_overlap_min,5,5,,exact,PASS
+results/E6/stability.csv,fold|RF|ALL26_M4,kendall_mean,0.8814814814814814,0.8814814814814814,0.0,abs<=1e-12,PASS
+results/E6/stability.csv,fold|RF|ALL26_M4,kendall_min,0.8577777777777779,0.8577777777777779,0.0,abs<=1e-12,PASS
+results/E6/stability.csv,fold|RF|ALL26_M4,spearman_mean,0.972742759795571,0.972742759795571,0.0,abs<=1e-12,PASS
+results/E6/stability.csv,fold|RF|ALL26_M4,top5_overlap_min,4,4,,exact,PASS
+results/E6/stability.csv,random|LGBM|ALL26,kendall_mean,0.9006467994936923,0.9006467994936923,0.0,abs<=1e-12,PASS
+results/E6/stability.csv,random|LGBM|ALL26,kendall_min,0.8640276493271748,0.8640276493271748,0.0,abs<=1e-12,PASS
+results/E6/stability.csv,random|LGBM|ALL26,spearman_mean,0.973646264896574,0.9736462648965739,1.1102230246251565e-16,abs<=1e-12,PASS
+results/E6/stability.csv,random|LGBM|ALL26,top5_overlap_min,5,5,,exact,PASS
+results/E6/stability.csv,random|LGBM|ALL26_M4,kendall_mean,0.9525925925925924,0.9525925925925925,1.1102230246251565e-16,abs<=1e-12,PASS
+results/E6/stability.csv,random|LGBM|ALL26_M4,kendall_min,0.9466666666666668,0.9466666666666667,1.1102230246251565e-16,abs<=1e-12,PASS
+results/E6/stability.csv,random|LGBM|ALL26_M4,spearman_mean,0.9920499716070416,0.9920499716070416,0.0,abs<=1e-12,PASS
+results/E6/stability.csv,random|LGBM|ALL26_M4,top5_overlap_min,4,4,,exact,PASS
+results/E6/stability.csv,random|RF|ALL26,kendall_mean,0.7993730407523513,0.7993730407523513,0.0,abs<=1e-12,PASS
+results/E6/stability.csv,random|RF|ALL26,kendall_min,0.74294670846395,0.74294670846395,0.0,abs<=1e-12,PASS
+results/E6/stability.csv,random|RF|ALL26,spearman_mean,0.906689536878216,0.9066895368782161,1.1102230246251565e-16,abs<=1e-12,PASS
+results/E6/stability.csv,random|RF|ALL26,top5_overlap_min,5,5,,exact,PASS
+results/E6/stability.csv,random|RF|ALL26_M4,kendall_mean,0.8755555555555555,0.8755555555555555,0.0,abs<=1e-12,PASS
+results/E6/stability.csv,random|RF|ALL26_M4,kendall_min,0.8311111111111111,0.8311111111111111,0.0,abs<=1e-12,PASS
+results/E6/stability.csv,random|RF|ALL26_M4,spearman_mean,0.947378383494227,0.947378383494227,0.0,abs<=1e-12,PASS
+results/E6/stability.csv,random|RF|ALL26_M4,top5_overlap_min,5,5,,exact,PASS
+results/E9/stability.csv,random|RF|ALL26_M5_SRC,kendall_mean,0.8888888888888888,0.8888888888888888,0.0,abs<=1e-12,PASS
+results/E9/stability.csv,random|RF|ALL26_M5_SRC,kendall_min,0.8627450980392156,0.8627450980392156,0.0,abs<=1e-12,PASS
+results/E9/stability.csv,random|RF|ALL26_M5_SRC,spearman_mean,0.9612200435729849,0.9612200435729849,0.0,abs<=1e-12,PASS
+results/E9/stability.csv,random|RF|ALL26_M5_SRC,top5_min,5,5,,exact,PASS
+results/E9/stability.csv,random|RF|ALL26_M5_SRC,n_pairs,3,3,,exact,PASS
+results/E9/stability.csv,random|LGBM|ALL26_M5_SRC,kendall_mean,0.9542483660130716,0.9542483660130717,1.1102230246251565e-16,abs<=1e-12,PASS
+results/E9/stability.csv,random|LGBM|ALL26_M5_SRC,kendall_min,0.9411764705882352,0.9411764705882352,0.0,abs<=1e-12,PASS
+results/E9/stability.csv,random|LGBM|ALL26_M5_SRC,spearman_mean,0.9930283224400872,0.9930283224400873,1.1102230246251565e-16,abs<=1e-12,PASS
+results/E9/stability.csv,random|LGBM|ALL26_M5_SRC,top5_min,4,4,,exact,PASS
+results/E9/stability.csv,random|LGBM|ALL26_M5_SRC,n_pairs,3,3,,exact,PASS
+results/E9/stability.csv,fold|RF|ALL26_M5_SRC,kendall_mean,0.9542483660130716,0.9542483660130717,1.1102230246251565e-16,abs<=1e-12,PASS
+results/E9/stability.csv,fold|RF|ALL26_M5_SRC,kendall_min,0.9411764705882352,0.9411764705882352,0.0,abs<=1e-12,PASS
+results/E9/stability.csv,fold|RF|ALL26_M5_SRC,spearman_mean,0.9921568627450982,0.9921568627450982,0.0,abs<=1e-12,PASS
+results/E9/stability.csv,fold|RF|ALL26_M5_SRC,top5_min,5,5,,exact,PASS
+results/E9/stability.csv,fold|RF|ALL26_M5_SRC,n_pairs,3,3,,exact,PASS
+results/E9/stability.csv,fold|LGBM|ALL26_M5_SRC,kendall_mean,0.9313725490196078,0.9313725490196078,0.0,abs<=1e-12,PASS
+results/E9/stability.csv,fold|LGBM|ALL26_M5_SRC,kendall_min,0.9313725490196078,0.9313725490196078,0.0,abs<=1e-12,PASS
+results/E9/stability.csv,fold|LGBM|ALL26_M5_SRC,spearman_mean,0.9882352941176472,0.9882352941176473,1.1102230246251565e-16,abs<=1e-12,PASS
+results/E9/stability.csv,fold|LGBM|ALL26_M5_SRC,top5_min,5,5,,exact,PASS
+results/E9/stability.csv,fold|LGBM|ALL26_M5_SRC,n_pairs,1,1,,exact,PASS
+results/E6/rank_similarity.csv,ALL26 vs ALL26_M4 (22 common features)|random|RF|nan,kendall_tau_b,0.9466666666666668,0.9466666666666667,1.1102230246251565e-16,abs<=1e-12,PASS
+results/E6/rank_similarity.csv,ALL26 vs ALL26_M4 (22 common features)|random|RF|nan,spearman,0.988642816581488,0.9886428165814879,1.1102230246251565e-16,abs<=1e-12,PASS
+results/E6/rank_similarity.csv,ALL26 vs ALL26_M4 (22 common features)|random|RF|nan,top5_overlap,5,5,,exact,PASS
+results/E6/rank_similarity.csv,ALL26 vs ALL26_M4 (22 common features)|random|LGBM|nan,kendall_tau_b,0.9022222222222224,0.9022222222222223,1.1102230246251565e-16,abs<=1e-12,PASS
+results/E6/rank_similarity.csv,ALL26 vs ALL26_M4 (22 common features)|random|LGBM|nan,spearman,0.9704713231118683,0.9704713231118685,1.1102230246251565e-16,abs<=1e-12,PASS
+results/E6/rank_similarity.csv,ALL26 vs ALL26_M4 (22 common features)|random|LGBM|nan,top5_overlap,4,4,,exact,PASS
+results/E6/rank_similarity.csv,ALL26 vs ALL26_M4 (22 common features)|fold|RF|nan,kendall_tau_b,0.8755555555555555,0.8755555555555555,0.0,abs<=1e-12,PASS
+results/E6/rank_similarity.csv,ALL26 vs ALL26_M4 (22 common features)|fold|RF|nan,spearman,0.9670641680863148,0.9670641680863147,1.1102230246251565e-16,abs<=1e-12,PASS
+results/E6/rank_similarity.csv,ALL26 vs ALL26_M4 (22 common features)|fold|RF|nan,top5_overlap,4,4,,exact,PASS
+results/E6/rank_similarity.csv,ALL26 vs ALL26_M4 (22 common features)|fold|LGBM|nan,kendall_tau_b,0.7244444444444444,0.7244444444444444,0.0,abs<=1e-12,PASS
+results/E6/rank_similarity.csv,ALL26 vs ALL26_M4 (22 common features)|fold|LGBM|nan,spearman,0.8852924474730268,0.8852924474730268,0.0,abs<=1e-12,PASS
+results/E6/rank_similarity.csv,ALL26 vs ALL26_M4 (22 common features)|fold|LGBM|nan,top5_overlap,3,3,,exact,PASS
+results/E6/rank_similarity.csv,random vs fold 03-19|-|RF|ALL26,kendall_tau_b,0.8369905956112854,0.8369905956112854,0.0,abs<=1e-12,PASS
+results/E6/rank_similarity.csv,random vs fold 03-19|-|RF|ALL26,spearman,0.9567753001715265,0.9567753001715265,0.0,abs<=1e-12,PASS
+results/E6/rank_similarity.csv,random vs fold 03-19|-|RF|ALL26,top5_overlap,5,5,,exact,PASS
+results/E6/rank_similarity.csv,random vs fold 03-19|-|RF|ALL26_M4,kendall_tau_b,0.8488888888888888,0.8488888888888888,0.0,abs<=1e-12,PASS
+results/E6/rank_similarity.csv,random vs fold 03-19|-|RF|ALL26_M4,spearman,0.9568427030096536,0.9568427030096536,0.0,abs<=1e-12,PASS
+results/E6/rank_similarity.csv,random vs fold 03-19|-|RF|ALL26_M4,top5_overlap,4,4,,exact,PASS
+results/E6/rank_similarity.csv,random vs fold 03-19|-|LGBM|ALL26,kendall_tau_b,0.8857142857142856,0.8857142857142856,0.0,abs<=1e-12,PASS
+results/E6/rank_similarity.csv,random vs fold 03-19|-|LGBM|ALL26,spearman,0.97039586919105,0.9703958691910499,1.1102230246251565e-16,abs<=1e-12,PASS
+results/E6/rank_similarity.csv,random vs fold 03-19|-|LGBM|ALL26,top5_overlap,4,4,,exact,PASS
+results/E6/rank_similarity.csv,random vs fold 03-19|-|LGBM|ALL26_M4,kendall_tau_b,0.8577777777777779,0.8577777777777779,0.0,abs<=1e-12,PASS
+results/E6/rank_similarity.csv,random vs fold 03-19|-|LGBM|ALL26_M4,spearman,0.9239068710959684,0.9239068710959683,1.1102230246251565e-16,abs<=1e-12,PASS
+results/E6/rank_similarity.csv,random vs fold 03-19|-|LGBM|ALL26_M4,top5_overlap,4,4,,exact,PASS
+results/E6/rank_similarity.csv,RF vs LGBM|random|nan|ALL26,kendall_tau_b,0.5331336392828028,0.5331336392828028,0.0,abs<=1e-12,PASS
+results/E6/rank_similarity.csv,RF vs LGBM|random|nan|ALL26,spearman,0.6704477250626173,0.6704477250626173,0.0,abs<=1e-12,PASS
+results/E6/rank_similarity.csv,RF vs LGBM|random|nan|ALL26,top5_overlap,3,3,,exact,PASS
+results/E6/rank_similarity.csv,RF vs LGBM|random|nan|ALL26_M4,kendall_tau_b,0.6177777777777779,0.6177777777777779,0.0,abs<=1e-12,PASS
+results/E6/rank_similarity.csv,RF vs LGBM|random|nan|ALL26_M4,spearman,0.7649063032367974,0.7649063032367974,0.0,abs<=1e-12,PASS
+results/E6/rank_similarity.csv,RF vs LGBM|random|nan|ALL26_M4,top5_overlap,3,3,,exact,PASS
+results/E6/rank_similarity.csv,RF vs LGBM|fold|nan|ALL26,kendall_tau_b,0.5331336392828028,0.5331336392828028,0.0,abs<=1e-12,PASS
+results/E6/rank_similarity.csv,RF vs LGBM|fold|nan|ALL26,spearman,0.6731968700141809,0.6731968700141809,0.0,abs<=1e-12,PASS
+results/E6/rank_similarity.csv,RF vs LGBM|fold|nan|ALL26,top5_overlap,3,3,,exact,PASS
+results/E6/rank_similarity.csv,RF vs LGBM|fold|nan|ALL26_M4,kendall_tau_b,0.5555555555555556,0.5555555555555556,0.0,abs<=1e-12,PASS
+results/E6/rank_similarity.csv,RF vs LGBM|fold|nan|ALL26_M4,spearman,0.7228847245883022,0.7228847245883022,0.0,abs<=1e-12,PASS
+results/E6/rank_similarity.csv,RF vs LGBM|fold|nan|ALL26_M4,top5_overlap,3,3,,exact,PASS
+results/E9/rank_similarity.csv,random vs fold 03-19 (M5_SRC)|RF,kendall_tau_b,0.9117647058823528,0.9117647058823528,0.0,abs<=1e-12,PASS
+results/E9/rank_similarity.csv,random vs fold 03-19 (M5_SRC)|RF,spearman,0.977777777777778,0.977777777777778,0.0,abs<=1e-12,PASS
+results/E9/rank_similarity.csv,random vs fold 03-19 (M5_SRC)|RF,top5_overlap,5,5,,exact,PASS
+results/E9/rank_similarity.csv,"E6 random vs fold 03-19 (M4, reference)|RF",kendall_tau_b,0.8488888888888888,0.8488888888888888,0.0,abs<=1e-12,PASS
+results/E9/rank_similarity.csv,"E6 random vs fold 03-19 (M4, reference)|RF",spearman,0.9568427030096536,0.9568427030096536,0.0,abs<=1e-12,PASS
+results/E9/rank_similarity.csv,"E6 random vs fold 03-19 (M4, reference)|RF",top5_overlap,4,4,,exact,PASS
+results/E9/rank_similarity.csv,"M4 vs M5_SRC, random (21 common features)|RF",kendall_tau_b,0.9313725490196078,0.9313725490196078,0.0,abs<=1e-12,PASS
+results/E9/rank_similarity.csv,"M4 vs M5_SRC, random (21 common features)|RF",spearman,0.9843137254901962,0.9843137254901962,0.0,abs<=1e-12,PASS
+results/E9/rank_similarity.csv,"M4 vs M5_SRC, random (21 common features)|RF",top5_overlap,5,5,,exact,PASS
+results/E9/rank_similarity.csv,"M4 vs M5_SRC, fold (21 common features)|RF",kendall_tau_b,0.96078431372549,0.96078431372549,0.0,abs<=1e-12,PASS
+results/E9/rank_similarity.csv,"M4 vs M5_SRC, fold (21 common features)|RF",spearman,0.9934640522875818,0.9934640522875818,0.0,abs<=1e-12,PASS
+results/E9/rank_similarity.csv,"M4 vs M5_SRC, fold (21 common features)|RF",top5_overlap,5,5,,exact,PASS
+results/E9/rank_similarity.csv,random vs fold 03-19 (M5_SRC)|LGBM,kendall_tau_b,0.9215686274509804,0.9215686274509803,1.1102230246251565e-16,abs<=1e-12,PASS
+results/E9/rank_similarity.csv,random vs fold 03-19 (M5_SRC)|LGBM,spearman,0.9830065359477124,0.9830065359477125,1.1102230246251565e-16,abs<=1e-12,PASS
+results/E9/rank_similarity.csv,random vs fold 03-19 (M5_SRC)|LGBM,top5_overlap,5,5,,exact,PASS
+results/E9/rank_similarity.csv,"E6 random vs fold 03-19 (M4, reference)|LGBM",kendall_tau_b,0.8666666666666667,0.8666666666666667,0.0,abs<=1e-12,PASS
+results/E9/rank_similarity.csv,"E6 random vs fold 03-19 (M4, reference)|LGBM",spearman,0.9250425894378196,0.9250425894378196,0.0,abs<=1e-12,PASS
+results/E9/rank_similarity.csv,"E6 random vs fold 03-19 (M4, reference)|LGBM",top5_overlap,4,4,,exact,PASS
+results/E9/rank_similarity.csv,"M4 vs M5_SRC, random (21 common features)|LGBM",kendall_tau_b,0.9411764705882352,0.9411764705882352,0.0,abs<=1e-12,PASS
+results/E9/rank_similarity.csv,"M4 vs M5_SRC, random (21 common features)|LGBM",spearman,0.9869281045751636,0.9869281045751636,0.0,abs<=1e-12,PASS
+results/E9/rank_similarity.csv,"M4 vs M5_SRC, random (21 common features)|LGBM",top5_overlap,4,4,,exact,PASS
+results/E9/rank_similarity.csv,"M4 vs M5_SRC, fold (21 common features)|LGBM",kendall_tau_b,0.8235294117647057,0.8235294117647057,0.0,abs<=1e-12,PASS
+results/E9/rank_similarity.csv,"M4 vs M5_SRC, fold (21 common features)|LGBM",spearman,0.938562091503268,0.9385620915032681,1.1102230246251565e-16,abs<=1e-12,PASS
+results/E9/rank_similarity.csv,"M4 vs M5_SRC, fold (21 common features)|LGBM",top5_overlap,4,4,,exact,PASS
+results/E9/rank_similarity.csv,"RF vs LGBM, random (M5_SRC)|-",kendall_tau_b,0.5980392156862744,0.5980392156862744,0.0,abs<=1e-12,PASS
+results/E9/rank_similarity.csv,"RF vs LGBM, random (M5_SRC)|-",spearman,0.7555555555555556,0.7555555555555556,0.0,abs<=1e-12,PASS
+results/E9/rank_similarity.csv,"RF vs LGBM, random (M5_SRC)|-",top5_overlap,4,4,,exact,PASS
+results/E9/rank_similarity.csv,"RF vs LGBM, fold (M5_SRC)|-",kendall_tau_b,0.5490196078431372,0.5490196078431372,0.0,abs<=1e-12,PASS
+results/E9/rank_similarity.csv,"RF vs LGBM, fold (M5_SRC)|-",spearman,0.7150326797385622,0.7150326797385622,0.0,abs<=1e-12,PASS
+results/E9/rank_similarity.csv,"RF vs LGBM, fold (M5_SRC)|-",top5_overlap,4,4,,exact,PASS
+results/E18/shap_feature_importance_per_run.csv,807 feature-run rows,max |mean_abs_shap diff|,0.0,2.842170943040401e-14,2.842170943040401e-14,abs<=1e-12,PASS

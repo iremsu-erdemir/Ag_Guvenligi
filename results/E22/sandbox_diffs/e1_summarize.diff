@@ -1,0 +1,80 @@
+--- src/xai_ids_audit/e1_summarize.py
++++ results/E22/sandbox/xai_ids_audit_e22/e1_summarize.py
+@@ -15,7 +15,8 @@
+ import pandas as pd
+ from scipy import stats
+ 
+-from .paths import RESULTS
++from xai_ids_audit_e22._e22_safe import guard as _e22_guard, prepare_out_dir as _e22_prepare_out_dir
++from xai_ids_audit.paths import RESULTS
+ 
+ CLS = {"Denial of Service": "DoS", "None": "Normal", "Port Scanning": "PortScan"}
+ METRICS = ["accuracy", "macro_f1", "mcc", "balanced_accuracy", "auc_ovr_macro"]
+@@ -26,12 +27,23 @@
+          ("FOUR", "ALL26_M4"), ("FOUR", "CTRL_DURATION"), ("TFE", "CTRL_FLOW_ID")]
+ 
+ 
++_SAFE = False
++
++
+ def ci(x):
+     x = np.asarray(x, float)
+     return stats.t.ppf(0.975, len(x) - 1) * x.std(ddof=1) / np.sqrt(len(x)) if len(x) > 1 else np.nan
+ 
+ 
+-def main():
++def main(argv=None):
++    global _SAFE
++    import argparse
++    _ap = argparse.ArgumentParser(description="E1 summary. Without --out-dir the outputs go to the original location "
++                                  "(unchanged behaviour).")
++    _ap.add_argument("--out-dir", help="new or empty directory for the outputs; existing files are never overwritten")
++    _a = _ap.parse_args(argv)
++    _SAFE = _a.out_dir is not None
++    OUTD = _e22_prepare_out_dir(_a.out_dir) if _SAFE else RESULTS / "E1"
+     runs = [json.loads(l) for l in (RESULTS / "E1" / "runs.jsonl").read_text().splitlines()]
+     rows = []
+     for r in runs:
+@@ -46,7 +58,7 @@
+             row[f"support_{CLS[c]}"] = pc["support"]
+         rows.append(row)
+     df = pd.DataFrame(rows)
+-    df.to_csv(RESULTS / "E1" / "per_seed.csv", index=False)
++    df.to_csv(_e22_guard(OUTD / "per_seed.csv", _SAFE), index=False)
+ 
+     integ = {"n_runs": len(df), "config_hashes": sorted({r["config_hash"] for r in runs}),
+              "one_test_split_per_seed": bool((df.groupby("seed").test_split_sha.nunique() == 1).all()),
+@@ -54,13 +66,13 @@
+              "test_support_per_seed": df.groupby("seed")[["support_DoS", "support_Normal",
+                                                            "support_PortScan"]].first().to_dict("index"),
+              "runs_per_cell": df.groupby(["model", "feature_set"]).size().unique().tolist()}
+-    (RESULTS / "E1" / "integrity.json").write_text(json.dumps(integ, indent=1, default=int))
++    (_e22_guard(OUTD / "integrity.json", _SAFE)).write_text(json.dumps(integ, indent=1, default=int))
+ 
+     vals = METRICS + [c for c in df.columns if c.startswith(("P_", "R_"))] + ["seen_in_train"]
+     g = df.groupby(["model", "feature_set"])[vals]
+     summ = pd.concat({"mean": g.mean(), "std": g.std(), "ci95": g.agg(ci), "min": g.min(),
+                       "max": g.max()}, axis=1)
+-    summ.to_csv(RESULTS / "E1" / "summary.csv")
++    summ.to_csv(_e22_guard(OUTD / "summary.csv", _SAFE))
+ 
+     pd_rows = []
+     for model in ["RF", "LGBM"]:
+@@ -75,7 +87,7 @@
+                                 "n_pos": int((d > 0).sum()), "n_neg": int((d < 0).sum()),
+                                 "n_zero": int((d == 0).sum())})
+     pdf = pd.DataFrame(pd_rows)
+-    pdf.to_csv(RESULTS / "E1" / "paired_diffs.csv", index=False)
++    pdf.to_csv(_e22_guard(OUTD / "paired_diffs.csv", _SAFE), index=False)
+ 
+     def f(model, fs, m):
+         s = summ.loc[(model, fs)]
+@@ -112,7 +124,7 @@
+     for _, r in pdf[pdf.metric.isin(["macro_f1", "mcc"])].iterrows():
+         out.append(f"| {r.model} | {r.A} − {r.B} | {r.metric} | {r.per_seed_diff} | "
+                    f"{r.mean_diff:+.4f} ± {r.ci95:.4f} | {r.n_pos}/{r.n_neg}/{r.n_zero} |")
+-    (RESULTS / "E1" / "summary_tables.md").write_text("\n".join(out), encoding="utf-8")
++    (_e22_guard(OUTD / "summary_tables.md", _SAFE)).write_text("\n".join(out), encoding="utf-8")
+     print("\n".join(out))
+ 
+ 

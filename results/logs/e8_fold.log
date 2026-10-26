@@ -1,0 +1,163 @@
+loaded 243,743 rows; groups ['03-15', '03-16', '03-17', '03-18', '03-19', '03-20']; config 9acae3aad181c20e
+fold=03-15 RF    ALL26_M5_SRC seed=0 macroF1*=0.6592 mcc=0.9634 k=3
+fold=03-15 LGBM  ALL26_M5_SRC seed=0 macroF1*=0.6591 mcc=0.9633 k=3
+fold=03-15 RF    ALL26_M5_DST seed=0 macroF1*=0.6592 mcc=0.9619 k=3
+fold=03-15 LGBM  ALL26_M5_DST seed=0 macroF1*=0.2016 mcc=-0.0251 k=3
+fold=03-15 RF    ALL26_M5_SRC seed=1 macroF1*=0.6592 mcc=0.9634 k=3
+fold=03-15 LGBM  ALL26_M5_SRC seed=1 macroF1*=0.6591 mcc=0.9633 k=3
+fold=03-15 RF    ALL26_M5_DST seed=1 macroF1*=0.6591 mcc=0.9618 k=3
+fold=03-15 LGBM  ALL26_M5_DST seed=1 macroF1*=0.2017 mcc=-0.0228 k=3
+fold=03-15 RF    ALL26_M5_SRC seed=2 macroF1*=0.6592 mcc=0.9634 k=3
+fold=03-15 LGBM  ALL26_M5_SRC seed=2 macroF1*=0.6591 mcc=0.9632 k=3
+fold=03-15 RF    ALL26_M5_DST seed=2 macroF1*=0.6591 mcc=0.9618 k=3
+fold=03-15 LGBM  ALL26_M5_DST seed=2 macroF1*=0.2017 mcc=-0.0228 k=3
+fold=03-15 RF    ALL26_M5_SRC seed=3 macroF1*=0.6592 mcc=0.9634 k=3
+fold=03-15 LGBM  ALL26_M5_SRC seed=3 macroF1*=0.6591 mcc=0.9632 k=3
+fold=03-15 RF    ALL26_M5_DST seed=3 macroF1*=0.6591 mcc=0.9618 k=3
+fold=03-15 LGBM  ALL26_M5_DST seed=3 macroF1*=0.2017 mcc=-0.0211 k=3
+fold=03-15 RF    ALL26_M5_SRC seed=4 macroF1*=0.6591 mcc=0.9634 k=3
+fold=03-15 LGBM  ALL26_M5_SRC seed=4 macroF1*=0.6591 mcc=0.9632 k=3
+fold=03-15 RF    ALL26_M5_DST seed=4 macroF1*=0.6592 mcc=0.9620 k=3
+fold=03-15 LGBM  ALL26_M5_DST seed=4 macroF1*=0.2017 mcc=-0.0214 k=3
+fold=03-16 RF    ALL26_M5_SRC seed=0 macroF1*=0.9934 mcc=0.9960 k=3
+fold=03-16 LGBM  ALL26_M5_SRC seed=0 macroF1*=0.9882 mcc=0.9955 k=3
+fold=03-16 RF    ALL26_M5_DST seed=0 macroF1*=0.8928 mcc=0.8586 k=3
+fold=03-16 LGBM  ALL26_M5_DST seed=0 macroF1*=0.4831 mcc=0.0836 k=3
+fold=03-16 RF    ALL26_M5_SRC seed=1 macroF1*=0.9934 mcc=0.9960 k=3
+fold=03-16 LGBM  ALL26_M5_SRC seed=1 macroF1*=0.9882 mcc=0.9955 k=3
+fold=03-16 RF    ALL26_M5_DST seed=1 macroF1*=0.8824 mcc=0.8323 k=3
+fold=03-16 LGBM  ALL26_M5_DST seed=1 macroF1*=0.4825 mcc=0.0831 k=3
+fold=03-16 RF    ALL26_M5_SRC seed=2 macroF1*=0.9934 mcc=0.9960 k=3
+fold=03-16 LGBM  ALL26_M5_SRC seed=2 macroF1*=0.9882 mcc=0.9954 k=3
+fold=03-16 RF    ALL26_M5_DST seed=2 macroF1*=0.7363 mcc=0.5277 k=3
+fold=03-16 LGBM  ALL26_M5_DST seed=2 macroF1*=0.4842 mcc=0.0842 k=3
+fold=03-16 RF    ALL26_M5_SRC seed=3 macroF1*=0.9934 mcc=0.9960 k=3
+fold=03-16 LGBM  ALL26_M5_SRC seed=3 macroF1*=0.9882 mcc=0.9954 k=3
+fold=03-16 RF    ALL26_M5_DST seed=3 macroF1*=0.9415 mcc=0.9923 k=3
+fold=03-16 LGBM  ALL26_M5_DST seed=3 macroF1*=0.4841 mcc=0.0840 k=3
+fold=03-16 RF    ALL26_M5_SRC seed=4 macroF1*=0.9934 mcc=0.9960 k=3
+fold=03-16 LGBM  ALL26_M5_SRC seed=4 macroF1*=0.9882 mcc=0.9955 k=3
+fold=03-16 RF    ALL26_M5_DST seed=4 macroF1*=0.8928 mcc=0.8586 k=3
+fold=03-16 LGBM  ALL26_M5_DST seed=4 macroF1*=0.4820 mcc=0.0829 k=3
+fold=03-17 RF    ALL26_M5_SRC seed=0 macroF1*=0.6738 mcc=0.9916 k=3
+fold=03-17 LGBM  ALL26_M5_SRC seed=0 macroF1*=0.6739 mcc=0.9917 k=3
+fold=03-17 RF    ALL26_M5_DST seed=0 macroF1*=0.6771 mcc=0.9848 k=3
+fold=03-17 LGBM  ALL26_M5_DST seed=0 macroF1*=0.7017 mcc=0.9871 k=3
+fold=03-17 RF    ALL26_M5_SRC seed=1 macroF1*=0.6738 mcc=0.9916 k=3
+fold=03-17 LGBM  ALL26_M5_SRC seed=1 macroF1*=0.6739 mcc=0.9917 k=3
+fold=03-17 RF    ALL26_M5_DST seed=1 macroF1*=0.6771 mcc=0.9848 k=3
+fold=03-17 LGBM  ALL26_M5_DST seed=1 macroF1*=0.7231 mcc=0.9872 k=3
+fold=03-17 RF    ALL26_M5_SRC seed=2 macroF1*=0.6738 mcc=0.9916 k=3
+fold=03-17 LGBM  ALL26_M5_SRC seed=2 macroF1*=0.6739 mcc=0.9917 k=3
+fold=03-17 RF    ALL26_M5_DST seed=2 macroF1*=0.6771 mcc=0.9848 k=3
+fold=03-17 LGBM  ALL26_M5_DST seed=2 macroF1*=0.7141 mcc=0.9882 k=3
+fold=03-17 RF    ALL26_M5_SRC seed=3 macroF1*=0.6738 mcc=0.9916 k=3
+fold=03-17 LGBM  ALL26_M5_SRC seed=3 macroF1*=0.6738 mcc=0.9917 k=3
+fold=03-17 RF    ALL26_M5_DST seed=3 macroF1*=0.6771 mcc=0.9848 k=3
+fold=03-17 LGBM  ALL26_M5_DST seed=3 macroF1*=0.7370 mcc=0.9886 k=3
+fold=03-17 RF    ALL26_M5_SRC seed=4 macroF1*=0.6738 mcc=0.9916 k=3
+fold=03-17 LGBM  ALL26_M5_SRC seed=4 macroF1*=0.6739 mcc=0.9917 k=3
+fold=03-17 RF    ALL26_M5_DST seed=4 macroF1*=0.6771 mcc=0.9848 k=3
+fold=03-17 LGBM  ALL26_M5_DST seed=4 macroF1*=0.7231 mcc=0.9873 k=3
+C:\Users\erdem\AppData\Local\Programs\Python\Python312\Lib\site-packages\sklearn\metrics\_classification.py:2924: UserWarning: y_pred contains classes not in y_true
+  warnings.warn("y_pred contains classes not in y_true")
+fold=03-18 RF    ALL26_M5_SRC seed=0 macroF1*=0.9986 mcc=0.9866 k=2
+C:\Users\erdem\AppData\Local\Programs\Python\Python312\Lib\site-packages\sklearn\metrics\_classification.py:2924: UserWarning: y_pred contains classes not in y_true
+  warnings.warn("y_pred contains classes not in y_true")
+fold=03-18 LGBM  ALL26_M5_SRC seed=0 macroF1*=0.9986 mcc=0.9866 k=2
+C:\Users\erdem\AppData\Local\Programs\Python\Python312\Lib\site-packages\sklearn\metrics\_classification.py:2924: UserWarning: y_pred contains classes not in y_true
+  warnings.warn("y_pred contains classes not in y_true")
+fold=03-18 RF    ALL26_M5_DST seed=0 macroF1*=0.9908 mcc=0.9763 k=2
+C:\Users\erdem\AppData\Local\Programs\Python\Python312\Lib\site-packages\sklearn\metrics\_classification.py:2924: UserWarning: y_pred contains classes not in y_true
+  warnings.warn("y_pred contains classes not in y_true")
+fold=03-18 LGBM  ALL26_M5_DST seed=0 macroF1*=0.9914 mcc=0.9823 k=2
+C:\Users\erdem\AppData\Local\Programs\Python\Python312\Lib\site-packages\sklearn\metrics\_classification.py:2924: UserWarning: y_pred contains classes not in y_true
+  warnings.warn("y_pred contains classes not in y_true")
+fold=03-18 RF    ALL26_M5_SRC seed=1 macroF1*=0.9986 mcc=0.9866 k=2
+C:\Users\erdem\AppData\Local\Programs\Python\Python312\Lib\site-packages\sklearn\metrics\_classification.py:2924: UserWarning: y_pred contains classes not in y_true
+  warnings.warn("y_pred contains classes not in y_true")
+fold=03-18 LGBM  ALL26_M5_SRC seed=1 macroF1*=0.9986 mcc=0.9866 k=2
+C:\Users\erdem\AppData\Local\Programs\Python\Python312\Lib\site-packages\sklearn\metrics\_classification.py:2924: UserWarning: y_pred contains classes not in y_true
+  warnings.warn("y_pred contains classes not in y_true")
+fold=03-18 RF    ALL26_M5_DST seed=1 macroF1*=0.9908 mcc=0.9763 k=2
+C:\Users\erdem\AppData\Local\Programs\Python\Python312\Lib\site-packages\sklearn\metrics\_classification.py:2924: UserWarning: y_pred contains classes not in y_true
+  warnings.warn("y_pred contains classes not in y_true")
+fold=03-18 LGBM  ALL26_M5_DST seed=1 macroF1*=0.9914 mcc=0.9825 k=2
+C:\Users\erdem\AppData\Local\Programs\Python\Python312\Lib\site-packages\sklearn\metrics\_classification.py:2924: UserWarning: y_pred contains classes not in y_true
+  warnings.warn("y_pred contains classes not in y_true")
+fold=03-18 RF    ALL26_M5_SRC seed=2 macroF1*=0.9986 mcc=0.9866 k=2
+C:\Users\erdem\AppData\Local\Programs\Python\Python312\Lib\site-packages\sklearn\metrics\_classification.py:2924: UserWarning: y_pred contains classes not in y_true
+  warnings.warn("y_pred contains classes not in y_true")
+fold=03-18 LGBM  ALL26_M5_SRC seed=2 macroF1*=0.9986 mcc=0.9866 k=2
+C:\Users\erdem\AppData\Local\Programs\Python\Python312\Lib\site-packages\sklearn\metrics\_classification.py:2924: UserWarning: y_pred contains classes not in y_true
+  warnings.warn("y_pred contains classes not in y_true")
+fold=03-18 RF    ALL26_M5_DST seed=2 macroF1*=0.9908 mcc=0.9763 k=2
+C:\Users\erdem\AppData\Local\Programs\Python\Python312\Lib\site-packages\sklearn\metrics\_classification.py:2924: UserWarning: y_pred contains classes not in y_true
+  warnings.warn("y_pred contains classes not in y_true")
+fold=03-18 LGBM  ALL26_M5_DST seed=2 macroF1*=0.9914 mcc=0.9823 k=2
+C:\Users\erdem\AppData\Local\Programs\Python\Python312\Lib\site-packages\sklearn\metrics\_classification.py:2924: UserWarning: y_pred contains classes not in y_true
+  warnings.warn("y_pred contains classes not in y_true")
+fold=03-18 RF    ALL26_M5_SRC seed=3 macroF1*=0.9986 mcc=0.9866 k=2
+C:\Users\erdem\AppData\Local\Programs\Python\Python312\Lib\site-packages\sklearn\metrics\_classification.py:2924: UserWarning: y_pred contains classes not in y_true
+  warnings.warn("y_pred contains classes not in y_true")
+fold=03-18 LGBM  ALL26_M5_SRC seed=3 macroF1*=0.9986 mcc=0.9866 k=2
+C:\Users\erdem\AppData\Local\Programs\Python\Python312\Lib\site-packages\sklearn\metrics\_classification.py:2924: UserWarning: y_pred contains classes not in y_true
+  warnings.warn("y_pred contains classes not in y_true")
+fold=03-18 RF    ALL26_M5_DST seed=3 macroF1*=0.9908 mcc=0.9763 k=2
+C:\Users\erdem\AppData\Local\Programs\Python\Python312\Lib\site-packages\sklearn\metrics\_classification.py:2924: UserWarning: y_pred contains classes not in y_true
+  warnings.warn("y_pred contains classes not in y_true")
+fold=03-18 LGBM  ALL26_M5_DST seed=3 macroF1*=0.9899 mcc=0.9788 k=2
+C:\Users\erdem\AppData\Local\Programs\Python\Python312\Lib\site-packages\sklearn\metrics\_classification.py:2924: UserWarning: y_pred contains classes not in y_true
+  warnings.warn("y_pred contains classes not in y_true")
+fold=03-18 RF    ALL26_M5_SRC seed=4 macroF1*=0.9986 mcc=0.9866 k=2
+C:\Users\erdem\AppData\Local\Programs\Python\Python312\Lib\site-packages\sklearn\metrics\_classification.py:2924: UserWarning: y_pred contains classes not in y_true
+  warnings.warn("y_pred contains classes not in y_true")
+fold=03-18 LGBM  ALL26_M5_SRC seed=4 macroF1*=0.9986 mcc=0.9866 k=2
+C:\Users\erdem\AppData\Local\Programs\Python\Python312\Lib\site-packages\sklearn\metrics\_classification.py:2924: UserWarning: y_pred contains classes not in y_true
+  warnings.warn("y_pred contains classes not in y_true")
+fold=03-18 RF    ALL26_M5_DST seed=4 macroF1*=0.9908 mcc=0.9763 k=2
+C:\Users\erdem\AppData\Local\Programs\Python\Python312\Lib\site-packages\sklearn\metrics\_classification.py:2924: UserWarning: y_pred contains classes not in y_true
+  warnings.warn("y_pred contains classes not in y_true")
+fold=03-18 LGBM  ALL26_M5_DST seed=4 macroF1*=0.9914 mcc=0.9823 k=2
+fold=03-19 RF    ALL26_M5_SRC seed=0 macroF1*=0.9938 mcc=0.9934 k=3
+fold=03-19 LGBM  ALL26_M5_SRC seed=0 macroF1*=0.9938 mcc=0.9934 k=3
+fold=03-19 RF    ALL26_M5_DST seed=0 macroF1*=0.8646 mcc=0.8809 k=3
+fold=03-19 LGBM  ALL26_M5_DST seed=0 macroF1*=0.6224 mcc=0.7765 k=3
+fold=03-19 RF    ALL26_M5_SRC seed=1 macroF1*=0.9938 mcc=0.9933 k=3
+fold=03-19 LGBM  ALL26_M5_SRC seed=1 macroF1*=0.9938 mcc=0.9934 k=3
+fold=03-19 RF    ALL26_M5_DST seed=1 macroF1*=0.8645 mcc=0.8808 k=3
+fold=03-19 LGBM  ALL26_M5_DST seed=1 macroF1*=0.6224 mcc=0.7763 k=3
+fold=03-19 RF    ALL26_M5_SRC seed=2 macroF1*=0.9937 mcc=0.9933 k=3
+fold=03-19 LGBM  ALL26_M5_SRC seed=2 macroF1*=0.9938 mcc=0.9934 k=3
+fold=03-19 RF    ALL26_M5_DST seed=2 macroF1*=0.8645 mcc=0.8809 k=3
+fold=03-19 LGBM  ALL26_M5_DST seed=2 macroF1*=0.6222 mcc=0.7761 k=3
+fold=03-19 RF    ALL26_M5_SRC seed=3 macroF1*=0.9937 mcc=0.9933 k=3
+fold=03-19 LGBM  ALL26_M5_SRC seed=3 macroF1*=0.9938 mcc=0.9934 k=3
+fold=03-19 RF    ALL26_M5_DST seed=3 macroF1*=0.8645 mcc=0.8809 k=3
+fold=03-19 LGBM  ALL26_M5_DST seed=3 macroF1*=0.6222 mcc=0.7761 k=3
+fold=03-19 RF    ALL26_M5_SRC seed=4 macroF1*=0.9937 mcc=0.9933 k=3
+fold=03-19 LGBM  ALL26_M5_SRC seed=4 macroF1*=0.9938 mcc=0.9934 k=3
+fold=03-19 RF    ALL26_M5_DST seed=4 macroF1*=0.8645 mcc=0.8808 k=3
+fold=03-19 LGBM  ALL26_M5_DST seed=4 macroF1*=0.6220 mcc=0.7750 k=3
+fold=03-20 RF    ALL26_M5_SRC seed=0 macroF1*=0.9925 mcc=0.9931 k=3
+fold=03-20 LGBM  ALL26_M5_SRC seed=0 macroF1*=0.9925 mcc=0.9931 k=3
+fold=03-20 RF    ALL26_M5_DST seed=0 macroF1*=0.9927 mcc=0.9882 k=3
+fold=03-20 LGBM  ALL26_M5_DST seed=0 macroF1*=0.6212 mcc=0.8040 k=3
+fold=03-20 RF    ALL26_M5_SRC seed=1 macroF1*=0.9925 mcc=0.9931 k=3
+fold=03-20 LGBM  ALL26_M5_SRC seed=1 macroF1*=0.9925 mcc=0.9931 k=3
+fold=03-20 RF    ALL26_M5_DST seed=1 macroF1*=0.9927 mcc=0.9882 k=3
+fold=03-20 LGBM  ALL26_M5_DST seed=1 macroF1*=0.6215 mcc=0.8041 k=3
+fold=03-20 RF    ALL26_M5_SRC seed=2 macroF1*=0.9925 mcc=0.9931 k=3
+fold=03-20 LGBM  ALL26_M5_SRC seed=2 macroF1*=0.9925 mcc=0.9931 k=3
+fold=03-20 RF    ALL26_M5_DST seed=2 macroF1*=0.9927 mcc=0.9882 k=3
+fold=03-20 LGBM  ALL26_M5_DST seed=2 macroF1*=0.6211 mcc=0.8037 k=3
+fold=03-20 RF    ALL26_M5_SRC seed=3 macroF1*=0.9925 mcc=0.9931 k=3
+fold=03-20 LGBM  ALL26_M5_SRC seed=3 macroF1*=0.9925 mcc=0.9931 k=3
+fold=03-20 RF    ALL26_M5_DST seed=3 macroF1*=0.9928 mcc=0.9883 k=3
+fold=03-20 LGBM  ALL26_M5_DST seed=3 macroF1*=0.6204 mcc=0.8013 k=3
+fold=03-20 RF    ALL26_M5_SRC seed=4 macroF1*=0.9924 mcc=0.9929 k=3
+fold=03-20 LGBM  ALL26_M5_SRC seed=4 macroF1*=0.9925 mcc=0.9931 k=3
+fold=03-20 RF    ALL26_M5_DST seed=4 macroF1*=0.9927 mcc=0.9882 k=3
+fold=03-20 LGBM  ALL26_M5_DST seed=4 macroF1*=0.6212 mcc=0.8041 k=3
+{"tag": "fold", "free_gb_start": 9.917, "pagefile_mb_start": 7197.0, "ram_avail_gb_start": 1.78, "limits": {"min_free_gb": 1.0, "max_drop_gb": 0.5, "max_pagefile_growth_mb": 512, "min_ram_gb": 0.25, "ram_strikes": 3}, "status": "ok", "returncode": 0, "seconds": 671.8, "free_gb_min": 9.917, "free_gb_end": 9.918, "pagefile_mb_max_seen": 7197.0, "pagefile_mb_end": 7197.0, "ram_avail_gb_min": 0.93, "cmd": "C:/Users/erdem/AppData/Local/Programs/Python/Python312/python.exe -u -m xai_ids_audit.e5_pipeline --config ../configs/e8.json --models RF LGBM --out ../results/E8/fold/runs.jsonl"}
+guard_exit=0

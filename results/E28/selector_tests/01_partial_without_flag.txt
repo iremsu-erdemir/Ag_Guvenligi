@@ -1,0 +1,1 @@
+--fold/--feature-set/--seed require --single-cell

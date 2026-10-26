@@ -1,0 +1,30 @@
+file_stats keys sample: ['file', 'file_idx', 'local_path', 'local_bytes', 'sha256', 'csv_member', 'csv_uncompressed_bytes', 'sample_rows', 'seconds', 'n_rows', 'columns', 'label_counts']
+dos-03-15-2022-15-44-32.csv.zip               size=    597166 recorded_sha=yes match=True
+dos-03-16-2022-13-45-18.csv.zip               size=    280898 recorded_sha=yes match=True
+dos-03-17-2022-16-22-53.csv.zip               size=  15257824 recorded_sha=yes match=True
+dos-03-18-2022-19-27-05.csv.zip               size=  30502951 recorded_sha=yes match=True
+dos-03-19-2022-20-01-53.csv.zip               size=  15637439 recorded_sha=yes match=True
+dos-03-20-2022-14-27-54.csv.zip               size=  14998302 recorded_sha=yes match=True
+normal-03-15-2022-15-43-44.csv.zip            size=  35427918 recorded_sha=yes match=True
+normal-03-16-2022-13-44-27.csv.zip            size=  37708457 recorded_sha=yes match=True
+normal-03-17-2022-16-21-30.csv.zip            size= 120509579 recorded_sha=yes match=True
+normal-03-18-2022-19-17-31.csv.zip            size= 130962490 recorded_sha=yes match=True
+normal-03-18-2022-19-25-48.csv.zip            size= 120962043 recorded_sha=yes match=True
+normal-03-19-2022-20-01-16.csv.zip            size=  42405315 recorded_sha=yes match=True
+normal-03-20-2022-14-27-30.csv.zip            size=  26303630 recorded_sha=yes match=True
+portscanning-03-15-2022-15-44-06.csv.zip      size=  20211798 recorded_sha=yes match=True
+portscanning-03-16-2022-13-44-50.csv.zip      size=  21133326 recorded_sha=yes match=True
+portscanning-03-17-2022-16-22-53.csv          size=     31389 recorded_sha=yes match=True
+portscanning-03-18-2022-19-27-05.csv          size=     62363 recorded_sha=yes match=True
+portscanning-03-19-2022-20-01-45.csv.zip      size=   5780725 recorded_sha=yes match=True
+portscanning-03-20-2022-14-27-49.csv.zip      size=   3591278 recorded_sha=yes match=True
+files present 19 of 19 | sha matches 19
+e0 data: {'sample_dir': 'data/interim/simargl2022_sample_u0.05_seed20261018', 'sample_frac': 0.01, 'label_col': 'ALERT'} | exists: True
+e1 data: {'sample_dir': 'data/interim/simargl2022_sample_u0.05_seed20261018_dedup_v1', 'sample_frac': 0.01, 'sample_note': "Same SAMPLE_U as E0; E0's 1% sample minus record-level duplicates (301,472 -> 243,743 rows)."} | exists: True
+e5 data: {'sample_dir': 'data/interim/simargl2022_sample_u0.05_seed20261018_dedup_v1', 'sample_frac': 0.01} | exists: True
+e7 data: {'sample_dir': 'data/interim/simargl2022_sample_u0.05_seed20261018_dedup_v1', 'sample_frac': 0.01} | exists: True
+e8 data: {'sample_dir': 'data/interim/simargl2022_sample_u0.05_seed20261018_dedup_v1', 'sample_frac': 0.01} | exists: True
+simargl2022_sample_u0.05_seed20261018 exists 19
+simargl2022_sample_u0.05_seed20261018_dedup_v1 exists 19
+dedup_v1 exists 19
+row_index_v1 ABSENT 0

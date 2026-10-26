@@ -1,0 +1,139 @@
+verification: {'PASS': 119}
+Empty DataFrame
+Columns: [source, key, field, stored, recomputed, abs_diff, criterion, result]
+Index: []
+seed pairs (primary): 34
+analysis                                     S1 joint-zero features removed  S2 common explained rows only  primary (E6/E9 method, all common features)
+stage protocol model feature_set  seed_pair                                                                                                            
+E6    fold     LGBM  ALL26        0-1                                0.9048                            NaN                                       0.9365
+                                  0-2                                0.9238                            NaN                                       0.9492
+                                  1-2                                0.9048                            NaN                                       0.9365
+                     ALL26_M4     0-1                                0.8039                            NaN                                       0.8667
+                                  0-2                                0.9608                            NaN                                       0.9733
+                                  1-2                                0.7908                            NaN                                       0.8578
+               RF    ALL26        0-1                                0.8442                            NaN                                       0.8871
+                                  0-2                                0.9134                            NaN                                       0.9373
+                                  1-2                                0.8788                            NaN                                       0.9122
+                     ALL26_M4     0-1                                0.8562                            NaN                                       0.9022
+                                  0-2                                0.8301                            NaN                                       0.8844
+                                  1-2                                0.7908                            NaN                                       0.8578
+      random   LGBM  ALL26        0-1                                0.8667                         0.9088                                       0.9024
+                                  0-2                                0.8095                         0.8576                                       0.8640
+                                  1-2                                0.8947                         0.9290                                       0.9355
+                     ALL26_M4     0-1                                0.9346                         0.9733                                       0.9556
+                                  0-2                                0.9216                         0.9467                                       0.9467
+                                  1-2                                0.9346                         0.9556                                       0.9556
+               RF    ALL26        0-1                                0.7056                         0.7931                                       0.7868
+                                  0-2                                0.8182                         0.8809                                       0.8683
+                                  1-2                                0.6450                         0.7555                                       0.7429
+                     ALL26_M4     0-1                                0.7516                         0.8311                                       0.8311
+                                  0-2                                0.9085                         0.9378                                       0.9378
+                                  1-2                                0.7908                         0.8667                                       0.8578
+E9    fold     LGBM  ALL26_M5_SRC 0-2                                0.8971                            NaN                                       0.9314
+               RF    ALL26_M5_SRC 0-1                                0.9559                            NaN                                       0.9706
+                                  0-2                                0.9265                            NaN                                       0.9510
+                                  1-2                                0.9118                            NaN                                       0.9412
+      random   LGBM  ALL26_M5_SRC 0-1                                0.9412                         0.9510                                       0.9608
+                                  0-2                                0.9118                         0.9314                                       0.9412
+                                  1-2                                0.9412                         0.9608                                       0.9608
+               RF    ALL26_M5_SRC 0-1                                0.7941                         0.8627                                       0.8627
+                                  0-2                                0.8824                         0.9314                                       0.9216
+                                  1-2                                0.8235                         0.8725                                       0.8824
+   stage protocol model   feature_set seed_pair  total_mean_abs_shap_a  total_mean_abs_shap_b  magnitude_ratio_max_over_min  tvd_shares_common  max_abs_share_diff  max_abs_share_diff_feature                      top1_a                      top1_b
+0     E6     fold  LGBM         ALL26       0-1                 5.4021                 5.3403                        1.0116             0.0529              0.0332             TOTAL_FLOWS_EXP                 L4_DST_PORT                 L4_DST_PORT
+1     E6     fold  LGBM         ALL26       0-2                 5.4021                 5.3221                        1.0150             0.0669              0.0295                 L4_DST_PORT                 L4_DST_PORT                 L4_DST_PORT
+2     E6     fold  LGBM         ALL26       1-2                 5.3403                 5.3221                        1.0034             0.0659              0.0377                 L4_DST_PORT                 L4_DST_PORT                 L4_DST_PORT
+3     E6     fold  LGBM      ALL26_M4       0-1              1194.7621                 5.6119                      212.8991             0.8647              0.7883  FLOW_DURATION_MILLISECONDS  FLOW_DURATION_MILLISECONDS                 L4_DST_PORT
+4     E6     fold  LGBM      ALL26_M4       0-2              1194.7621               521.4059                        2.2914             0.0798              0.0798  FLOW_DURATION_MILLISECONDS  FLOW_DURATION_MILLISECONDS  FLOW_DURATION_MILLISECONDS
+5     E6     fold  LGBM      ALL26_M4       1-2                 5.6119               521.4059                       92.9112             0.8585              0.7085  FLOW_DURATION_MILLISECONDS                 L4_DST_PORT  FLOW_DURATION_MILLISECONDS
+6     E6     fold    RF         ALL26       0-1                 0.3592                 0.3565                        1.0077             0.0944              0.0339            TCP_WIN_SCALE_IN            TCP_WIN_SCALE_IN              TCP_WIN_MSS_IN
+7     E6     fold    RF         ALL26       0-2                 0.3592                 0.3581                        1.0032             0.0797              0.0458            TCP_WIN_SCALE_IN            TCP_WIN_SCALE_IN                 L4_DST_PORT
+8     E6     fold    RF         ALL26       1-2                 0.3565                 0.3581                        1.0044             0.0775              0.0205             TOTAL_FLOWS_EXP              TCP_WIN_MSS_IN                 L4_DST_PORT
+9     E6     fold    RF      ALL26_M4       0-1                 0.4604                 0.4593                        1.0023             0.0566              0.0396              TCP_WIN_MSS_IN              TCP_WIN_MSS_IN              TCP_WIN_MSS_IN
+10    E6     fold    RF      ALL26_M4       0-2                 0.4604                 0.4547                        1.0125             0.0860              0.0322              TCP_WIN_MAX_IN              TCP_WIN_MSS_IN              TCP_WIN_MSS_IN
+11    E6     fold    RF      ALL26_M4       1-2                 0.4593                 0.4547                        1.0101             0.0860              0.0310              TCP_WIN_MAX_IN              TCP_WIN_MSS_IN              TCP_WIN_MSS_IN
+12    E6   random  LGBM         ALL26       0-1                 6.9772                 6.9393                        1.0055             0.0603              0.0220             TOTAL_FLOWS_EXP                 L4_DST_PORT              TCP_WIN_MSS_IN
+13    E6   random  LGBM         ALL26       0-2                 6.9772                 7.2119                        1.0336             0.0783              0.0217                   OUT_BYTES                 L4_DST_PORT              TCP_WIN_MSS_IN
+14    E6   random  LGBM         ALL26       1-2                 6.9393                 7.2119                        1.0393             0.0547              0.0152              TCP_WIN_MAX_IN              TCP_WIN_MSS_IN              TCP_WIN_MSS_IN
+15    E6   random  LGBM      ALL26_M4       0-1                 6.5048                 6.5274                        1.0035             0.0561              0.0213                 L4_DST_PORT                 L4_DST_PORT                 L4_DST_PORT
+16    E6   random  LGBM      ALL26_M4       0-2                 6.5048                 6.4819                        1.0035             0.0837              0.0359            TCP_WIN_SCALE_IN                 L4_DST_PORT                 L4_DST_PORT
+17    E6   random  LGBM      ALL26_M4       1-2                 6.5274                 6.4819                        1.0070             0.0464              0.0316            TCP_WIN_SCALE_IN                 L4_DST_PORT                 L4_DST_PORT
+18    E6   random    RF         ALL26       0-1                 0.4761                 0.4728                        1.0071             0.0871              0.0390                   OUT_BYTES              TCP_WIN_MSS_IN              TCP_WIN_MSS_IN
+19    E6   random    RF         ALL26       0-2                 0.4761                 0.4750                        1.0024             0.0656              0.0234            TCP_WIN_SCALE_IN              TCP_WIN_MSS_IN              TCP_WIN_MSS_IN
+20    E6   random    RF         ALL26       1-2                 0.4728                 0.4750                        1.0047             0.0974              0.0397                   OUT_BYTES              TCP_WIN_MSS_IN              TCP_WIN_MSS_IN
+21    E6   random    RF      ALL26_M4       0-1                 0.4779                 0.4763                        1.0032             0.0902              0.0366                   OUT_BYTES              TCP_WIN_MSS_IN              TCP_WIN_MSS_IN
+22    E6   random    RF      ALL26_M4       0-2                 0.4779                 0.4759                        1.0042             0.0737              0.0324              TCP_WIN_MIN_IN              TCP_WIN_MSS_IN              TCP_WIN_MSS_IN
+23    E6   random    RF      ALL26_M4       1-2                 0.4763                 0.4759                        1.0009             0.1071              0.0564              TCP_WIN_MIN_IN              TCP_WIN_MSS_IN              TCP_WIN_MSS_IN
+24    E9     fold  LGBM  ALL26_M5_SRC       0-2                 5.8699                 5.9046                        1.0059             0.0562              0.0283              TCP_WIN_MSS_IN              TCP_WIN_MSS_IN              TCP_WIN_MSS_IN
+25    E9     fold    RF  ALL26_M5_SRC       0-1                 0.4803                 0.4789                        1.0031             0.0343              0.0156              TCP_WIN_MIN_IN              TCP_WIN_MSS_IN              TCP_WIN_MSS_IN
+26    E9     fold    RF  ALL26_M5_SRC       0-2                 0.4803                 0.4746                        1.0121             0.0497              0.0178            TCP_WIN_SCALE_IN              TCP_WIN_MSS_IN              TCP_WIN_MSS_IN
+27    E9     fold    RF  ALL26_M5_SRC       1-2                 0.4789                 0.4746                        1.0090             0.0473              0.0229              TCP_WIN_MAX_IN              TCP_WIN_MSS_IN              TCP_WIN_MSS_IN
+28    E9   random  LGBM  ALL26_M5_SRC       0-1                 6.0600                 5.8606                        1.0340             0.0623              0.0368                   OUT_BYTES            TCP_WIN_SCALE_IN                 L4_DST_PORT
+29    E9   random  LGBM  ALL26_M5_SRC       0-2                 6.0600                 5.9699                        1.0151             0.0794              0.0404                   OUT_BYTES            TCP_WIN_SCALE_IN                 L4_DST_PORT
+30    E9   random  LGBM  ALL26_M5_SRC       1-2                 5.8606                 5.9699                        1.0186             0.0367              0.0134            TCP_WIN_SCALE_IN                 L4_DST_PORT                 L4_DST_PORT
+31    E9   random    RF  ALL26_M5_SRC       0-1                 0.4740                 0.4700                        1.0084             0.0767              0.0370                    OUT_PKTS              TCP_WIN_MSS_IN              TCP_WIN_MSS_IN
+32    E9   random    RF  ALL26_M5_SRC       0-2                 0.4740                 0.4837                        1.0205             0.0500              0.0169                     IN_PKTS              TCP_WIN_MSS_IN              TCP_WIN_MSS_IN
+33    E9   random    RF  ALL26_M5_SRC       1-2                 0.4700                 0.4837                        1.0291             0.0738              0.0335                   OUT_BYTES              TCP_WIN_MSS_IN              TCP_WIN_MSS_IN
+analysis                                                                                         S1 joint-zero removed   primary
+comparison                           a                             b                                                            
+ALL26 vs ALL26_M4 (22 common)        E6|fold|LGBM|ALL26|0          E6|fold|LGBM|ALL26_M4|0                    0.607843  0.733333
+                                     E6|fold|LGBM|ALL26|1          E6|fold|LGBM|ALL26_M4|1                    0.699346  0.795556
+                                     E6|fold|LGBM|ALL26|2          E6|fold|LGBM|ALL26_M4|2                    0.620915  0.742222
+                                     E6|fold|RF|ALL26|0            E6|fold|RF|ALL26_M4|0                      0.816993  0.875556
+                                     E6|fold|RF|ALL26|1            E6|fold|RF|ALL26_M4|1                      0.830065  0.884444
+                                     E6|fold|RF|ALL26|2            E6|fold|RF|ALL26_M4|2                      0.843137  0.893333
+                                     E6|random|LGBM|ALL26|0        E6|random|LGBM|ALL26_M4|0                  0.856209  0.902222
+                                     E6|random|LGBM|ALL26|1        E6|random|LGBM|ALL26_M4|1                  0.856209  0.892413
+                                     E6|random|LGBM|ALL26|2        E6|random|LGBM|ALL26_M4|2                  0.764706   0.82963
+                                     E6|random|RF|ALL26|0          E6|random|RF|ALL26_M4|0                    0.934641  0.955556
+                                     E6|random|RF|ALL26|1          E6|random|RF|ALL26_M4|1                    0.869281  0.911111
+                                     E6|random|RF|ALL26|2          E6|random|RF|ALL26_M4|2                    0.895425  0.928889
+ALL26_M4 vs ALL26_M5_SRC (21 common) E6|fold|LGBM|ALL26_M4|0       E9|fold|LGBM|ALL26_M5_SRC|0                0.764706  0.843137
+                                     E6|fold|LGBM|ALL26_M4|2       E9|fold|LGBM|ALL26_M5_SRC|2                0.705882  0.803922
+                                     E6|fold|RF|ALL26_M4|0         E9|fold|RF|ALL26_M5_SRC|0                  0.897059  0.931373
+                                     E6|fold|RF|ALL26_M4|1         E9|fold|RF|ALL26_M5_SRC|1                  0.823529  0.882353
+                                     E6|fold|RF|ALL26_M4|2         E9|fold|RF|ALL26_M5_SRC|2                  0.911765  0.941176
+                                     E6|random|LGBM|ALL26_M4|0     E9|random|LGBM|ALL26_M5_SRC|0              0.911765  0.941176
+                                     E6|random|LGBM|ALL26_M4|1     E9|random|LGBM|ALL26_M5_SRC|1              0.970588  0.980392
+                                     E6|random|LGBM|ALL26_M4|2     E9|random|LGBM|ALL26_M5_SRC|2              0.955882  0.970588
+                                     E6|random|RF|ALL26_M4|0       E9|random|RF|ALL26_M5_SRC|0                0.941176  0.960784
+                                     E6|random|RF|ALL26_M4|1       E9|random|RF|ALL26_M5_SRC|1                0.852941  0.901961
+                                     E6|random|RF|ALL26_M4|2       E9|random|RF|ALL26_M5_SRC|2                0.941176  0.960784
+P1 vs P2 (random vs fold 03-19)      E6|random|LGBM|ALL26|0        E6|fold|LGBM|ALL26|0                       0.752381  0.834921
+                                     E6|random|LGBM|ALL26|1        E6|fold|LGBM|ALL26|1                       0.809524  0.864028
+                                     E6|random|LGBM|ALL26|2        E6|fold|LGBM|ALL26|2                       0.828571  0.876828
+                                     E6|random|RF|ALL26|0          E6|fold|RF|ALL26|0                          0.78355   0.84326
+                                     E6|random|RF|ALL26|1          E6|fold|RF|ALL26|1                          0.69697  0.780564
+                                     E6|random|RF|ALL26|2          E6|fold|RF|ALL26|2                         0.792208   0.84953
+                                     E6|random|LGBM|ALL26_M4|0     E6|fold|LGBM|ALL26_M4|0                    0.803922  0.866667
+                                     E6|random|LGBM|ALL26_M4|1     E6|fold|LGBM|ALL26_M4|1                    0.960784  0.973333
+                                     E6|random|LGBM|ALL26_M4|2     E6|fold|LGBM|ALL26_M4|2                    0.764706      0.84
+                                     E6|random|RF|ALL26_M4|0       E6|fold|RF|ALL26_M4|0                      0.816993  0.875556
+                                     E6|random|RF|ALL26_M4|1       E6|fold|RF|ALL26_M4|1                      0.686275  0.786667
+                                     E6|random|RF|ALL26_M4|2       E6|fold|RF|ALL26_M4|2                      0.816993  0.875556
+                                     E9|random|LGBM|ALL26_M5_SRC|0 E9|fold|LGBM|ALL26_M5_SRC|0                0.897059  0.931373
+                                     E9|random|LGBM|ALL26_M5_SRC|2 E9|fold|LGBM|ALL26_M5_SRC|2                0.823529  0.882353
+                                     E9|random|RF|ALL26_M5_SRC|0   E9|fold|RF|ALL26_M5_SRC|0                  0.955882  0.970588
+                                     E9|random|RF|ALL26_M5_SRC|1   E9|fold|RF|ALL26_M5_SRC|1                  0.794118  0.862745
+                                     E9|random|RF|ALL26_M5_SRC|2   E9|fold|RF|ALL26_M5_SRC|2                  0.882353  0.921569
+RF vs LGBM                           E6|fold|RF|ALL26|0            E6|fold|LGBM|ALL26|0                       0.367965  0.533134
+                                     E6|fold|RF|ALL26|1            E6|fold|LGBM|ALL26|1                       0.367965  0.533134
+                                     E6|fold|RF|ALL26|2            E6|fold|LGBM|ALL26|2                       0.350649  0.520515
+                                     E6|random|RF|ALL26|0          E6|random|LGBM|ALL26|0                     0.307359  0.488969
+                                     E6|random|RF|ALL26|1          E6|random|LGBM|ALL26|1                     0.520609  0.635995
+                                     E6|random|RF|ALL26|2          E6|random|LGBM|ALL26|2                     0.303688  0.476996
+                                     E6|fold|RF|ALL26_M4|0         E6|fold|LGBM|ALL26_M4|0                    0.320261  0.537778
+                                     E6|fold|RF|ALL26_M4|1         E6|fold|LGBM|ALL26_M4|1                    0.346405  0.555556
+                                     E6|fold|RF|ALL26_M4|2         E6|fold|LGBM|ALL26_M4|2                    0.372549  0.573333
+                                     E6|random|RF|ALL26_M4|0       E6|random|LGBM|ALL26_M4|0                  0.333333  0.546667
+                                     E6|random|RF|ALL26_M4|1       E6|random|LGBM|ALL26_M4|1                  0.490196  0.653333
+                                     E6|random|RF|ALL26_M4|2       E6|random|LGBM|ALL26_M4|2                  0.372549  0.573333
+                                     E9|random|RF|ALL26_M5_SRC|0   E9|random|LGBM|ALL26_M5_SRC|0              0.279412  0.519608
+                                     E9|random|RF|ALL26_M5_SRC|1   E9|random|LGBM|ALL26_M5_SRC|1              0.485294  0.656863
+                                     E9|random|RF|ALL26_M5_SRC|2   E9|random|LGBM|ALL26_M5_SRC|2              0.367647  0.578431
+                                     E9|fold|RF|ALL26_M5_SRC|0     E9|fold|LGBM|ALL26_M5_SRC|0                0.308824  0.539216
+                                     E9|fold|RF|ALL26_M5_SRC|2     E9|fold|LGBM|ALL26_M5_SRC|2                0.308824  0.539216
+                               comparison                              a                            b                                                validity_status
+150       P1 vs P2 (random vs fold 03-19)  E9|random|LGBM|ALL26_M5_SRC|1  E9|fold|LGBM|ALL26_M5_SRC|1  excluded: no main SHAP record for E9|fold|LGBM|ALL26_M5_SRC|1
+205                            RF vs LGBM      E9|fold|RF|ALL26_M5_SRC|1  E9|fold|LGBM|ALL26_M5_SRC|1  excluded: no main SHAP record for E9|fold|LGBM|ALL26_M5_SRC|1
+224  ALL26_M4 vs ALL26_M5_SRC (21 common)        E6|fold|LGBM|ALL26_M4|1  E9|fold|LGBM|ALL26_M5_SRC|1  excluded: no main SHAP record for E9|fold|LGBM|ALL26_M5_SRC|1

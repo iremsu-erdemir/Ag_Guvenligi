@@ -1,0 +1,6 @@
+frac=1: rows=4000, rows with all-zero/NaN one-hot=0.000, one-hot agrees with own PROTOCOL_MAP=0.283
+   encoder category order (column k): ['gre', 'icmp', 'tcp', 'udp']
+   names assigned by script (factorize order): ['tcp', 'gre', 'udp', 'icmp']
+frac=0.01: rows=40, rows with all-zero/NaN one-hot=0.975, one-hot agrees with own PROTOCOL_MAP=0.000
+   encoder category order (column k): ['gre', 'icmp', 'tcp', 'udp']
+   names assigned by script (factorize order): ['tcp', 'icmp', 'gre', 'udp']

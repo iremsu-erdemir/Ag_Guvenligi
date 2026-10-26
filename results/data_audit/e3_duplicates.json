@@ -1,0 +1,229 @@
+{
+ "method": "64-bit pandas hash of 31 common columns as raw text; first occurrence in (AUTHOR_FILES order, row order) kept",
+ "hash_collision_probability_bound": "n^2/2^65 = 2.46e-05",
+ "duplicates_checked_for_flow_id_mismatch_up_to": "200k per bucket",
+ "flow_id_mismatch_among_hash_duplicates": 0,
+ "total_rows": 30147687,
+ "duplicate_rows": 5789190,
+ "rows_after_dedup": 24358497,
+ "per_file": {
+  "dos-03-15-2022-15-44-32.csv": {
+   "file_idx": 0,
+   "rows": 51054,
+   "unique_row_hashes": 51054,
+   "within_file_identical_rows": 0,
+   "unique_flow_ids": 50589,
+   "rows_sharing_flow_id": 465,
+   "duplicate_rows_removed": 0,
+   "rows_after_dedup": 51054
+  },
+  "dos-03-16-2022-13-45-18.csv": {
+   "file_idx": 1,
+   "rows": 24422,
+   "unique_row_hashes": 24422,
+   "within_file_identical_rows": 0,
+   "unique_flow_ids": 24422,
+   "rows_sharing_flow_id": 0,
+   "duplicate_rows_removed": 0,
+   "rows_after_dedup": 24422
+  },
+  "dos-03-17-2022-16-22-53.csv": {
+   "file_idx": 2,
+   "rows": 1286188,
+   "unique_row_hashes": 1286188,
+   "within_file_identical_rows": 0,
+   "unique_flow_ids": 1286188,
+   "rows_sharing_flow_id": 0,
+   "duplicate_rows_removed": 0,
+   "rows_after_dedup": 1286188
+  },
+  "dos-03-18-2022-19-27-05.csv": {
+   "file_idx": 3,
+   "rows": 2573974,
+   "unique_row_hashes": 2573974,
+   "within_file_identical_rows": 0,
+   "unique_flow_ids": 2573974,
+   "rows_sharing_flow_id": 0,
+   "duplicate_rows_removed": 1286188,
+   "rows_after_dedup": 1287786
+  },
+  "dos-03-19-2022-20-01-53.csv": {
+   "file_idx": 4,
+   "rows": 1297004,
+   "unique_row_hashes": 1297004,
+   "within_file_identical_rows": 0,
+   "unique_flow_ids": 1288976,
+   "rows_sharing_flow_id": 8028,
+   "duplicate_rows_removed": 0,
+   "rows_after_dedup": 1297004
+  },
+  "dos-03-20-2022-14-27-54.csv": {
+   "file_idx": 5,
+   "rows": 1192519,
+   "unique_row_hashes": 1192519,
+   "within_file_identical_rows": 0,
+   "unique_flow_ids": 1192519,
+   "rows_sharing_flow_id": 0,
+   "duplicate_rows_removed": 0,
+   "rows_after_dedup": 1192519
+  },
+  "normal-03-15-2022-15-43-44.csv": {
+   "file_idx": 6,
+   "rows": 1316832,
+   "unique_row_hashes": 1316826,
+   "within_file_identical_rows": 6,
+   "unique_flow_ids": 1312736,
+   "rows_sharing_flow_id": 4096,
+   "duplicate_rows_removed": 6,
+   "rows_after_dedup": 1316826
+  },
+  "normal-03-16-2022-13-44-27.csv": {
+   "file_idx": 7,
+   "rows": 1448637,
+   "unique_row_hashes": 1448637,
+   "within_file_identical_rows": 0,
+   "unique_flow_ids": 1031476,
+   "rows_sharing_flow_id": 417161,
+   "duplicate_rows_removed": 0,
+   "rows_after_dedup": 1448637
+  },
+  "normal-03-17-2022-16-21-30.csv": {
+   "file_idx": 8,
+   "rows": 4502798,
+   "unique_row_hashes": 4502798,
+   "within_file_identical_rows": 0,
+   "unique_flow_ids": 4500251,
+   "rows_sharing_flow_id": 2547,
+   "duplicate_rows_removed": 0,
+   "rows_after_dedup": 4502798
+  },
+  "normal-03-18-2022-19-17-31.csv": {
+   "file_idx": 9,
+   "rows": 5000001,
+   "unique_row_hashes": 5000001,
+   "within_file_identical_rows": 0,
+   "unique_flow_ids": 4998271,
+   "rows_sharing_flow_id": 1730,
+   "duplicate_rows_removed": 2137809,
+   "rows_after_dedup": 2862192
+  },
+  "normal-03-18-2022-19-25-48.csv": {
+   "file_idx": 10,
+   "rows": 4588221,
+   "unique_row_hashes": 4588221,
+   "within_file_identical_rows": 0,
+   "unique_flow_ids": 4583067,
+   "rows_sharing_flow_id": 5154,
+   "duplicate_rows_removed": 2364989,
+   "rows_after_dedup": 2223232
+  },
+  "normal-03-19-2022-20-01-16.csv": {
+   "file_idx": 11,
+   "rows": 1661764,
+   "unique_row_hashes": 1661764,
+   "within_file_identical_rows": 0,
+   "unique_flow_ids": 1657763,
+   "rows_sharing_flow_id": 4001,
+   "duplicate_rows_removed": 0,
+   "rows_after_dedup": 1661764
+  },
+  "normal-03-20-2022-14-27-30.csv": {
+   "file_idx": 12,
+   "rows": 1033881,
+   "unique_row_hashes": 1033881,
+   "within_file_identical_rows": 0,
+   "unique_flow_ids": 1033881,
+   "rows_sharing_flow_id": 0,
+   "duplicate_rows_removed": 0,
+   "rows_after_dedup": 1033881
+  },
+  "portscanning-03-15-2022-15-44-06.csv": {
+   "file_idx": 13,
+   "rows": 1658370,
+   "unique_row_hashes": 1658370,
+   "within_file_identical_rows": 0,
+   "unique_flow_ids": 1658370,
+   "rows_sharing_flow_id": 0,
+   "duplicate_rows_removed": 0,
+   "rows_after_dedup": 1658370
+  },
+  "portscanning-03-16-2022-13-44-50.csv": {
+   "file_idx": 14,
+   "rows": 1754219,
+   "unique_row_hashes": 1754219,
+   "within_file_identical_rows": 0,
+   "unique_flow_ids": 1754219,
+   "rows_sharing_flow_id": 0,
+   "duplicate_rows_removed": 0,
+   "rows_after_dedup": 1754219
+  },
+  "portscanning-03-17-2022-16-22-53.csv": {
+   "file_idx": 15,
+   "rows": 198,
+   "unique_row_hashes": 198,
+   "within_file_identical_rows": 0,
+   "unique_flow_ids": 198,
+   "rows_sharing_flow_id": 0,
+   "duplicate_rows_removed": 0,
+   "rows_after_dedup": 198
+  },
+  "portscanning-03-18-2022-19-27-05.csv": {
+   "file_idx": 16,
+   "rows": 396,
+   "unique_row_hashes": 396,
+   "within_file_identical_rows": 0,
+   "unique_flow_ids": 396,
+   "rows_sharing_flow_id": 0,
+   "duplicate_rows_removed": 198,
+   "rows_after_dedup": 198
+  },
+  "portscanning-03-19-2022-20-01-45.csv": {
+   "file_idx": 17,
+   "rows": 465907,
+   "unique_row_hashes": 465907,
+   "within_file_identical_rows": 0,
+   "unique_flow_ids": 465907,
+   "rows_sharing_flow_id": 0,
+   "duplicate_rows_removed": 0,
+   "rows_after_dedup": 465907
+  },
+  "portscanning-03-20-2022-14-27-49.csv": {
+   "file_idx": 18,
+   "rows": 291302,
+   "unique_row_hashes": 291302,
+   "within_file_identical_rows": 0,
+   "unique_flow_ids": 291302,
+   "rows_sharing_flow_id": 0,
+   "duplicate_rows_removed": 0,
+   "rows_after_dedup": 291302
+  }
+ },
+ "duplicate_pairs": [
+  {
+   "first_occurrence_in": "dos-03-17-2022-16-22-53.csv",
+   "duplicate_in": "dos-03-18-2022-19-27-05.csv",
+   "rows": 1286188
+  },
+  {
+   "first_occurrence_in": "normal-03-15-2022-15-43-44.csv",
+   "duplicate_in": "normal-03-15-2022-15-43-44.csv",
+   "rows": 6
+  },
+  {
+   "first_occurrence_in": "normal-03-17-2022-16-21-30.csv",
+   "duplicate_in": "normal-03-18-2022-19-17-31.csv",
+   "rows": 2137809
+  },
+  {
+   "first_occurrence_in": "normal-03-17-2022-16-21-30.csv",
+   "duplicate_in": "normal-03-18-2022-19-25-48.csv",
+   "rows": 2364989
+  },
+  {
+   "first_occurrence_in": "portscanning-03-17-2022-16-22-53.csv",
+   "duplicate_in": "portscanning-03-18-2022-19-27-05.csv",
+   "rows": 198
+  }
+ ],
+ "seconds": 310.0
+}
